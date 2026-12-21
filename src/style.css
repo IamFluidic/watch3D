@@ -4708,3 +4708,564 @@ body.is--night-mode .studio-telemetry-card {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================================
+   SAPHEIRA HAUTE-JOAILLERIE DESIGN LANGUAGE INTEGRATION
+   Palette: Obsidian Midnight (#020610) ↔ Porcelain Silk (#E9EDF5)
+   Accents: Royal Sapphire (#2563EB / #3A74FF / #1E3A8A) & Champagne Gold (#B89B5E)
+   Typography: Playfair Display 700/900 + Cormorant Garamond + Space Mono
+   ============================================================================ */
+
+:root {
+  --sapheira-dark: #020610;
+  --sapheira-glow: #2563eb;
+  --sapheira-stone: #1e40af;
+  --sapheira-light: #e9edf5;
+  --sapheira-ink: #070d1c;
+  --sapheira-accent: #1e3a8a;
+  --sapheira-gold: #b89b5e;
+
+  /* Elevate base light mode from flat grey to Sapheira Porcelain Silk */
+  --bg-base: #E9EDF5;
+  --bg-surface: #F3F6FB;
+  --bg-surface-tint: #DFE5F0;
+  --color-ink: #070D1C;
+  --color-ink-muted: #4D5568;
+  --color-ink-dim: #7B8499;
+  --color-border: rgba(7, 13, 28, 0.14);
+  --color-border-subtle: rgba(7, 13, 28, 0.08);
+  --accent-cyan: #2563EB;
+  --accent-lume: #3A74FF;
+  --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Obsidian Midnight Theme during Hero Launch & Interactive 3D Studio */
+body.is--hero-obsidian,
+body.is--studio-obsidian,
+body.is--night-mode {
+  --bg-base: #020610;
+  --bg-surface: #070D1C;
+  --bg-surface-tint: #0B1224;
+  --bg-card: #060B18;
+  --bg-card-glass: rgba(6, 11, 24, 0.72);
+  --color-ink: #FFFFFF;
+  --color-ink-muted: rgba(255, 255, 255, 0.72);
+  --color-ink-dim: rgba(255, 255, 255, 0.48);
+  --color-border: rgba(255, 255, 255, 0.18);
+  --color-border-subtle: rgba(255, 255, 255, 0.10);
+}
+
+/* Couture Header & Four-Point Star Diamond Logo */
+.watch-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-star-emblem {
+  width: 20px;
+  height: 20px;
+  color: var(--sapheira-glow);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s ease;
+}
+
+body.is--hero-obsidian .logo-star-emblem,
+body.is--studio-obsidian .logo-star-emblem,
+body.is--night-mode .logo-star-emblem {
+  color: #FFFFFF;
+}
+
+.watch-logo:hover .logo-star-emblem {
+  transform: rotate(45deg) scale(1.08);
+}
+
+.logo-mark {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.watch-header__inner {
+  gap: 24px;
+}
+
+.watch-nav {
+  gap: 22px;
+}
+
+.watch-nav-link {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.86rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  white-space: nowrap;
+  opacity: 0.76;
+  transition: opacity 0.25s ease, color 0.3s ease;
+}
+
+.watch-nav-link:hover,
+.watch-nav-link.is--active {
+  opacity: 1;
+}
+
+.watch-header .btn-swiss-primary {
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+}
+
+.watch-header .btn-swiss-primary:hover {
+  background: var(--color-ink);
+  color: var(--bg-base);
+}
+
+.watch-header .hud-pill-btn {
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+/* Radiant Royal Sapphire Aura Glow behind the 3D Watch */
+.sapheira-watch-glow {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(760px, 78vw);
+  height: min(760px, 78vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(46, 104, 255, 0.56) 0%,
+    rgba(37, 99, 235, 0.28) 44%,
+    rgba(30, 64, 175, 0.09) 70%,
+    rgba(30, 64, 175, 0) 100%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  opacity: 0.14;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s ease;
+  z-index: 0;
+}
+
+body.is--hero-obsidian .sapheira-watch-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+body.is--studio-obsidian .sapheira-watch-glow,
+body.is--night-mode .sapheira-watch-glow,
+body.is--dark-void .sapheira-watch-glow {
+  opacity: 0.72;
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+/* Subtle Framing Side Columns: refined luminous framing on Obsidian Hero */
+body.is--hero-obsidian .giant-bg-text-brand,
+body.is--hero-obsidian .giant-bg-text-model {
+  opacity: 0.72 !important;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+body.is--hero-obsidian .gbt-main-brand,
+body.is--hero-obsidian .gbt-model-num em {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.55);
+}
+
+body.is--hero-obsidian .astrolabe-svg,
+body.is--studio-obsidian .astrolabe-svg {
+  opacity: 0.34;
+}
+
+body.is--hero-obsidian .blueprint-model-tag {
+  opacity: 0;
+}
+
+/* Right-Edge Vertical Couture Tagline */
+.sapheira-tagline {
+  position: absolute;
+  right: clamp(22px, 3.2vw, 52px);
+  top: 23vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  pointer-events: none;
+  z-index: 16;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+body.is--hero-obsidian .sapheira-tagline {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sapheira-tagline i {
+  display: block;
+  width: 1px;
+  height: 74px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.sapheira-tagline span {
+  writing-mode: vertical-rl;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Left-Edge Circular Scroll Button (Launch Stage) */
+.sapheira-scrollbtn {
+  position: absolute;
+  left: clamp(24px, 3.8vw, 58px);
+  top: 60vh;
+  width: 62px;
+  height: 62px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  background: rgba(2, 6, 16, 0.25);
+  backdrop-filter: blur(8px);
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity 0.55s ease, transform 0.55s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+body.is--hero-obsidian .sapheira-scrollbtn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.sapheira-scrollbtn:hover {
+  background: #FFFFFF;
+  color: var(--sapheira-dark);
+  transform: translateY(3px);
+}
+
+.sapheira-scrollbtn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Elevate Editorial Feature Headlines & Porcelain Silk Craft Sections */
+.editorial-feature-headline,
+.editorial-callout-title,
+.section-heading,
+.reserve-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  letter-spacing: -0.015em;
+}
+
+.editorial-feature-headline .serif-ital,
+.editorial-callout-title .serif-ital {
+  color: var(--sapheira-accent);
+}
+
+body.is--night-mode .editorial-feature-headline .serif-ital,
+body.is--night-mode .editorial-callout-title .serif-ital,
+body.is--dark-void .editorial-feature-headline .serif-ital {
+  color: #60A5FA;
+}
+
+/* Sapheira Obsidian Jewel Showcase Section (Four Distinct Editions) */
+.watch-section.is--obsidian-showcase {
+  background: var(--sapheira-dark);
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  position: relative;
+  overflow: hidden;
+}
+
+.watch-section.is--obsidian-showcase::before {
+  content: '';
+  position: absolute;
+  top: -180px;
+  left: 50%;
+  width: 980px;
+  height: 520px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(37, 99, 235, 0.22), transparent 100%);
+  pointer-events: none;
+}
+
+.watch-section.is--obsidian-showcase .mono-step {
+  color: #60A5FA;
+}
+
+.watch-section.is--obsidian-showcase .section-summary {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.editions-showcase-grid {
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 28px;
+}
+
+.edition-card.sapheira-jewel-card {
+  background: #00030e !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 24px !important;
+  padding: 28px 26px 24px !important;
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.edition-card.sapheira-jewel-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(96, 165, 250, 0.55) !important;
+  box-shadow: 0 24px 60px rgba(2, 6, 16, 0.65), 0 0 40px rgba(37, 99, 235, 0.18) !important;
+}
+
+.edition-card.sapheira-jewel-card.is--selected {
+  border-color: var(--sapheira-gold) !important;
+  border-width: 1px !important;
+  padding-top: 28px !important;
+  box-shadow: 0 0 0 1px rgba(184, 155, 94, 0.45), 0 24px 60px rgba(2, 6, 16, 0.72) !important;
+}
+
+.sjc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.sjc-ref {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.sjc-title-block {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.sapheira-jewel-card .edition-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.sapheira-jewel-card .edition-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 0;
+}
+
+/* Radial Spotlight Watch Medallion Preview inside each Jewel Card */
+.sjc-orb-stage {
+  position: relative;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  margin: 10px 0 16px;
+}
+
+.sjc-orb-glow {
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  filter: blur(14px);
+  opacity: 0.78;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.sapheira-jewel-card:hover .sjc-orb-glow {
+  transform: scale(1.16);
+  opacity: 1;
+}
+
+.sjc-watch-medallion {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 4px solid #CBD5E1;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 10px 26px rgba(0, 0, 0, 0.65);
+  display: grid;
+  place-items: center;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sapheira-jewel-card:hover .sjc-watch-medallion {
+  transform: scale(1.08) rotate(8deg);
+}
+
+.sjc-bezel-ring {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+}
+
+.sjc-tourbillon-ring {
+  position: absolute;
+  bottom: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid #38BDF8;
+}
+
+.sjc-hand-hour {
+  position: absolute;
+  width: 2px;
+  height: 24px;
+  top: 22px;
+  border-radius: 2px;
+  transform-origin: bottom center;
+  transform: rotate(-42deg);
+}
+
+.sjc-hand-min {
+  position: absolute;
+  width: 1.5px;
+  height: 32px;
+  top: 14px;
+  border-radius: 2px;
+  transform-origin: bottom center;
+  transform: rotate(52deg);
+}
+
+.sapheira-jewel-card .edition-desc {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.66);
+  text-align: center;
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.sapheira-jewel-card .edition-price-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 16px;
+}
+
+.sapheira-jewel-card .edition-price {
+  color: #FFFFFF;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+}
+
+.sapheira-jewel-card .btn-inspect-3d {
+  color: #93C5FD;
+  border-radius: 999px;
+}
+
+.sapheira-jewel-card .btn-select-edition {
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.sapheira-jewel-card.is--selected .btn-select-edition {
+  background: var(--sapheira-gold);
+  border-color: var(--sapheira-gold);
+  color: #FFFFFF;
+}
+
+/* Sapheira Champagne Gold Pill CTA & Hairline Editorial Rule in Commission Section */
+.reserve-section .btn-swiss-primary,
+.modal-card-swiss .btn-swiss-primary {
+  background: var(--sapheira-gold);
+  border-color: var(--sapheira-gold);
+  color: #FFFFFF;
+  border-radius: 25px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transition: filter 0.3s ease, transform 0.25s ease;
+}
+
+.reserve-section .btn-swiss-primary:hover,
+.modal-card-swiss .btn-swiss-primary:hover {
+  filter: brightness(1.08);
+  opacity: 1;
+}
+
+.sapheira-editorial-rule {
+  width: min(360px, 100%);
+  height: 1px;
+  background: var(--color-ink);
+  margin-top: 32px;
+  opacity: 0.85;
+}
+
+/* Responsive adjustments for Sapheira launch framing */
+@media (max-width: 900px) {
+  .sapheira-tagline {
+    right: 14px;
+    top: 26vh;
+    gap: 14px;
+  }
+
+  .sapheira-tagline i {
+    height: 44px;
+  }
+
+  .sapheira-tagline span {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+  }
+
+  .sapheira-scrollbtn {
+    left: 16px;
+    top: 64vh;
+    width: 46px;
+    height: 46px;
+  }
+}
+
+
+/* Seamless Obsidian Loader (Zero White Flash) */
+#loader {
+  background: var(--sapheira-dark);
+}
+
+.stopwatch-digits {
+  color: #FFFFFF;
+}
+
+.stopwatch-ms {
+  color: #3A74FF;
+}
+
+.stopwatch-loading-text {
+  color: rgba(255, 255, 255, 0.48);
+}

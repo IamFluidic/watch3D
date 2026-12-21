@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css" />
 </head>
@@ -37,7 +37,10 @@
     <!-- ================= FLOATING TOP NAVIGATION ================= -->
     <header class="watch-header">
       <div class="watch-header__inner">
-        <a href="#" class="watch-logo">
+        <a href="#" class="watch-logo" data-scroll-target="0.00">
+          <svg class="logo-star-emblem" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1l3 5-3 5-3-5zM12 13l3 5-3 5-3-5zM1 12l5-3 5 3-5 3zM13 12l5-3 5 3-5 3z" />
+          </svg>
           <span class="logo-mark">FLUIDIC</span>
           <span class="logo-divider">/</span>
           <span class="logo-model">A3016</span>
@@ -77,8 +80,17 @@
       <!-- STICKY 3D STAGE: Pinned across all story steps -->
       <div class="sticky-3d-stage" id="sticky-3d-stage">
         <!-- Blueprint Reticle Circle & Clear FLUIDIC A3016 Background -->
-        <!-- Astronomical Astrolabe Projection Reticle & Kinetic Backdrop -->
+        <!-- Astronomical Astrolabe Projection Reticle & Sapheira Sapphire Aura Backdrop -->
         <div class="blueprint-reticle-bg" id="blueprint-reticle-bg">
+          <!-- Sapheira-Inspired Radiant Royal Sapphire Aura Behind 3D Timepiece -->
+          <div class="sapheira-watch-glow" id="sapheira-watch-glow" aria-hidden="true"></div>
+
+          <!-- Sapheira-Inspired Right-Edge Vertical Couture Tagline -->
+          <div class="sapheira-tagline" id="sapheira-tagline" aria-hidden="true">
+            <i></i>
+            <span>Rare horology, yours</span>
+          </div>
+
           <!-- SVG Astrolabe Celestial Coordinate Overlay -->
           <svg class="astrolabe-svg" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
             <g class="astrolabe-group">
@@ -172,6 +184,13 @@
             <p class="hero-brand-sub">40.0 MM FLYING TOURBILLON • SCULPTED OCTAGONAL CALIBRE</p>
           </div>
         </div>
+
+        <!-- Sapheira-Inspired Left Circular Scroll Trigger (Launch Stage) -->
+        <button type="button" class="sapheira-scrollbtn" id="sapheira-scrollbtn" aria-label="Scroll to discover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M12 4v15M6 13l6 6 6-6" />
+          </svg>
+        </button>
 
         <!-- Authentic Bottom-Left Model Specs Tag -->
         <div class="blueprint-model-tag" id="blueprint-model-tag">
@@ -581,8 +600,8 @@
     <!-- ================= FINALE: ONLY WHEN EVERYTHING IS FINISHED THEN SHOW FULL SPECS ================= -->
     <div class="finale-dossier-wrapper" id="specs-dossier">
 
-      <!-- SECTION: 4 LUXURY METALLURGY EDITIONS -->
-      <section id="editions" class="watch-section">
+      <!-- SECTION: 4 LUXURY METALLURGY EDITIONS (Sapheira Obsidian Jewel Showcase) -->
+      <section id="editions" class="watch-section is--obsidian-showcase">
         <div class="u-container">
           <div class="section-meta-header scroll-reveal">
             <span class="mono-step">04 / METALLURGY</span>
@@ -719,6 +738,7 @@
                 <div class="reserve-feature">✓ Individual Flying Tourbillon Certificate & wooden presentation vault
                 </div>
               </div>
+              <div class="sapheira-editorial-rule" aria-hidden="true"></div>
             </div>
 
             <div class="reserve-right">

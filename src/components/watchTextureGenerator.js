@@ -2533,3 +2533,1292 @@ export function createAstronomicalMovementTexture() {
   return texture;
 }
 
+
+/**
+ * ============================================================================
+ * JACOB & CO. ASTRONOMIA-INSPIRED PROCEDURAL TEXTURES
+ * 1. createAventurineSkyTexture — Deep midnight sparkling Aventurine glass
+ * 2. createEarthGlobeTexture    — Hand-lacquered sapphire ocean & 18K gold Earth
+ * 3. createRomanSatelliteDialTexture — High-contrast Roman numeral differential dial
+ * ============================================================================
+ */
+
+function seededRand(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/**
+ * Midnight Blue Aventurine Glass Celestial Sky Baseplate
+ * Sparkling copper-gold & diamond crystal flecks with fine zodiac degree rings.
+ */
+export function createAventurineSkyTexture(edition) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+  const cx = 512;
+  const cy = 512;
+  const R = 512;
+  const rand = seededRand(3016);
+
+  // Edition-harmonized deep space Aventurine palette
+  const isDlc = edition?.id === 'dlc';
+  const isRose = edition?.id === 'rose';
+  const isGold = edition?.id === 'champagne';
+
+  const coreCol = isDlc ? '#050814' : (isRose ? '#0B122C' : (isGold ? '#071333' : '#081842'));
+  const midCol = isDlc ? '#02040A' : (isRose ? '#050918' : (isGold ? '#03091D' : '#040C24'));
+  const rimCol = '#01030A';
+  const goldInk = isDlc ? 'rgba(148, 197, 255, 0.55)' : 'rgba(226, 189, 118, 0.72)';
+  const goldFaint = isDlc ? 'rgba(148, 197, 255, 0.22)' : 'rgba(226, 189, 118, 0.26)';
+
+  // 1. Deep translucent midnight Aventurine gradient
+  const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, R);
+  grad.addColorStop(0, coreCol);
+  grad.addColorStop(0.55, midCol);
+  grad.addColorStop(1, rimCol);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // 2. Subtle cosmic nebula bloom (sapphire & royal indigo wisps)
+  for (let n = 0; n < 4; n++) {
+    const nx = cx + (rand() - 0.5) * 420;
+    const ny = cy + (rand() - 0.5) * 420;
+    const nr = 180 + rand() * 190;
+    const nGrad = ctx.createRadialGradient(nx, ny, 10, nx, ny, nr);
+    nGrad.addColorStop(0, n % 2 === 0 ? 'rgba(37, 99, 235, 0.16)' : 'rgba(99, 102, 241, 0.11)');
+    nGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = nGrad;
+    ctx.beginPath();
+    ctx.arc(nx, ny, nr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3. Signature Aventurine shimmering metallic crystal flecks (900 crisp micro-sparks)
+  for (let i = 0; i < 900; i++) {
+    const a = rand() * Math.PI * 2;
+    const dist = Math.sqrt(rand()) * (R - 22);
+    const x = cx + Math.cos(a) * dist;
+    const y = cy + Math.sin(a) * dist;
+    const sz = 0.5 + Math.pow(rand(), 3) * 2.4;
+    const pick = rand();
+    if (pick < 0.48) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + rand() * 0.72})`;
+    } else if (pick < 0.80) {
+      ctx.fillStyle = `rgba(147, 197, 253, ${0.30 + rand() * 0.65})`;
+    } else {
+      ctx.fillStyle = `rgba(246, 211, 138, ${0.35 + rand() * 0.60})`;
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, sz, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 4. Fine golden astronomical concentric meridian rings & 12 zodiac sectors
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  [175, 295, 405, 456, 486].forEach((r, idx) => {
+    ctx.strokeStyle = idx >= 3 ? goldInk : goldFaint;
+    ctx.lineWidth = idx === 3 ? 1.8 : 1.0;
+    if (idx === 1) ctx.setLineDash([4, 8]);
+    else ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // 12 Celestial Hour Meridians & 72 perimeter degree ticks
+  for (let i = 0; i < 72; i++) {
+    const a = (i * Math.PI * 2) / 72;
+    const isMajor = i % 6 === 0;
+    const r0 = isMajor ? 175 : 458;
+    const r1 = 484;
+    ctx.strokeStyle = isMajor ? goldFaint : 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = isMajor ? 1.0 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+    ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+    ctx.stroke();
+  }
+
+  // 12 Golden Zodiac Glyphs around outer track
+  const zodiacGlyphs = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+  ctx.fillStyle = goldInk;
+  ctx.font = '600 18px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  zodiacGlyphs.forEach((glyph, idx) => {
+    const a = (idx * Math.PI * 2) / 12 - Math.PI / 2 + Math.PI / 12;
+    ctx.save();
+    ctx.rotate(a + Math.PI / 2);
+    ctx.fillText(glyph, 0, -432);
+    ctx.restore();
+  });
+
+  // 5. Crisp 4-point diamond stars at cardinal constellations
+  for (let s = 0; s < 16; s++) {
+    const sa = rand() * Math.PI * 2;
+    const sr = 190 + rand() * 210;
+    const sx = Math.cos(sa) * sr;
+    const sy = Math.sin(sa) * sr;
+    const arm = 4.5 + rand() * 5.5;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - arm);
+    ctx.lineTo(sx + 1.4, sy - 1.4);
+    ctx.lineTo(sx + arm, sy);
+    ctx.lineTo(sx + 1.4, sy + 1.4);
+    ctx.lineTo(sx, sy + arm);
+    ctx.lineTo(sx - 1.4, sy + 1.4);
+    ctx.lineTo(sx - arm, sy);
+    ctx.lineTo(sx - 1.4, sy - 1.4);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 6. Refined FLUIDIC A3016 signature arc
+  ctx.fillStyle = 'rgba(246, 211, 138, 0.85)';
+  ctx.font = 'italic 700 22px "Playfair Display", Georgia, serif';
+  ctx.fillText('FLUIDIC  •  ASTRONOMIA  A3016', 0, 365);
+
+  ctx.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 16;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Hand-Lacquered 3D Magnesium Earth Globe Texture (Equirectangular 1024x512)
+ * Signature Jacob & Co. royal-blue lacquered oceans with gleaming 18K rose-gold continents.
+ */
+export function createEarthGlobeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  // 1. Deep lacquered royal sapphire ocean gradient
+  const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
+  oceanGrad.addColorStop(0.0, '#1E3A8A');
+  oceanGrad.addColorStop(0.18, '#12338C');
+  oceanGrad.addColorStop(0.50, '#1D4ED8');
+  oceanGrad.addColorStop(0.82, '#12338C');
+  oceanGrad.addColorStop(1.0, '#0F2557');
+  ctx.fillStyle = oceanGrad;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Subtle bathymetric ocean shimmer bands
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.16)';
+  ctx.lineWidth = 1;
+  for (let lat = 64; lat < 512; lat += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, lat);
+    ctx.lineTo(1024, lat);
+    ctx.stroke();
+  }
+  for (let lon = 0; lon < 1024; lon += 64) {
+    ctx.beginPath();
+    ctx.moveTo(lon, 0);
+    ctx.lineTo(lon, 512);
+    ctx.stroke();
+  }
+
+  // 2. Sculpted 18K Rose-Gold Continents (clean geographic silhouettes in equirectangular coords)
+  const continents = [
+    // North America
+    [[115, 95], [175, 82], [250, 88], [305, 118], [285, 165], [248, 200], [220, 232], [205, 256], [172, 224], [148, 175], [110, 138]],
+    // Greenland
+    [[330, 54], [385, 48], [405, 78], [372, 114], [338, 96]],
+    // South America
+    [[248, 265], [298, 276], [344, 320], [326, 380], [295, 434], [272, 444], [262, 388], [242, 330]],
+    // Europe
+    [[465, 94], [525, 80], [588, 92], [600, 134], [562, 162], [516, 172], [472, 166], [462, 134]],
+    // Africa
+    [[462, 186], [534, 182], [596, 208], [625, 258], [598, 326], [562, 396], [528, 396], [506, 320], [456, 260]],
+    // Asia & Himalayas
+    [[592, 82], [720, 74], [835, 96], [898, 130], [866, 192], [818, 238], [768, 258], [732, 234], [692, 262], [652, 226], [602, 198], [586, 140]],
+    // Japan / SE Asia islands
+    [[872, 172], [892, 182], [880, 214], [862, 204]],
+    [[792, 268], [842, 276], [832, 294], [786, 286]],
+    // Australia
+    [[798, 326], [872, 316], [912, 354], [894, 404], [836, 406], [792, 376]],
+    // Polar Ice Caps (delicate champagne-ivory polish)
+    [[0, 466], [1024, 466], [1024, 512], [0, 512]]
+  ];
+
+  const goldGrad = ctx.createLinearGradient(0, 40, 0, 460);
+  goldGrad.addColorStop(0, '#F5DEB3');
+  goldGrad.addColorStop(0.35, '#E4B97E');
+  goldGrad.addColorStop(0.65, '#C89252');
+  goldGrad.addColorStop(1, '#F3E3C2');
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 8, 30, 0.55)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 2;
+  ctx.shadowOffsetY = 2;
+
+  continents.forEach((pts, idx) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = idx === continents.length - 1 ? 'rgba(235, 244, 255, 0.85)' : goldGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 245, 220, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // 3. Delicate swirling silk cloud bands across oceans
+  const rand = seededRand(8848);
+  for (let c = 0; c < 18; c++) {
+    const cx = rand() * 1024;
+    const cy = 70 + rand() * 360;
+    const rw = 40 + rand() * 90;
+    const rh = 6 + rand() * 14;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rw, rh, (rand() - 0.5) * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 16;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * High-Contrast Self-Leveling Roman Satellite Time Subdial Texture
+ * Open-worked aesthetic inspired by Jacob & Co. Astronomia lacquered time dial.
+ */
+export function createRomanSatelliteDialTexture(edition) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+  const cx = 512;
+  const cy = 512;
+  const R = 512;
+
+  const isDark = edition?.id === 'dlc';
+  const bgInner = isDark ? '#0B0F1A' : '#F6F8FC';
+  const bgOuter = isDark ? '#05070D' : '#DFE5F0';
+  const ink = isDark ? '#F1F5F9' : '#070D1C';
+  const accent = isDark ? '#60A5FA' : '#1E3A8A';
+  const gold = '#B89B5E';
+
+  // 1. Sunburst porcelain / obsidian lacquered chapter disc
+  const grad = ctx.createRadialGradient(cx - 80, cy - 80, 40, cx, cy, R);
+  grad.addColorStop(0, bgInner);
+  grad.addColorStop(1, bgOuter);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle concentric guilloché grooves in center medallion
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let r = 36; r < 270; r += 8) {
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(7, 13, 28, 0.06)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Inner & outer chapter rings
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(0, 0, 275, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 466, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 444, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 60 precision railroad minute ticks
+  for (let m = 0; m < 60; m++) {
+    const a = (m * Math.PI * 2) / 60 - Math.PI / 2;
+    const isFive = m % 5 === 0;
+    ctx.strokeStyle = isFive ? accent : ink;
+    ctx.lineWidth = isFive ? 4.5 : 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 444, Math.sin(a) * 444);
+    ctx.lineTo(Math.cos(a) * 466, Math.sin(a) * 466);
+    ctx.stroke();
+  }
+
+  // 12 Crisp Roman Numerals oriented radially
+  const romans = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+  ctx.fillStyle = ink;
+  ctx.font = '700 66px "Playfair Display", Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  romans.forEach((num, idx) => {
+    const a = (idx * Math.PI * 2) / 12;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.fillText(num, 0, -362);
+    ctx.restore();
+  });
+
+  // Brand micro-signature inside center medallion
+  ctx.fillStyle = accent;
+  ctx.font = 'italic 700 40px "Playfair Display", Georgia, serif';
+  ctx.fillText('FLUIDIC', 0, -135);
+
+  ctx.fillStyle = gold;
+  ctx.font = '600 22px "Space Mono", monospace';
+  ctx.fillText('A3016', 0, 148);
+
+  ctx.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 16;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * ============================================================================
+ * PHOTOREALISTIC ROLEX COSMOGRAPH DAYTONA SKELETON TEXTURES
+ * (Inspired by Artisans de Genève Montoya Forged-Carbon Skeleton Daytona)
+ * ============================================================================
+ */
+
+/**
+ * Fine Directional Satin-Brushed Metal Roughness/Bump Map
+ * Gives 904L steel, DLC, and 18K Everose Gold authentic micro-brushed anisotropy.
+ */
+export function createBrushedMetalTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const rand = seededRand(9041);
+
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let x = 0; x < 512; x++) {
+    const v = Math.floor(110 + rand() * 38);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, 0, 1, 512);
+  }
+  // Fine micro-scratches along brushing axis
+  for (let i = 0; i < 600; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const h = 40 + rand() * 160;
+    const bright = rand() > 0.5;
+    ctx.fillStyle = bright ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.09)';
+    ctx.fillRect(x, y, 1, h);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Forged Carbon Marbled Bump/Roughness Map (Swirling matte & glossy chopped carbon flakes)
+ */
+export function createForgedCarbonBumpMap() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+  const rand = seededRand(4130);
+
+  ctx.fillStyle = '#555555';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  for (let i = 0; i < 1600; i++) {
+    const x = rand() * 1024;
+    const y = rand() * 1024;
+    const w = 18 + rand() * 72;
+    const h = 4 + rand() * 18;
+    const a = rand() * Math.PI;
+    const shade = Math.floor(25 + rand() * 185);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.fillStyle = `rgba(${shade},${shade},${shade},0.34)`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Synchronized Forged-Carbon Tachymeter Bezel PBR Map Bundle (2048x2048)
+ * Generates matched { map, bumpMap, roughnessMap } from the exact same chopped
+ * carbon-fiber weave strands + physically recessed laser-etched tachymeter scale!
+ */
+export function createForgedCarbonBezelMaps() {
+  const size = 2048;
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = size;
+  albedoCanvas.height = size;
+  const ctx = albedoCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const rand = seededRand(4139);
+
+  // 1. Pure pitch-black obsidian forged-carbon base (true sRGB -> stays jet black!)
+  ctx.fillStyle = '#020203';
+  ctx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#C8C8C8'; // High baseline surface so engraved text carves DEEPLY downward!
+  bCtx.fillRect(0, 0, size, size);
+
+  // Matte-satin jet-black bezel finish (high roughness prevents milky white sky reflection!)
+  rCtx.fillStyle = '#C4C4C4';
+  rCtx.fillRect(0, 0, size, size);
+
+  // 2. Subtle Deep Jet-Black Forged-Carbon Fiber Ribbons (Stays truly BLACK, never grey!)
+  for (let i = 0; i < 3400; i++) {
+    const angle = rand() * Math.PI * 2;
+    const dist = 690 + rand() * 345;
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    const len = 44 + rand() * 145;
+    const wid = 7 + rand() * 26;
+    const rot = angle + Math.PI / 2 + (rand() - 0.5) * 1.35;
+
+    const tier = rand();
+    let albedoCol, bumpCol, roughCol;
+
+    if (tier < 0.55) {
+      // Deep pure jet-black carbon valley
+      albedoCol = `rgba(2, 3, 5, ${0.75 + rand() * 0.25})`;
+      bumpCol = 'rgba(165, 165, 165, 0.35)';
+      roughCol = 'rgba(225, 225, 225, 0.45)';
+    } else if (tier < 0.86) {
+      // Dark obsidian-charcoal woven carbon strand
+      const g = Math.floor(8 + rand() * 12);
+      albedoCol = `rgba(${g}, ${g + 1}, ${g + 3}, ${0.52 + rand() * 0.30})`;
+      bumpCol = 'rgba(205, 205, 205, 0.35)';
+      roughCol = 'rgba(140, 140, 140, 0.45)';
+    } else {
+      // Subtle dark-graphite satin specular fiber sheen (never washes out to light grey!)
+      const g = Math.floor(20 + rand() * 16);
+      albedoCol = `rgba(${g}, ${g + 2}, ${g + 6}, ${0.32 + rand() * 0.26})`;
+      bumpCol = 'rgba(240, 240, 240, 0.38)';
+      roughCol = 'rgba(72, 72, 72, 0.55)';
+    }
+
+    [
+      [ctx, albedoCol],
+      [bCtx, bumpCol],
+      [rCtx, roughCol]
+    ].forEach(([c, col]) => {
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot);
+      c.fillStyle = col;
+      c.beginPath();
+      c.ellipse(0, 0, len * 0.5, wid * 0.5, 0, 0, Math.PI * 2);
+      c.fill();
+      if (tier >= 0.86) {
+        c.strokeStyle = c === ctx ? 'rgba(55, 68, 92, 0.14)' : (c === bCtx ? 'rgba(255,255,255,0.22)' : 'rgba(50,50,50,0.35)');
+        c.lineWidth = 1.4;
+        for (let s = -wid * 0.3; s <= wid * 0.3; s += 4.5) {
+          c.beginPath();
+          c.moveTo(-len * 0.42, s);
+          c.lineTo(len * 0.42, s);
+          c.stroke();
+        }
+      }
+      c.restore();
+    });
+  }
+
+  // 3. Radial Bezel Slope Depth Shading & Deeply Carved Rim Border Grooves
+  const shadeGrad = ctx.createRadialGradient(cx, cy, 740, cx, cy, 1024);
+  shadeGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.78)');
+  shadeGrad.addColorStop(0.16, 'rgba(37, 99, 235, 0.06)');
+  shadeGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.14)');
+  shadeGrad.addColorStop(0.92, 'rgba(37, 99, 235, 0.05)');
+  shadeGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.85)');
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(0, 0, size, size);
+
+  [834, 996].forEach((r) => {
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.32)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    bCtx.strokeStyle = '#040404';
+    bCtx.lineWidth = 5;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    bCtx.stroke();
+  });
+
+  // 4. Deeply Engraved Electric Sapphire-Blue Daytona Tachymeter Scale (Multi-Pass 3D Chiseled Depth!)
+  const tachyStops = [
+    { label: '60',  deg: 0,     marker: 'tri' },
+    { label: '500', deg: 43.2,  marker: 'T' },
+    { label: '400', deg: 54.0,  marker: 'T' },
+    { label: '300', deg: 72.0,  marker: 'T' },
+    { label: '240', deg: 90.0,  marker: 'T' },
+    { label: '200', deg: 108.0, marker: 'T' },
+    { label: '180', deg: 120.0, marker: 'T' },
+    { label: '160', deg: 135.0, marker: 'T' },
+    { label: '150', deg: 144.0, marker: 'dot' },
+    { label: '140', deg: 154.3, marker: 'T' },
+    { label: '130', deg: 166.1, marker: 'T' },
+    { label: '120', deg: 180.0, marker: 'tri' },
+    { label: '110', deg: 196.4, marker: 'tri' },
+    { label: '100', deg: 216.0, marker: 'tri' },
+    { label: '90',  deg: 240.0, marker: 'tri' },
+    { label: '85',  deg: 254.1, marker: 'dot' },
+    { label: '80',  deg: 270.0, marker: 'tri' },
+    { label: '75',  deg: 288.0, marker: 'dot' },
+    { label: '70',  deg: 308.6, marker: 'tri' },
+    { label: '65',  deg: 332.3, marker: 'dot' }
+  ];
+
+  // Helper to paint a chiseled engraved character/glyph with inner shadow, lower bevel catchlight & recessed blue fill
+  const drawChiseledText = (targetCtx, text, x, y, isBump, isRough) => {
+    if (isBump) {
+      // Bright bevel lip around carved opening + pitch-black deep V-groove trench!
+      targetCtx.strokeStyle = '#F5F5F5';
+      targetCtx.lineWidth = 5;
+      targetCtx.strokeText(text, x, y);
+      targetCtx.fillStyle = '#000000';
+      targetCtx.fillText(text, x, y);
+      return;
+    }
+    if (isRough) {
+      // Enamel-filled recessed trench is smoother than dark carbon edge
+      targetCtx.fillStyle = '#585858';
+      targetCtx.fillText(text, x, y);
+      return;
+    }
+    // Albedo 3-pass deeply engraved royal-sapphire illusion (sRGB calibrated!):
+    // Pass 1: Bottom-right bright catchlight grazing the lower carved lip
+    targetCtx.fillStyle = 'rgba(96, 165, 250, 0.85)';
+    targetCtx.fillText(text, x + 2.6, y + 2.8);
+    // Pass 2: Deep pitch-black inner-wall cast shadow along upper-left carved edge
+    targetCtx.fillStyle = 'rgba(0, 0, 0, 1.0)';
+    targetCtx.fillText(text, x - 3.0, y - 3.0);
+    // Pass 3: Deep vivid royal-sapphire blue enamel core + dark V-groove perimeter
+    targetCtx.fillStyle = '#2563EB';
+    targetCtx.fillText(text, x, y);
+    targetCtx.strokeStyle = 'rgba(6, 12, 36, 0.95)';
+    targetCtx.lineWidth = 2.6;
+    targetCtx.strokeText(text, x, y);
+  };
+
+  const drawEngravedLayer = (targetCtx, isBump, isRough) => {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+
+    const numR = 924;
+    const tickInnerR = 842;
+    const tickOuterR = 874;
+    const fillInk = isBump ? '#000000' : (isRough ? '#5C5C5C' : '#3B82F6');
+    const tickInk = isBump ? '#000000' : (isRough ? '#646464' : '#38BDF8');
+
+    // Fine precision perimeter hash ticks from 120° to 360°
+    for (let d = 180; d < 360; d += 2.5) {
+      const rad = (d * Math.PI) / 180;
+      const isMedium = (Math.round(d * 2) % 20 === 0);
+      const r1 = isMedium ? 872 : 862;
+      if (!isBump && !isRough) {
+        // Subtle recessed tick shadow
+        targetCtx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+        targetCtx.lineWidth = isMedium ? 6.5 : 3.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(Math.sin(rad) * 843, -Math.cos(rad) * 843);
+        targetCtx.lineTo(Math.sin(rad) * (r1 + 1), -Math.cos(rad) * (r1 + 1));
+        targetCtx.stroke();
+      }
+      targetCtx.strokeStyle = tickInk;
+      targetCtx.lineWidth = isMedium ? 4.2 : 2.1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(Math.sin(rad) * 844, -Math.cos(rad) * 844);
+      targetCtx.lineTo(Math.sin(rad) * r1, -Math.cos(rad) * r1);
+      targetCtx.stroke();
+    }
+
+    // Arched deeply-engraved "TACHYMETRE" inscription from 7° to 36°
+    const titleStr = 'TACHYMETRE';
+    targetCtx.font = '800 40px "Inter", "Plus Jakarta Sans", sans-serif';
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'middle';
+    for (let i = 0; i < titleStr.length; i++) {
+      const deg = 8 + i * 2.95;
+      const rad = (deg * Math.PI) / 180;
+      targetCtx.save();
+      targetCtx.rotate(rad);
+      drawChiseledText(targetCtx, titleStr[i], 0, -920, isBump, isRough);
+      targetCtx.restore();
+    }
+
+    // Deeply Engraved Speed Numerals & Signature Daytona T / Triangle Markers
+    tachyStops.forEach(({ label, deg, marker }) => {
+      const rad = (deg * Math.PI) / 180;
+      targetCtx.save();
+      targetCtx.rotate(rad);
+
+      const paintMarker = (ox, oy, col) => {
+        targetCtx.fillStyle = col;
+        if (marker === 'T') {
+          targetCtx.fillRect(-3.8 + ox, -tickOuterR + oy, 7.6, tickOuterR - tickInnerR);
+          targetCtx.fillRect(-13 + ox, -tickOuterR + oy, 26, 6.5);
+        } else if (marker === 'tri') {
+          targetCtx.beginPath();
+          targetCtx.moveTo(0 + ox, -tickInnerR + 2 + oy);
+          targetCtx.lineTo(-12.5 + ox, -tickOuterR - 2 + oy);
+          targetCtx.lineTo(12.5 + ox, -tickOuterR - 2 + oy);
+          targetCtx.closePath();
+          targetCtx.fill();
+        } else {
+          targetCtx.beginPath();
+          targetCtx.arc(0 + ox, -((tickInnerR + tickOuterR) * 0.5) + oy, 7.2, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      };
+
+      if (!isBump && !isRough) {
+        paintMarker(2, 2, 'rgba(147, 197, 253, 0.65)');
+        paintMarker(-2, -2, 'rgba(0, 0, 0, 0.96)');
+      }
+      paintMarker(0, 0, fillInk);
+
+      targetCtx.translate(0, -numR);
+      if (deg > 95 && deg < 265) targetCtx.rotate(Math.PI);
+      targetCtx.font = label === '150' ? '800 40px "Inter", sans-serif' : '800 56px "Inter", "Plus Jakarta Sans", sans-serif';
+      drawChiseledText(targetCtx, label, 0, 0, isBump, isRough);
+      targetCtx.restore();
+    });
+
+    targetCtx.restore();
+  };
+
+  drawEngravedLayer(ctx, false, false);
+  drawEngravedLayer(bCtx, true, false);
+  drawEngravedLayer(rCtx, false, true);
+
+  const map = new THREE.CanvasTexture(albedoCanvas);
+  map.colorSpace = THREE.SRGBColorSpace; // Critical in Three.js r152+: preserves true jet-black & rich sapphire blue!
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  [map, bumpMap, roughnessMap].forEach((t) => {
+    t.anisotropy = 16;
+    t.needsUpdate = true;
+  });
+
+  return { map, bumpMap, roughnessMap };
+}
+
+export function createTachymeterBezelTexture() {
+  return createForgedCarbonBezelMaps().map;
+}
+
+/**
+ * Engraved Side Caseback Rim Band Texture (Sleek Jet-Black Bead-Blasted Rim + Recessed Blue Engraving!)
+ */
+export function createCasebackRimTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const rand = seededRand(7701);
+
+  ctx.fillStyle = '#07080B';
+  ctx.fillRect(0, 0, 2048, 128);
+
+  // Fine dark matte bead-blasted micro-stipple texture across side rim
+  for (let i = 0; i < 4800; i++) {
+    const x = rand() * 2048;
+    const y = rand() * 128;
+    const bright = rand() > 0.5;
+    ctx.fillStyle = bright ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.22)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Deep laser-engraved sapphire-blue profile inscription with chiseled depth
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 42px "Inter", sans-serif';
+  const txt = '★   FLUIDIC  A3016   ★   COSMOGRAPH  SKELETON   ★   01 / 50   ★   NEPAL  ATELIER   ';
+
+  ctx.fillStyle = 'rgba(147, 197, 253, 0.55)';
+  ctx.fillText(txt, 1026, 66);
+  ctx.fillStyle = '#000000';
+  ctx.fillText(txt, 1022, 62);
+  ctx.fillStyle = '#3B82F6';
+  ctx.fillText(txt, 1024, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Jet-Black Satin Inner Angled Rehaut Rim with Deeply Laser-Engraved Sapphire-Blue Text!
+ * Returns synchronized { map, bumpMap } so every letter carves physically into the black metal!
+ */
+export function createRehautMaps() {
+  const w = 2048;
+  const h = 160;
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = w;
+  albedoCanvas.height = h;
+  const ctx = albedoCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = w;
+  bumpCanvas.height = h;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  // Deep pure matte-satin jet-black inner rehaut rim with vertical depth AO gradient (brighter at crystal top, deep shadow at dial floor!)
+  const rehautGrad = ctx.createLinearGradient(0, 0, 0, h);
+  rehautGrad.addColorStop(0.0, '#161A22'); // Top lip catches crystal light
+  rehautGrad.addColorStop(0.28, '#0A0C12');
+  rehautGrad.addColorStop(0.78, '#040507');
+  rehautGrad.addColorStop(1.0, '#000000'); // Deep ambient occlusion shadow where rehaut meets dial!
+  ctx.fillStyle = rehautGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  bCtx.fillStyle = '#C8C8C8';
+  bCtx.fillRect(0, 0, w, h);
+
+  // Fine brushed satin micro-lines along black inner rehaut wall
+  for (let y = 0; y < h; y += 2) {
+    ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.14)';
+    ctx.fillRect(0, y, w, 1);
+  }
+
+  // Top & bottom recessed rim shadow edges
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(0, 0, w, 10);
+  ctx.fillRect(0, h - 10, w, 10);
+
+  // 60 laser-carved sapphire-blue alignment hash marks
+  for (let i = 0; i < 60; i++) {
+    const x = (i / 60) * w;
+    const isMajor = i % 5 === 0;
+    const ty = isMajor ? 122 : 134;
+    const tw = isMajor ? 4 : 2.2;
+    const th = isMajor ? 24 : 13;
+
+    // Bump groove
+    bCtx.fillStyle = '#080808';
+    bCtx.fillRect(x, ty, tw + 1, th);
+
+    // Chiseled blue tick
+    ctx.fillStyle = 'rgba(0,0,0,0.95)';
+    ctx.fillRect(x - 1.5, ty - 1.5, tw, th);
+    ctx.fillStyle = isMajor ? '#38BDF8' : 'rgba(59, 130, 246, 0.72)';
+    ctx.fillRect(x, ty, tw, th);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  bCtx.textAlign = 'center';
+  bCtx.textBaseline = 'middle';
+
+  const repeats = 10;
+  const step = w / repeats;
+
+  for (let i = 0; i < repeats; i++) {
+    const cx = step * (i + 0.5);
+    const word = i === 0 ? '✦   F L U I D I C   ✦' : (i === 5 ? 'S N · A 3 0 1 6 · N P' : 'F L U I D I C');
+    const font = i === 5 ? '800 32px "Space Mono", monospace' : '800 40px "Inter", sans-serif';
+    ctx.font = font;
+    bCtx.font = font;
+
+    // Physical recessed V-groove in bump map (bright lip + black depth trench)
+    bCtx.strokeStyle = '#FFFFFF';
+    bCtx.lineWidth = 4;
+    bCtx.strokeText(word, cx, 76);
+    bCtx.fillStyle = '#000000';
+    bCtx.fillText(word, cx, 76);
+
+    // 3-Pass Chiseled Engraved Sapphire-Blue Typography on Black Rim:
+    // 1. Lower-right rim light catch
+    ctx.fillStyle = 'rgba(147, 197, 253, 0.68)';
+    ctx.fillText(word, cx + 2, 78);
+    // 2. Upper-left deep cast shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.98)';
+    ctx.fillText(word, cx - 2, 74);
+    // 3. Recessed royal-blue enamel fill + crisp interior groove outline
+    ctx.fillStyle = '#3B82F6';
+    ctx.fillText(word, cx, 76);
+    ctx.strokeStyle = 'rgba(12, 24, 68, 0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeText(word, cx, 76);
+  }
+
+  const map = new THREE.CanvasTexture(albedoCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  [map, bumpMap].forEach((t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.repeat.x = -1;
+    t.offset.x = 1;
+    t.anisotropy = 16;
+    t.needsUpdate = true;
+  });
+
+  return { map, bumpMap };
+}
+
+export function createRehautTexture() {
+  return createRehautMaps().map;
+}
+
+/**
+ * Outer Skeletonized Daytona 1/5th-Second Chronograph Chapter Ring Texture
+ * Transparent inner aperture so the real 3D skeleton movement is 100% visible through it!
+ */
+export function createDaytonaChapterRingTexture(edition) {
+  const size = 2048;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  const isDlc = edition?.id === 'dlc';
+  const isRose = edition?.id === 'rose';
+  const ringBg = isDlc ? '#272C36' : (isRose ? '#3A312E' : '#4E5866');
+  const tickCol = '#F8FAFC';
+
+  // Annular satin brushed chapter ring (outer r=1016, inner r=892)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 1016, 0, Math.PI * 2, false);
+  ctx.arc(cx, cy, 886, 0, Math.PI * 2, true);
+  ctx.closePath();
+  ctx.fillStyle = ringBg;
+  ctx.fill();
+
+  // Subtle circular satin graining
+  ctx.clip();
+  for (let r = 888; r < 1016; r += 3) {
+    ctx.strokeStyle = r % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 300 precision 1/5th-second chronograph track hash marks
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 300; i++) {
+    // Leave clean breathing room at 6 o'clock for "NEPAL MADE"
+    if (i > 144 && i < 156) continue;
+    const a = (i * Math.PI * 2) / 300;
+    const isHour = i % 25 === 0;
+    const isSec = i % 5 === 0;
+    const rOuter = 998;
+    const rInner = isHour ? 934 : (isSec ? 946 : 962);
+
+    ctx.strokeStyle = isHour ? '#FFFFFF' : (isSec ? 'rgba(248,250,252,0.92)' : 'rgba(203,213,225,0.65)');
+    ctx.lineWidth = isHour ? 5.5 : (isSec ? 3.5 : 2.0);
+    ctx.beginPath();
+    ctx.moveTo(Math.sin(a) * rInner, -Math.cos(a) * rInner);
+    ctx.lineTo(Math.sin(a) * rOuter, -Math.cos(a) * rOuter);
+    ctx.stroke();
+  }
+
+  // Micro "NEPAL   MADE" at 6 o'clock
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '700 22px "Inter", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('NEPAL      MADE', 0, 962);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Artisans de Genève Montoya Color-Coded Chronograph Subdial Ring Textures
+ * - 'hours'   (9 o'clock): Yellow 12-hour counter (1..12)
+ * - 'seconds' (6 o'clock): Crimson Red 60-second counter (10..60)
+ * - 'minutes' (3 o'clock): Electric Blue 30-minute counter (5..30)
+ */
+export function createDaytonaSubdialTexture(type, edition) {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  const isDlc = edition?.id === 'dlc';
+  const ringGrad = ctx.createLinearGradient(0, 0, size, size);
+  if (isDlc) {
+    ringGrad.addColorStop(0, '#5A6270');
+    ringGrad.addColorStop(0.5, '#2A2F3A');
+    ringGrad.addColorStop(1, '#4C5462');
+  } else {
+    ringGrad.addColorStop(0, '#D8DFE8');
+    ringGrad.addColorStop(0.5, '#96A0AE');
+    ringGrad.addColorStop(1, '#C5CEDB');
+  }
+
+  // Brushed metallic annular subdial ring (open center exposes real 3D movement!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 248, 0, Math.PI * 2, false);
+  ctx.arc(cx, cy, 162, 0, Math.PI * 2, true);
+  ctx.closePath();
+  ctx.fillStyle = ringGrad;
+  ctx.fill();
+
+  // Concentric fine snailed azurage grooves
+  ctx.clip();
+  for (let r = 166; r < 246; r += 3) {
+    ctx.strokeStyle = r % 6 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Sharp beveled inner & outer rims
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 247, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 163, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  if (type === 'hours') {
+    // 9 o'clock: 12-Hour Counter with Signature Montoya Yellow Accents
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI * 2) / 24;
+      const isMajor = i % 2 === 0;
+      ctx.strokeStyle = (i % 6 === 0) ? '#EAB308' : (isDlc ? '#E2E8F0' : '#0F172A');
+      ctx.lineWidth = isMajor ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(a) * 165, -Math.cos(a) * 165);
+      ctx.lineTo(Math.sin(a) * (isMajor ? 182 : 176), -Math.cos(a) * (isMajor ? 182 : 176));
+      ctx.stroke();
+    }
+    for (let h = 1; h <= 12; h++) {
+      const a = (h * Math.PI * 2) / 12;
+      const isHighlight = (h % 3 === 0);
+      ctx.save();
+      ctx.translate(Math.sin(a) * 210, -Math.cos(a) * 210);
+      ctx.fillStyle = isHighlight ? '#FACC15' : (isDlc ? '#F8FAFC' : '#0F172A');
+      ctx.font = isHighlight ? '800 34px "Inter", sans-serif' : '700 28px "Inter", sans-serif';
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 3;
+      ctx.fillText(String(h), 0, 0);
+      ctx.restore();
+    }
+  } else if (type === 'seconds') {
+    // 6 o'clock: 60-Second Continuous Counter with Signature Crimson Red Numerals
+    for (let i = 0; i < 60; i++) {
+      const a = (i * Math.PI * 2) / 60;
+      const isTen = i % 10 === 0;
+      const isFive = i % 5 === 0;
+      ctx.strokeStyle = isTen ? '#EF4444' : (isDlc ? '#E2E8F0' : '#0F172A');
+      ctx.lineWidth = isFive ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(a) * 165, -Math.cos(a) * 165);
+      ctx.lineTo(Math.sin(a) * (isFive ? 184 : 175), -Math.cos(a) * (isFive ? 184 : 175));
+      ctx.stroke();
+    }
+    const labels = ['60', '10', '20', '30', '40', '50'];
+    labels.forEach((lbl, idx) => {
+      const a = (idx * Math.PI * 2) / 6;
+      ctx.save();
+      ctx.translate(Math.sin(a) * 208, -Math.cos(a) * 208);
+      ctx.fillStyle = '#EF4444';
+      ctx.font = '800 36px "Inter", sans-serif';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 3;
+      ctx.fillText(lbl, 0, 0);
+      ctx.restore();
+    });
+  } else {
+    // 3 o'clock: 30-Minute Counter with Signature Electric Blue Numerals
+    for (let i = 0; i < 30; i++) {
+      const a = (i * Math.PI * 2) / 30;
+      const isFive = i % 5 === 0;
+      ctx.strokeStyle = isFive ? '#38BDF8' : (isDlc ? '#E2E8F0' : '#0F172A');
+      ctx.lineWidth = isFive ? 3.2 : 1.6;
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(a) * 165, -Math.cos(a) * 165);
+      ctx.lineTo(Math.sin(a) * (isFive ? 184 : 176), -Math.cos(a) * (isFive ? 184 : 176));
+      ctx.stroke();
+    }
+    const labels = ['30', '5', '10', '15', '20', '25'];
+    labels.forEach((lbl, idx) => {
+      const a = (idx * Math.PI * 2) / 6;
+      ctx.save();
+      ctx.translate(Math.sin(a) * 208, -Math.cos(a) * 208);
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 36px "Inter", sans-serif';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 3;
+      ctx.fillText(lbl, 0, 0);
+      ctx.restore();
+    });
+  }
+
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Coiled Gleaming Silver-Steel Mainspring Spiral Texture (Exact Calibre 4130 12:30 Open Barrel!)
+ */
+export function createMainspringTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const cx = 256;
+  const cy = 256;
+
+  // Deep shadow core inside barrel drum
+  const coreGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 248);
+  coreGrad.addColorStop(0, '#0D1016');
+  coreGrad.addColorStop(0.50, '#141820');
+  coreGrad.addColorStop(0.55, '#94A3B8');
+  coreGrad.addColorStop(1, '#CBD5E1');
+  ctx.fillStyle = coreGrad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Tightly wound gleaming silver-steel spring coils along outer half of barrel (exact photo look!)
+  for (let r = 132; r < 244; r += 6.5) {
+    ctx.strokeStyle = '#D8E0EA';
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#1E2430';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 2.8, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Subtle anisotropic vertical sheen across coiled steel ribbons
+  const sheen = ctx.createLinearGradient(0, 0, 512, 0);
+  sheen.addColorStop(0, 'rgba(0,0,0,0.28)');
+  sheen.addColorStop(0.28, 'rgba(255,255,255,0.22)');
+  sheen.addColorStop(0.52, 'rgba(0,0,0,0.12)');
+  sheen.addColorStop(0.76, 'rgba(255,255,255,0.26)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0.30)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, 512, 512);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Floating 12 O'Clock Brand & Cosmograph Typography Plaque Texture (Transparent background)
+ */
+export function createDaytonaLogoPlaqueTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+  ctx.shadowBlur = 6;
+
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 54px "Playfair Display", Georgia, serif';
+  ctx.fillText('FLUIDIC', 256, 74);
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '600 22px "Inter", sans-serif';
+  ctx.fillText('AUTOMATIC PERPETUAL', 256, 134);
+
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '700 26px "Inter", sans-serif';
+  ctx.fillText('COSMOGRAPH A3016', 256, 174);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Fine Vertical Linear-Brushed Rhodium Bridge Texture (Calibre 4130 Skeleton Bridges!)
+ * Exact crisp vertical satin grain seen across the barrel bridge, balance cock, and lever bridge.
+ */
+export function createVerticalBrushedBridgeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const rand = seededRand(4138);
+
+  ctx.fillStyle = '#A8B0BC';
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let x = 0; x < 512; x++) {
+    const shade = Math.floor(148 + rand() * 44);
+    ctx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 6})`;
+    ctx.fillRect(x, 0, 1, 512);
+  }
+  for (let i = 0; i < 900; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const h = 60 + rand() * 240;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)';
+    ctx.fillRect(x, y, 1, h);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(0.38, 0.38);
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Iconic Rolex Calibre 4130 Crimson-Red Teflon-Coated Automatic Reversing Wheel Texture
+ * (Exact upper-left 10:30 red wheel with silver internal ratchet teeth!)
+ */
+export function createRedReversingWheelTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  // Crimson-red anodized outer toothed ring
+  ctx.fillStyle = '#991B1B';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 248, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Inner metallic silver ratchet clutch disc with sharp sawtooth clicks
+  ctx.fillStyle = '#CBD5E1';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 206, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Signature red star-cutout sawtooth inner ring
+  ctx.fillStyle = '#881337';
+  ctx.beginPath();
+  const teeth = 16;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = (i * Math.PI * 2) / teeth;
+    const a1 = a0 + (Math.PI * 2) / teeth * 0.55;
+    const rOut = 192;
+    const rIn = 148;
+    if (i === 0) ctx.moveTo(cx + Math.cos(a0) * rOut, cy + Math.sin(a0) * rOut);
+    else ctx.lineTo(cx + Math.cos(a0) * rOut, cy + Math.sin(a0) * rOut);
+    ctx.lineTo(cx + Math.cos(a1) * rIn, cy + Math.sin(a1) * rIn);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Dark center arbor
+  ctx.fillStyle = '#1E293B';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 92, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
+}

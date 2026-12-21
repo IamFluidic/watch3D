@@ -42,34 +42,26 @@ function createStudioEnvironment(renderer, mode = 'day') {
     addLightPanel(2.6, 22, 0.45, 0.9, 1.8, [10, 2, -4], [0, -Math.PI / 3, 0]);
     addLightPanel(12, 3, 0.25, 0.45, 0.85, [0, -10, 6], [-Math.PI / 3, 0, 0]);
   } else {
-    // Haute-Horlogerie HDR Lightbox:
-    // 1. Overhead master softbox (warm-neutral daylight for domed sapphire curve)
-    addLightPanel(18, 14, 3.6, 3.5, 3.3, [0, 12, 2], [Math.PI / 2, 0, 0]);
+    // Haute-Horlogerie HDR Lightbox (Sculptural Side Strips + Dark Negative Fill -> Deep 3D Contrast, Zero Milky Glare!)
+    // 1. Angled overhead key diffuser (warm-neutral daylight, offset to create directional bevel relief)
+    addLightPanel(12, 10, 2.8, 2.75, 2.65, [-3.5, 13, 3], [Math.PI / 2, 0, 0.25]);
 
     // 2. Left architectural key strip (bright warm-white metallic sweep along brushed steel/gold bevels)
-    addLightPanel(3.2, 22, 5.2, 4.9, 4.4, [-9.5, 2.5, 5.5], [0, Math.PI / 2.8, 0]);
+    addLightPanel(2.8, 22, 5.6, 5.2, 4.7, [-10.0, 3.0, 5.0], [0, Math.PI / 2.7, 0]);
 
-    // 3. Right cool cerulean fill strip (creates signature warm/cool luxury watch contrast)
-    addLightPanel(3.4, 22, 3.1, 3.8, 5.2, [9.5, 2, -4.5], [0, -Math.PI / 2.8, 0]);
+    // 3. Right cool cerulean rim strip (creates signature warm/cool watch-catalog contrast)
+    addLightPanel(3.0, 22, 3.4, 4.2, 5.8, [10.0, 2.0, -4.5], [0, -Math.PI / 2.7, 0]);
 
-    // 4. Negative-fill matte-black flags (essential in watch photography to carve sharp chamfer edges!)
-    addLightPanel(6, 18, 0.01, 0.01, 0.015, [-6, 0, -9], [0, 0.45, 0]);
-    addLightPanel(6, 18, 0.01, 0.01, 0.015, [6, 0, 9.5], [0, -2.7, 0]);
+    // 4. Deep matte-black negative-fill flags (crucial so black bezel & metal bevels stay rich & razor-sharp!)
+    addLightPanel(14, 18, 0.005, 0.005, 0.008, [0, 0, 13], [0, Math.PI, 0]);
+    addLightPanel(7, 18, 0.005, 0.005, 0.008, [-6, 0, -9], [0, 0.45, 0]);
+    addLightPanel(7, 18, 0.005, 0.005, 0.008, [6, 0, 9.5], [0, -2.7, 0]);
 
-    // 5. High-intensity hairline accent strip (catches sapphire dome & diamond-cut Dauphine hands)
-    addLightPanel(14, 1.1, 6.0, 5.8, 5.5, [0, 7.5, 11], [0.55, 0, 0]);
+    // 5. High-intensity hairline accent strip (catches sapphire bevel & diamond-cut baton hands)
+    addLightPanel(12, 0.85, 5.8, 5.6, 5.4, [-2, 8.2, 9.5], [0.65, 0, 0]);
 
-    // 6. Soft bottom bounce card (lifts dark underside of lugs & deployant clasp)
-    addLightPanel(16, 16, 1.1, 1.15, 1.25, [0, -11, 4], [-Math.PI / 2, 0, 0]);
-
-    // 7. Front macro ring light
-    const ringCol = new THREE.Color().setRGB(2.6, 2.6, 2.75);
-    const ringLight = new THREE.Mesh(
-      new THREE.RingGeometry(3.2, 5.6, 48),
-      new THREE.MeshBasicMaterial({ color: ringCol, side: THREE.DoubleSide })
-    );
-    ringLight.position.set(0, 0.5, 12.5);
-    envScene.add(ringLight);
+    // 6. Subtle bottom bounce card (lifts underside of Oyster lugs & deployant clasp)
+    addLightPanel(14, 14, 0.85, 0.90, 1.0, [0, -11, 4], [-Math.PI / 2, 0, 0]);
   }
 
   const envTexture = pmremGenerator.fromScene(envScene, 0.035).texture;
@@ -142,10 +134,10 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
-  // Scene & Camera
+  // Scene & Camera (42° architectural macro perspective amplifies true 3D depth even from straight-on top view!)
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
-  camera.position.set(0, 0, 11);
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+  camera.position.set(0, 0, 9.2);
 
   // WebGL Renderer with High-Precision Shadow & Tone Mapping
   const renderer = new THREE.WebGLRenderer({
@@ -169,34 +161,46 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
 
-  // Lighting System: Studio Softboxes (tuned for soft diffused macro lighting and deep PBR contrast)
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+  // Lighting System: Sculptural Raking Studio Photography Rig with 2048x2048 Macro Self-Shadows!
+  const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.24);
   scene.add(ambientLight);
 
-  // Soft diffused front light onto dial face — highlights gold subdials and lapis depth without washing out dark plate
-  const dialFaceLight = new THREE.DirectionalLight(0xfff7ed, 0.85);
-  dialFaceLight.position.set(0, 2, 9);
+  // Subtle side-angled dial relief light (low intensity so it NEVER flattens 3D shadows!)
+  const dialFaceLight = new THREE.DirectionalLight(0xfff7ed, 0.26);
+  dialFaceLight.position.set(-3.5, 4.5, 7.5);
   scene.add(dialFaceLight);
 
-  // Warm studio key light
-  const keyLight = new THREE.DirectionalLight(0xffedd5, 1.8);
-  keyLight.position.set(6, 10, 8);
+  // Sculptural Low-Raking Key Light casting razor-sharp offset 2048x2048 shadows across dial & gears!
+  // Low Z=3.4 throws visible diagonal 3D shadows under hands, subdials, bridges & gears even from top view!
+  const keyLight = new THREE.DirectionalLight(0xfff4e4, 2.85);
+  keyLight.position.set(7.6, 7.2, 3.4);
   keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048;
+  keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.camera.near = 2.0;
+  keyLight.shadow.camera.far = 22.0;
+  keyLight.shadow.camera.left = -2.9;
+  keyLight.shadow.camera.right = 2.9;
+  keyLight.shadow.camera.top = 2.9;
+  keyLight.shadow.camera.bottom = -2.9;
+  keyLight.shadow.bias = -0.00025;
+  keyLight.shadow.normalBias = 0.004;
+  keyLight.shadow.radius = 2.6;
   scene.add(keyLight);
 
-  // Cool soft fill light to give deep metallic multi-tone depth
-  const fillLight = new THREE.DirectionalLight(0xcfd8e3, 0.75);
-  fillLight.position.set(-8, -3, 5);
+  // Cool directional fill light from opposite flank to carve deep 3D metallic separation
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+  fillLight.position.set(-8.5, -4.0, 4.2);
   scene.add(fillLight);
 
-  // Studio rim light — punches out the case silhouette and bezel edges
-  const rimLight = new THREE.DirectionalLight(0xffffff, 2.8);
-  rimLight.position.set(0, 10, -7);
+  // Strong Studio Rim Light — punches out the Oyster lugs, crown, pushers & bezel chamfers
+  const rimLight = new THREE.DirectionalLight(0xffffff, 3.2);
+  rimLight.position.set(0.5, 9.5, -6.5);
   scene.add(rimLight);
 
-  // Secondary low-angle rim to catch case and crown chamfers
-  const rimLight2 = new THREE.DirectionalLight(0xd0e4ff, 1.4);
-  rimLight2.position.set(-6, -8, -4);
+  // Secondary low-angle rim to catch case flank & fluted caseback
+  const rimLight2 = new THREE.DirectionalLight(0x93c5fd, 1.55);
+  rimLight2.position.set(-6.5, -7.5, -4.5);
   scene.add(rimLight2);
 
   // Soft Ground Shadow
@@ -291,18 +295,35 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   });
   hotspotsManager.setVisible(false); // start hidden
 
-  // Interactive Drag & Free Orbit Controls
+  // Interactive Drag, Rigid-Body Spring-Damper & Angular Momentum Physics
   let isDragging = false;
   let prevX = 0;
   let prevY = 0;
-  let currentZoom = 11;
-  let targetZoom = 9.8;
-  let rotX = 0.08;
-  let rotY = 0.04;
-  let targetRotX = 0.08;
-  let targetRotY = 0.04;
+  let currentZoom = 9.8;
+  let targetZoom = 8.4;
+  let rotX = 0.24;
+  let rotY = -0.34;
+  let targetRotX = 0.24;
+  let targetRotY = -0.34;
   let posX = 0;
   let targetPosX = 0;
+
+  // Second-order physical velocities (gives the 146g watch authentic weight, momentum & spring inertia!)
+  let velRotX = 0;
+  let velRotY = 0;
+  let velPosX = 0;
+  let velZoom = 0;
+  let dragVelX = 0;
+  let dragVelY = 0;
+  let coastVelX = 0;
+  let coastVelY = 0;
+
+  // Interactive Chronograph Mechanical State (Space = Start/Stop, X = Flyback Reset)
+  let chronoRunning = true;
+  let chronoElapsedSec = 0;
+  let pusherStartDepth = 0;
+  let pusherResetDepth = 0;
+
   let isNightMode = false;
   let scrollProgress = 0;
   let rotorAngle = 0;
@@ -336,10 +357,19 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     isDragging = true;
     prevX = e.clientX;
     prevY = e.clientY;
+    dragVelX = 0;
+    dragVelY = 0;
+    coastVelX = 0;
+    coastVelY = 0;
     container.style.cursor = 'grabbing';
   });
 
   window.addEventListener('mouseup', () => {
+    if (isDragging) {
+      // Impart realistic 146g metallic rotational coast momentum upon release!
+      coastVelY = Math.max(-4.5, Math.min(4.5, dragVelY * 0.55));
+      coastVelX = Math.max(-2.5, Math.min(2.5, dragVelX * 0.45));
+    }
     isDragging = false;
     container.style.cursor = 'grab';
   });
@@ -352,8 +382,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
 
-      targetRotY += dx * 0.008;
-      targetRotX = Math.max(-1.4, Math.min(1.4, targetRotX + dy * 0.008));
+      const stepY = dx * 0.0085;
+      const stepX = dy * 0.0085;
+      targetRotY += stepY;
+      targetRotX = Math.max(-1.4, Math.min(1.4, targetRotX + stepX));
+
+      // Track instantaneous angular velocity for release momentum
+      dragVelY = dragVelY * 0.5 + (stepY * 60) * 0.5;
+      dragVelX = dragVelX * 0.5 + (stepX * 60) * 0.5;
 
       if (scrollProgress >= 0.74) {
         hasUserRotatedInFinale = true;
@@ -361,7 +397,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
       }
 
-      rotorVelocity += (Math.abs(dx) + Math.abs(dy)) * 0.04;
+      rotorVelocity += (Math.abs(dx) + Math.abs(dy)) * 0.045;
 
       prevX = e.clientX;
       prevY = e.clientY;
@@ -438,6 +474,9 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.getElementById('story-engine')?.classList.toggle('is--active', isEngine);
     document.getElementById('story-rotor')?.classList.toggle('is--active', isBracelet);
     document.getElementById('story-studio')?.classList.toggle('is--active', isCompleted);
+
+    document.body.classList.toggle('is--hero-obsidian', scrollProgress < 0.075);
+    document.body.classList.toggle('is--studio-obsidian', isCompleted && !document.body.classList.contains('dossier-revealed'));
 
     document.body.classList.toggle('step-identity-active', isIdentity);
     document.body.classList.toggle('step-dial-active', isDial);
@@ -649,6 +688,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     const narrativeBottom = narrativeOffsetTop + (narrativeContainer ? narrativeContainer.offsetHeight : 0);
     const isDossierInView = window.scrollY + window.innerHeight >= narrativeBottom - 40;
     document.body.classList.toggle('dossier-revealed', isDossierInView);
+    document.body.classList.toggle('is--studio-obsidian', isCompleted && !isDossierInView);
 
     // Update vertical timeline indicator in DOM
     updateScrollTimeline(scrollProgress);
@@ -688,13 +728,22 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     const now = realNow + virtualClockOffsetMs;
 
     // 1. Automatic Movement Ticking Mechanics (28,800 vph = 8Hz crisp mechanical beat!)
+    if (chronoRunning) {
+      chronoElapsedSec += delta * timeSpeed;
+    }
     const secondsFraction = (now % 60000) / 1000;
-    // Authentic 28,800 vph micro-step quantization at 1x real-time (8 beats/sec); smooth fluid sweep at high warp
-    const quantizedSeconds = timeSpeed === 1
+    const chronoSecMod = chronoElapsedSec % 60;
+    const quantizedChronoSec = timeSpeed === 1
+      ? Math.floor(chronoSecMod * 8) / 8
+      : chronoSecMod;
+    const quantizedLiveSec = timeSpeed === 1
       ? Math.floor(secondsFraction * 8) / 8
       : secondsFraction;
-    const secondAngle = -(quantizedSeconds / 60) * Math.PI * 2;
-    watchInstance.hands.second.rotation.z = secondAngle;
+
+    const chronoSecondAngle = -(quantizedChronoSec / 60) * Math.PI * 2;
+    const secondAngle = -(quantizedLiveSec / 60) * Math.PI * 2;
+    // Central red-tipped chronograph needle responds to live Start/Stop/Reset pushers!
+    watchInstance.hands.second.rotation.z = chronoSecondAngle;
 
     const date = new Date(now);
     const minutes = date.getMinutes() + secondsFraction / 60;
@@ -710,14 +759,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
 
     // =========================================================
-    // CASCADING MECHANICAL GEAR TRAIN (Authentic Horological Reduction Hierarchy)
-    // Scales smoothly with Time-Warp (logarithmically damped so gears stay crisp, never strobe!)
+    // CALM, AUTHENTIC HAUTE-HORLOGERIE GEAR TRAIN SPEEDS (~8x-10x slower & majestic!)
+    // Real mechanical gears turn with stately precision, never frantic spinning.
     // =========================================================
-    const gearWarpBoost = timeSpeed === 1 ? 1 : (timeSpeed <= 60 ? 3.8 : 8.5);
-    const secVelocity = 1.8 * gearWarpBoost;
-    const minVelocity = secVelocity * (1 / 6);       // ~0.30 rad/sec at 1x
-    const hourVelocity = minVelocity * (1 / 4);      // ~0.075 rad/sec at 1x
-    const dayNightVelocity = hourVelocity * 0.5;     // ~0.0375 rad/sec at 1x
+    const gearWarpBoost = timeSpeed === 1 ? 1 : (timeSpeed <= 60 ? 3.2 : 7.0);
+    const secVelocity = 0.22 * gearWarpBoost;       // Stately real-world mechanical pace
+    const minVelocity = secVelocity * 0.28;         // ~0.062 rad/sec
+    const hourVelocity = minVelocity * 0.35;        // ~0.022 rad/sec
+    const dayNightVelocity = hourVelocity * 0.5;    // ~0.011 rad/sec
 
     // 1. SECONDS / SHOWCASE GEAR TRAIN (Fastest - Bottom 6 o'clock)
     if (watchInstance.showcaseGears) {
@@ -805,25 +854,49 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       });
     }
 
-    // High-Frequency Balance Wheel Oscillation (4Hz / 8 beats per second) & pulsing hairspring
-    const beatPhase = realNow * 0.02513 * (timeSpeed > 1 ? 1.5 : 1);
+    // =========================================================
+    // DAYTONA COSMOGRAPH SKELETON CHRONOGRAPH KINEMATICS
+    // - 6h Red Subdial: Continuous 60s running seconds (28,800 vph)
+    // - 3h Blue Subdial: 30-Minute chronograph register
+    // - 9h Yellow Subdial: 12-Hour chronograph register
+    // - Exposed 12h Mainspring Barrel, Brass/Steel Gear Train & 7:30 Balance Wheel
+    // =========================================================
+    const daytona = watchInstance.daytona;
+    if (daytona) {
+      // 30-minute chronograph subdial (3 o'clock Blue) & 12h (9 o'clock Yellow) & continuous 60s (6 o'clock Red)
+      const thirtyMinAngle = -(((chronoElapsedSec / 60) % 30) / 30) * Math.PI * 2;
+      if (daytona.subdialSecondHand) daytona.subdialSecondHand.rotation.z = secondAngle;
+      if (daytona.subdialMinuteHand) daytona.subdialMinuteHand.rotation.z = thirtyMinAngle;
+      if (daytona.subdialHourHand)   daytona.subdialHourHand.rotation.z = hourAngle;
+
+      // Physically spring-damped 3D chronograph pusher plunger return animation
+      pusherStartDepth *= Math.exp(-14 * delta);
+      pusherResetDepth *= Math.exp(-14 * delta);
+      if (daytona.pusherStartStop) daytona.pusherStartStop.position.x = -pusherStartDepth;
+      if (daytona.pusherReset)     daytona.pusherReset.position.x = -pusherResetDepth;
+
+      // Visible Calibre 4130 skeleton gear train meshing smoothly at stately horological speeds
+      if (daytona.barrelWheel)       daytona.barrelWheel.rotation.z       -= delta * hourVelocity * 0.6;
+      if (daytona.barrelDrumTeeth)   daytona.barrelDrumTeeth.rotation.z   -= delta * hourVelocity * 0.6;
+      if (daytona.redReversingGroup) daytona.redReversingGroup.rotation.z += delta * minVelocity * 0.9;
+      if (daytona.gearEastBrass)     daytona.gearEastBrass.rotation.z     += delta * minVelocity * 1.1;
+      if (daytona.gearWestBrass)     daytona.gearWestBrass.rotation.z     -= delta * hourVelocity * 1.6;
+      if (daytona.gearSouthSteel)    daytona.gearSouthSteel.rotation.z    += delta * secVelocity * 0.55;
+      if (daytona.gearCenterBrass)   daytona.gearCenterBrass.rotation.z   -= delta * minVelocity * 1.3;
+      if (daytona.gearColumnWheel)   daytona.gearColumnWheel.rotation.z   += delta * hourVelocity * 0.5;
+      if (daytona.localEscapeWheel)  daytona.localEscapeWheel.rotation.z  += delta * secVelocity * 1.35;
+      if (daytona.palletForkGroup)   daytona.palletForkGroup.rotation.z    = Math.sin(realNow * 0.014) * 0.18;
+    }
+
+    // Smooth, hypnotic mechanical balance wheel oscillation & breathing Parachrom hairspring
+    const beatPhase = realNow * 0.014 * (timeSpeed > 1 ? 1.45 : 1);
     if (watchInstance.balanceWheel) {
-      const balanceBeat = Math.sin(beatPhase) * 0.58;
+      const balanceBeat = Math.sin(beatPhase) * 0.44;
       watchInstance.balanceWheel.rotation.z = balanceBeat;
     }
     if (watchInstance.hairspring) {
-      const pulse = 1.0 + Math.sin(beatPhase) * 0.038;
+      const pulse = 1.0 + Math.sin(beatPhase) * 0.036;
       watchInstance.hairspring.scale.set(pulse, pulse, 1.0);
-    }
-
-    // Flying Tourbillon continuous mechanical rotation (1 revolution per 60s at 1x)
-    if (watchInstance.tourbillon) {
-      watchInstance.tourbillon.rotation.z = -secondAngle * 2.0;
-    }
-
-    // 60-Second Real-Time Chronometer Seconds Hand (Sweeps 0..60s in the 4th complication circle)
-    if (watchInstance.tourbillonSecondsHand) {
-      watchInstance.tourbillonSecondsHand.rotation.z = secondAngle;
     }
 
     // 5. Back Gear Layer & Motion Works Wheel Synchronization
@@ -889,18 +962,18 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
     if (!isDragging) {
       if (scrollProgress < 0.08) {
-        // Step 0 & 0B: Pristine Watch Launch
-        targetRotX = 0.0;
-        targetRotY = 0.0;
-        targetZoom = 9.2;
+        // Step 0 & 0B: Sculptural 3/4 Macro Launch Angle (dramatic 3D case, bezel slope, rehaut depth & pushers!)
+        targetRotX = 0.24;
+        targetRotY = -0.34;
+        targetZoom = 8.4;
         targetPosX = 0;
         if (!manualExplode) explodedController.setExploded(false);
       } else if (scrollProgress >= 0.08 && scrollProgress < 0.16) {
-        // Step 1: Case & Finishes
+        // Step 1: Sculpted Oyster Case, Lugs & Twin Screw-Down Pushers
         const p = (scrollProgress - 0.08) / 0.08;
-        targetRotX = 0.18 * p;
-        targetRotY = -0.65 * p;
-        targetZoom = 9.2 * (1 - p) + 10.0 * p;
+        targetRotX = 0.24 * (1 - p) + 0.20 * p;
+        targetRotY = -0.34 * (1 - p) + (-0.72) * p;
+        targetZoom = 8.4 * (1 - p) + 9.2 * p;
         targetPosX = window.innerWidth > 900 ? 1.3 : 0;
         if (!manualExplode) explodedController.setExploded(false);
       } else if (scrollProgress >= 0.16 && scrollProgress < 0.24) {
@@ -995,30 +1068,60 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     // Update Exploded Layers with scrollProgress choreography
     explodedController.update(delta, scrollProgress);
 
-    // Smooth inertia camera/rotation damping + subtle specular micro-parallax when hovering
-    const hoverTiltX = isDragging ? 0 : -pointerNormY * 0.045;
-    const hoverTiltY = isDragging ? 0 : pointerNormX * 0.065;
-    rotX += ((targetRotX + hoverTiltX) - rotX) * 0.055;
-    rotY += ((targetRotY + hoverTiltY) - rotY) * 0.055;
-    posX += (targetPosX - posX) * 0.055;
-    currentZoom += (targetZoom - currentZoom) * 0.055;
+    // =========================================================================
+    // TRUE SECOND-ORDER RIGID-BODY SPRING-DAMPER & ANGULAR MOMENTUM PHYSICS
+    // Gives the 146g metallic timepiece realistic weight, coasting inertia & micro-gravity suspension!
+    // =========================================================================
+    if (!isDragging && (Math.abs(coastVelX) > 0.001 || Math.abs(coastVelY) > 0.001)) {
+      targetRotY += coastVelY * delta;
+      targetRotX = Math.max(-1.4, Math.min(1.4, targetRotX + coastVelX * delta));
+      const coastDecay = Math.exp(-3.4 * delta);
+      coastVelY *= coastDecay;
+      coastVelX *= coastDecay;
+      // Couple rotational deceleration torque back into internal automatic winding rotor!
+      rotorVelocity += (Math.abs(coastVelY) + Math.abs(coastVelX)) * 0.012;
+    }
+
+    // Responsive 3D tilt parallax when moving mouse across the watch (makes depth & shadows immediately tangible!)
+    const hoverTiltX = isDragging ? 0 : -pointerNormY * 0.13;
+    const hoverTiltY = isDragging ? 0 : pointerNormX * 0.18;
+    const floatBreathY = Math.sin(realNow * 0.0014) * 0.045; // Subtle weightless micro-suspension
+
+    const stiffness = isDragging ? 140.0 : 28.0;
+    const damping   = isDragging ? 19.5  : 9.2;
+
+    const accRotX = stiffness * ((targetRotX + hoverTiltX) - rotX) - damping * velRotX;
+    const accRotY = stiffness * ((targetRotY + hoverTiltY) - rotY) - damping * velRotY;
+    const accPosX = 26.0 * (targetPosX - posX) - 9.0 * velPosX;
+    const accZoom = 28.0 * (targetZoom - currentZoom) - 9.4 * velZoom;
+
+    velRotX += accRotX * delta;
+    velRotY += accRotY * delta;
+    velPosX += accPosX * delta;
+    velZoom += accZoom * delta;
+
+    rotX += velRotX * delta;
+    rotY += velRotY * delta;
+    posX += velPosX * delta;
+    currentZoom += velZoom * delta;
 
     watchAnchor.rotation.x = rotX;
     watchAnchor.rotation.y = rotY;
     watchAnchor.position.x = posX;
+    watchAnchor.position.y = floatBreathY;
     camera.position.z = currentZoom;
 
-    // Subtle light sweep on mouse movement so reflections glide across the domed sapphire crystal
-    keyLight.position.x = 6 + pointerNormX * 2.2;
-    keyLight.position.y = 10 - pointerNormY * 1.6;
+    // Raking light responds gently to pointer so diagonal 3D dial shadows & blue carved bezel facets shift dynamically!
+    keyLight.position.x = 7.6 + pointerNormX * 2.6;
+    keyLight.position.y = 7.2 - pointerNormY * 2.0;
 
-    // Calibrated Studio Daylight vs Midnight Super-LumiNova® Lighting Rig
-    const targetAmbient = isNightMode ? 0.06 : 0.48;
-    const targetKey = isNightMode ? 0.22 : 1.95;
-    const targetDialFace = isNightMode ? 0.08 : 0.88;
-    const targetFill = isNightMode ? 0.22 : 0.80;
-    const targetRim = isNightMode ? 2.40 : 2.85;
-    const targetExposure = isNightMode ? 1.05 : 1.18;
+    // Calibrated Raking Studio Shadow Rig vs Midnight Super-LumiNova® Observatory Rig
+    const targetAmbient  = isNightMode ? 0.04 : 0.20;
+    const targetKey      = isNightMode ? 0.25 : 2.85;
+    const targetDialFace = isNightMode ? 0.05 : 0.18;
+    const targetFill     = isNightMode ? 0.18 : 0.55;
+    const targetRim      = isNightMode ? 2.60 : 3.30;
+    const targetExposure = isNightMode ? 1.06 : 1.14;
 
     ambientLight.intensity += (targetAmbient - ambientLight.intensity) * 0.08;
     keyLight.intensity += (targetKey - keyLight.intensity) * 0.08;
@@ -1139,6 +1242,18 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     },
     getTimeSpeed() {
       return timeSpeed;
+    },
+    toggleChronograph() {
+      chronoRunning = !chronoRunning;
+      pusherStartDepth = 0.095; // Physically depresses 2 o'clock pusher!
+      soundEngine.playRatchet();
+      return chronoRunning;
+    },
+    resetChronograph() {
+      chronoElapsedSec = 0;
+      pusherResetDepth = 0.095; // Physically depresses 4 o'clock pusher!
+      soundEngine.playRatchet();
+      return true;
     },
     scrollToProgress(fraction) {
       const containerHeight = narrativeContainer ? narrativeContainer.offsetHeight : document.documentElement.scrollHeight;

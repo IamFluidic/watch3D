@@ -242,34 +242,37 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.hud-angle-btn').forEach(b => b.classList.remove('is--active'));
   });
 
-  // 8. Populate Dossier Section 04: Four Distinct Metallurgy Editions (#editions-cards-container)
+  // 8. Populate Dossier Section 04: Four Distinct Metallurgy Editions (Sapheira Obsidian Jewel Cards)
   const editionsCardsContainer = document.getElementById('editions-cards-container');
   if (editionsCardsContainer) {
     editionsCardsContainer.innerHTML = WATCH_EDITIONS.map((ed, idx) => `
-      <article class="edition-card ${idx === 0 ? 'is--selected' : ''} scroll-reveal stagger-${idx + 1}" data-edition-id="${ed.id}">
-        <div>
-          <div class="edition-badge-bar">
-            <span class="mono-key">REF. A3016-0${idx + 1}</span>
-            <div class="edition-swatch-cluster">
-              <span class="edition-color-pip" style="background: ${ed.caseColor};" title="Case Alloy"></span>
-              <span class="edition-color-pip" style="background: ${ed.dialColor}; border-color: ${ed.accentColor};" title="Dial Finish"></span>
-            </div>
+      <article class="edition-card sapheira-jewel-card ${idx === 0 ? 'is--selected' : ''} scroll-reveal stagger-${idx + 1}" data-edition-id="${ed.id}">
+        <div class="sjc-header">
+          <span class="sjc-ref">REF. A3016-0${idx + 1}</span>
+          <div class="edition-swatch-cluster">
+            <span class="edition-color-pip" style="background: ${ed.caseColor};" title="Case Alloy"></span>
+            <span class="edition-color-pip" style="background: ${ed.dialColor}; border-color: ${ed.accentColor};" title="Dial Finish"></span>
           </div>
-          <h3 class="edition-title">${ed.name.replace(/^\d+\.\s*/, '')}</h3>
-          <p class="edition-subtitle">${ed.subtitle}</p>
-          <p class="edition-desc">${ed.description}</p>
         </div>
-        <div>
-          <div class="edition-meta-strip">
-            <span>DIAL: ${ed.dialName}</span>
-            <span>LUME: GRADE X1</span>
+        <div class="sjc-title-block">
+          <h3 class="edition-title">${ed.name.replace(/^\d+\.\s*/, '')}</h3>
+          <p class="edition-subtitle">${ed.dialName}</p>
+        </div>
+        <div class="sjc-orb-stage" aria-hidden="true">
+          <div class="sjc-orb-glow" style="background: radial-gradient(closest-side, ${ed.accentColor}88, ${ed.caseColor}33 52%, transparent 100%);"></div>
+          <div class="sjc-watch-medallion" style="border-color: ${ed.caseColor}; background: radial-gradient(circle at 35% 30%, ${ed.dialColor}, #020610 85%);">
+            <span class="sjc-bezel-ring" style="border-color: ${ed.bezelColor};"></span>
+            <span class="sjc-tourbillon-ring" style="border-color: ${ed.accentColor};"></span>
+            <span class="sjc-hand-hour" style="background: ${ed.handsColor};"></span>
+            <span class="sjc-hand-min" style="background: ${ed.handsColor};"></span>
           </div>
-          <div class="edition-price-row">
-            <span class="edition-price">${ed.price}</span>
-            <div class="edition-card-actions">
-              <button type="button" class="btn-inspect-3d" data-inspect-edition="${ed.id}">Inspect 3D</button>
-              <button type="button" class="btn-select-edition">${idx === 0 ? 'Selected' : 'Select'}</button>
-            </div>
+        </div>
+        <p class="edition-desc">${ed.description}</p>
+        <div class="edition-price-row">
+          <span class="edition-price">${ed.price}</span>
+          <div class="edition-card-actions">
+            <button type="button" class="btn-inspect-3d" data-inspect-edition="${ed.id}">Inspect 3D</button>
+            <button type="button" class="btn-select-edition">${idx === 0 ? 'Selected' : 'Select'}</button>
           </div>
         </div>
       </article>
@@ -444,7 +447,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === orderModal) closeModal();
   });
 
-  // 13. Synchronized Navigation: Top Navbar, Footer Chapters, and Vertical Timeline Tracker
+  // 13. Synchronized Navigation: Top Navbar, Footer Chapters, Sapheira Scroll Button & Vertical Timeline Tracker
+  const sapheiraScrollBtn = document.getElementById('sapheira-scrollbtn');
+  sapheiraScrollBtn?.addEventListener('click', () => {
+    soundEngine.playClick(540, 0.03);
+    if (viewer) viewer.scrollToProgress(0.11);
+  });
+
   document.querySelectorAll('[data-scroll-target]').forEach(link => {
     link.addEventListener('click', (e) => {
       const targetProgress = parseFloat(link.getAttribute('data-scroll-target'));
@@ -480,7 +489,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     const key = e.key.toLowerCase();
-    if (key === 'e') {
+    if (e.code === 'Space' && document.body.classList.contains('story-completed')) {
+      e.preventDefault();
+      viewer?.toggleChronograph?.();
+    } else if (key === 'x') {
+      viewer?.resetChronograph?.();
+    } else if (key === 'e') {
       toggleExplode();
     } else if (key === 'l') {
       toggleLume();

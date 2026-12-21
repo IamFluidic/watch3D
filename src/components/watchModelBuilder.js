@@ -1,211 +1,309 @@
 import * as THREE from 'three';
 import {
-  createDialTexture,
-  createBezelTexture,
-  createMovementTexture,
-  createRotorTexture,
+  createBrushedMetalTexture,
+  createVerticalBrushedBridgeTexture,
+  createRedReversingWheelTexture,
+  createForgedCarbonBezelMaps,
+  createCasebackRimTexture,
+  createRehautMaps,
+  createDaytonaChapterRingTexture,
+  createDaytonaSubdialTexture,
+  createMainspringTexture,
+  createDaytonaLogoPlaqueTexture,
   createFlatCasebackTexture,
   createLeatherTexture,
   createLeatherBumpMap,
   createLeatherRoughnessMap,
-  createLapisSubdialTexture,
-  createMinuteRingTexture,
-  createSunMoonTexture,
-  createBronzeLugEngravingTexture,
-  createSwissPlaqueTexture,
-  createPowerReserveTexture,
-  createMoonPhaseMaskTexture,
-  createSkeletonMovementPlateTexture,
-  createAstronomicalMovementTexture,
-  createSecondsRingTexture
+  createRotorTexture
 } from './watchTextureGenerator.js';
 
+/**
+ * ============================================================================
+ * FLUIDIC A3016 — PHOTOREALISTIC SKELETON COSMOGRAPH DAYTONA (3D)
+ * Inspired by Artisans de Genève Montoya Forged-Carbon Skeleton Daytona
+ * ============================================================================
+ *  - Sloped Forged-Carbon Tachymeter Bezel (60..500 scale + carbon bump map)
+ *  - Flush Chamfered Flat Sapphire Crystal + Laser-Engraved Angled Inner Rehaut
+ *  - Open-Worked Brushed Titanium Skeleton Dial + 1/5th-Second Chronograph Track
+ *  - Tri-Compax Color-Coded Subdials: Yellow 12-Hr (9h), Red 60-Sec (6h), Blue 30-Min (3h)
+ *  - Exposed 12 o'clock Open-Worked Mainspring Barrel + Coiled Blued-Steel Spring
+ *  - Exposed 7:30 Balance Wheel + Incabloc® Ruby Shock Jewel + Interlocking Brass/Steel Gears
+ *  - Faceted Luminous Baton Hands + Red-Tipped Central Chronograph Sweep Needle
+ *  - Curved Sculpted Oyster Case, Tapered Lugs, Triplock Fluted Crown & Twin Screw-Down Pushers
+ *  - Stepped Fluted Oyster Caseback (Live Laser Engraving) + Brushed/Polished Oyster Bracelet
+ */
 export function create3DWatch(edition) {
   const watchRoot = new THREE.Group();
 
-  // Materials Cache for dynamic edition updating with studio PBR realism
+  // Shared Procedural Surface Micro-Grain & Synchronized Forged-Carbon Rim PBR Maps
+  const brushedMap = createBrushedMetalTexture();
+  const verticalBridgeMap = createVerticalBrushedBridgeTexture();
+  const redWheelMap = createRedReversingWheelTexture();
+  const carbonMaps = createForgedCarbonBezelMaps();
+  const rehautMaps = createRehautMaps();
+  const mainspringTex = createMainspringTexture();
+  const logoPlaqueTex = createDaytonaLogoPlaqueTexture();
+
+  // =========================================================================
+  // 1. PHOTOREALISTIC PBR MATERIALS (Brushed vs Mirror-Polished Contrast!)
+  // =========================================================================
   const materials = {
-    case: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.caseColor || 0xB87C58),
-      metalness: edition.caseMetalness ?? 0.88,
-      roughness: edition.caseRoughness ?? 0.28,
+    // Mirror-polished case flanks, bevels, crown guards & pushers (DoubleSide so exploded views never backface-cull!)
+    casePolished: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(edition.caseColor || '#D8DEE6'),
+      metalness: edition.caseMetalness ?? 0.98,
+      roughness: Math.max((edition.caseRoughness ?? 0.16) * 0.55, 0.07),
+      side: THREE.DoubleSide,
+      envMapIntensity: 2.6
+    }),
+    // Fine satin-brushed lug tops, case shoulders & outer Oyster links
+    caseBrushed: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(edition.caseColor || '#D2D8E0'),
+      bumpMap: brushedMap,
+      bumpScale: 0.004,
+      roughnessMap: brushedMap,
+      metalness: edition.caseMetalness ?? 0.96,
+      roughness: Math.min((edition.caseRoughness ?? 0.22) + 0.12, 0.42),
+      side: THREE.DoubleSide,
+      envMapIntensity: 2.1
+    }),
+    // Alias for external compatibility
+    case: null,
+    // Jet-Black Forged Carbon Tachymeter Bezel with Deeply Carved Blue Engraving (Low glare -> TRUE BLACK!)
+    forgedCarbonBezel: new THREE.MeshPhysicalMaterial({
+      map: carbonMaps.map,
+      bumpMap: carbonMaps.bumpMap,
+      bumpScale: 0.068, // Deep physically carved tachymeter numerals & ticks!
+      roughnessMap: carbonMaps.roughnessMap,
+      roughness: 0.92,
+      metalness: 0.14,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 0.72
+    }),
+    // Sleek Jet-Black DLC Rim Hardware (outer coin-edge grip teeth & retaining collars)
+    blackRimMetal: new THREE.MeshStandardMaterial({
+      color: 0x050608,
+      metalness: 0.92,
+      roughness: 0.24,
+      envMapIntensity: 1.4
+    }),
+    // Bead-blasted jet-black engraved lower caseback side rim band
+    casebackRimBand: new THREE.MeshStandardMaterial({
+      map: createCasebackRimTexture(),
+      bumpMap: createCasebackRimTexture(),
+      bumpScale: 0.022,
+      metalness: 0.78,
+      roughness: 0.40,
+      side: THREE.DoubleSide,
+      envMapIntensity: 1.7
+    }),
+    // Jet-Black Satin Laser-Engraved Inner Rehaut with Physically Carved Sapphire-Blue Text!
+    rehaut: new THREE.MeshStandardMaterial({
+      map: rehautMaps.map,
+      bumpMap: rehautMaps.bumpMap,
+      bumpScale: 0.036,
+      metalness: 0.86,
+      roughness: 0.26,
+      side: THREE.BackSide,
+      envMapIntensity: 1.8
+    }),
+    // Outer 1/5th-second chronograph track ring
+    chapterRing: new THREE.MeshStandardMaterial({
+      map: createDaytonaChapterRingTexture(edition),
+      transparent: true,
+      roughness: 0.28,
+      metalness: 0.78,
+      envMapIntensity: 1.8
+    }),
+    // Floating 12 o'clock Cosmograph typography plaque
+    logoPlaque: new THREE.MeshBasicMaterial({
+      map: logoPlaqueTex,
+      transparent: true,
+      depthWrite: false
+    }),
+    // Three Color-Coded Montoya Subdial Rings
+    subdialHours: new THREE.MeshStandardMaterial({
+      map: createDaytonaSubdialTexture('hours', edition),
+      transparent: true,
+      metalness: 0.84,
+      roughness: 0.24,
+      envMapIntensity: 1.9
+    }),
+    subdialSeconds: new THREE.MeshStandardMaterial({
+      map: createDaytonaSubdialTexture('seconds', edition),
+      transparent: true,
+      metalness: 0.84,
+      roughness: 0.24,
+      envMapIntensity: 1.9
+    }),
+    subdialMinutes: new THREE.MeshStandardMaterial({
+      map: createDaytonaSubdialTexture('minutes', edition),
+      transparent: true,
+      metalness: 0.84,
+      roughness: 0.24,
+      envMapIntensity: 1.9
+    }),
+    // Satin-brushed dark gunmetal/titanium skeleton bridges (dial-side arms)
+    skeletonBridge: new THREE.MeshStandardMaterial({
+      color: 0x4E5562,
+      bumpMap: brushedMap,
+      bumpScale: 0.005,
+      metalness: 0.92,
+      roughness: 0.30,
       envMapIntensity: 2.0
     }),
-    blueBridge: new THREE.MeshStandardMaterial({
-      color: 0x084298, // Heated flame-blued titanium & steel
+    // Calibre 4130 Vertical Linear-Brushed Rhodium Silver Foreground Bridges (Exact Photo Match!)
+    rhodiumBridge: new THREE.MeshStandardMaterial({
+      color: 0xC8D0DC,
+      map: verticalBridgeMap,
+      bumpMap: verticalBridgeMap,
+      bumpScale: 0.006,
+      metalness: 0.94,
+      roughness: 0.24,
+      envMapIntensity: 2.3
+    }),
+    // Calibre 4130 Matte Bead-Blasted Dark Anthracite PVD Mainplate & Screw Bosses
+    anthracitePlate: new THREE.MeshStandardMaterial({
+      color: 0x262B34,
+      bumpMap: brushedMap,
+      bumpScale: 0.004,
+      metalness: 0.84,
+      roughness: 0.44,
+      envMapIntensity: 1.5
+    }),
+    // Rolex Iconic Crimson-Red Anodized Teflon Reversing Wheel
+    redReversingWheel: new THREE.MeshStandardMaterial({
+      map: redWheelMap,
+      metalness: 0.62,
+      roughness: 0.28,
+      envMapIntensity: 1.8
+    }),
+    // Deep recessed shadow floor
+    movementFloor: new THREE.MeshStandardMaterial({
+      color: 0x0C0E13,
+      metalness: 0.72,
+      roughness: 0.58,
+      envMapIntensity: 0.9
+    }),
+    // Coiled blued-steel mainspring inside 12 o'clock open barrel
+    mainspring: new THREE.MeshStandardMaterial({
+      map: mainspringTex,
+      metalness: 0.88,
+      roughness: 0.28,
+      envMapIntensity: 1.8
+    }),
+    // Flush Chamfered Flat Sapphire Crystal (ultra-clear optical corundum)
+    sapphire: new THREE.MeshPhysicalMaterial({
+      color: 0xF0F6FF,
+      transparent: true,
+      opacity: 0.11,
+      roughness: 0.01,
+      metalness: 0.03,
+      reflectivity: 1.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.01,
+      iridescence: 0.32,
+      iridescenceIOR: 1.38,
+      iridescenceThicknessRange: [180, 340],
+      ior: 1.77,
+      specularIntensity: 1.0,
+      specularColor: new THREE.Color(0xD8EAFF),
+      envMapIntensity: 2.2,
+      depthWrite: false,
+      side: THREE.FrontSide
+    }),
+    // Faceted Baton Hour & Minute Hands (mirror-polished rhodium / gold)
+    hands: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(edition.handsColor || '#F4F7FA'),
+      metalness: 0.99,
+      roughness: 0.06,
+      envMapIntensity: 2.8
+    }),
+    // Central Chronograph Sweep Needle & Red Tip
+    secondsHand: new THREE.MeshStandardMaterial({
+      color: 0xE2E8F0,
+      metalness: 0.96,
+      roughness: 0.10,
+      envMapIntensity: 2.4
+    }),
+    racingRed: new THREE.MeshStandardMaterial({
+      color: 0xDC2626,
+      emissive: 0x7F1D1D,
+      emissiveIntensity: 0.25,
+      metalness: 0.35,
+      roughness: 0.22
+    }),
+    racingYellow: new THREE.MeshStandardMaterial({
+      color: 0xFACC15,
+      emissive: 0x713F12,
+      emissiveIntensity: 0.20,
+      metalness: 0.35,
+      roughness: 0.24
+    }),
+    racingBlue: new THREE.MeshStandardMaterial({
+      color: 0x38BDF8,
+      emissive: 0x0C4A6E,
+      emissiveIntensity: 0.22,
+      metalness: 0.35,
+      roughness: 0.22
+    }),
+    // Chromalight / Super-LumiNova® Grade X1 (creamy white in day, crisp ice-blue in Lume Mode)
+    lume: new THREE.MeshStandardMaterial({
+      color: 0xF8FAFC,
+      emissive: new THREE.Color(edition.lumeColor || '#38BDF8'),
+      emissiveIntensity: 0.08,
+      roughness: 0.28,
+      metalness: 0.04
+    }),
+    // Machined Calibre Gear Metals & Jewels
+    gearBrass: new THREE.MeshStandardMaterial({
+      color: 0xD6A63E,
+      metalness: 0.96,
+      roughness: 0.16,
+      envMapIntensity: 2.4
+    }),
+    gearSteel: new THREE.MeshStandardMaterial({
+      color: 0xDCE3EC,
+      metalness: 0.98,
+      roughness: 0.12,
+      envMapIntensity: 2.6
+    }),
+    bluedScrew: new THREE.MeshStandardMaterial({
+      color: 0x2563EB,
       metalness: 0.94,
       roughness: 0.14,
       envMapIntensity: 2.4
     }),
-    roseBridge: new THREE.MeshStandardMaterial({
-      color: 0xE8B896, // Champagne 18K rose-gold
-      metalness: 0.94,
-      roughness: 0.18,
-      envMapIntensity: 2.6
-    }),
-    amethyst: new THREE.MeshPhysicalMaterial({
-      color: 0x9333EA, // Royal purple amethyst crystal cabochon
-      roughness: 0.05,
-      metalness: 0.08,
-      transmission: 0.88,
-      ior: 1.54,
-      thickness: 0.6,
-      transparent: true,
-      opacity: 0.96,
-      envMapIntensity: 2.6
-    }),
-    lapis: new THREE.MeshStandardMaterial({
-      map: createLapisSubdialTexture(),
-      roughness: 0.22,
-      metalness: 0.10,
-      envMapIntensity: 0.8
-    }),
-    minuteRing: new THREE.MeshStandardMaterial({
-      map: createMinuteRingTexture(),
-      roughness: 0.28,
-      metalness: 0.30,
-      envMapIntensity: 1.0
-    }),
-    secondsRing: new THREE.MeshStandardMaterial({
-      map: createSecondsRingTexture(edition),
-      roughness: 0.28,
-      metalness: 0.32,
-      envMapIntensity: 1.2
-    }),
-    sunMoon: new THREE.MeshStandardMaterial({
-      map: createSunMoonTexture(),
-      roughness: 0.26,
-      metalness: 0.20,
-      envMapIntensity: 0.9
-    }),
-    moonMask: new THREE.MeshStandardMaterial({
-      map: createMoonPhaseMaskTexture(),
-      transparent: true,
-      roughness: 0.22,
-      metalness: 0.80,
-      envMapIntensity: 2.2
-    }),
-    swissPlaque: new THREE.MeshStandardMaterial({
-      map: createSwissPlaqueTexture(),
-      roughness: 0.20,
-      metalness: 0.92,
+    chatonGold: new THREE.MeshStandardMaterial({
+      color: 0xEAB308,
+      metalness: 0.96,
+      roughness: 0.14,
       envMapIntensity: 2.4
-    }),
-    powerReserve: new THREE.MeshStandardMaterial({
-      map: createPowerReserveTexture(),
-      roughness: 0.22,
-      metalness: 0.90,
-      envMapIntensity: 2.0
-    }),
-    skeletonPlate: new THREE.MeshStandardMaterial({
-      map: createSkeletonMovementPlateTexture(),
-      roughness: 0.44,
-      metalness: 0.45,
-      envMapIntensity: 1.2
     }),
     rubyGem: new THREE.MeshPhysicalMaterial({
-      color: 0xE11D48,
-      emissive: 0x9F1239,
-      emissiveIntensity: 0.45,
-      roughness: 0.02,
-      metalness: 0.05,
-      transmission: 0.85,
+      color: 0x8F0B2B, // Authentic deep pigeon-blood synthetic corundum jewel (never cartoon pink)
+      emissive: 0x4C0519,
+      emissiveIntensity: 0.14,
+      roughness: 0.04,
+      metalness: 0.08,
+      clearcoat: 1.0,
       ior: 1.77,
-      thickness: 0.8,
       transparent: true,
-      opacity: 0.98,
-      envMapIntensity: 3.2
+      opacity: 0.94,
+      envMapIntensity: 2.6
     }),
-    bluedPointer: new THREE.MeshStandardMaterial({
-      color: 0x084298,
-      emissive: 0x06285E,
-      emissiveIntensity: 0.25,
-      metalness: 0.96,
+    balanceWheel: new THREE.MeshStandardMaterial({
+      color: 0xE5B54A,
+      metalness: 0.98,
       roughness: 0.10,
-      envMapIntensity: 2.5
-    }),
-    tourbillonRing: new THREE.MeshStandardMaterial({
-      color: 0x084298, // Heated flame-blued titanium
-      metalness: 0.95,
-      roughness: 0.12,
-      envMapIntensity: 2.4
+      envMapIntensity: 2.6
     }),
     caseback: new THREE.MeshStandardMaterial({
       map: createFlatCasebackTexture(edition),
       metalness: edition.caseMetalness ?? 0.96,
-      roughness: 0.22,
-      envMapIntensity: 1.8
-    }),
-    bezelInsert: new THREE.MeshStandardMaterial({
-      color: 0x1A1C22, // Deep slate anthracite finish
-      map: createBezelTexture(edition),
-      roughness: 0.58,  // Satin matte so star constellations pop without washing out
-      metalness: 0.35,  // Semi-metallic dark slate
-      envMapIntensity: 0.8,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1
-    }),
-    dial: new THREE.MeshStandardMaterial({
-      map: createDialTexture(edition),
-      roughness: 0.32,
-      metalness: 0.12,
-      side: THREE.DoubleSide,
-      depthWrite: true,
-      envMapIntensity: 1.4
-    }),
-    hands: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.handsColor),
-      metalness: 0.98,
-      roughness: 0.08,
-      envMapIntensity: 2.2
-    }),
-    secondsHand: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.accentColor || '#38BDF8'),
-      metalness: 0.9,
-      roughness: 0.12,
-      emissive: new THREE.Color(edition.accentColor || '#38BDF8'),
-      emissiveIntensity: 0.15,
+      roughness: 0.20,
       envMapIntensity: 2.0
-    }),
-    lume: new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      emissive: new THREE.Color(edition.lumeColor || '#38BDF8'),
-      emissiveIntensity: 0.08, // Subtle daylight charge; erupts in Super-LumiNova Night Mode
-      roughness: 0.25,
-      metalness: 0.05
-    }),
-    sapphire: new THREE.MeshPhysicalMaterial({
-      color: 0xeef5ff,
-      transparent: true,
-      opacity: 0.14,
-      roughness: 0.012,
-      metalness: 0.04,
-      reflectivity: 1.0,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.015,
-      iridescence: 0.45,
-      iridescenceIOR: 1.38,
-      iridescenceThicknessRange: [180, 380],
-      ior: 1.77,
-      specularIntensity: 1.0,
-      specularColor: new THREE.Color(0xcce6ff),
-      envMapIntensity: 2.2,
-      depthWrite: false, // Critical: never obscure hands or dial in depth buffer
-      side: THREE.FrontSide
-    }),
-    movement: new THREE.MeshStandardMaterial({
-      map: createAstronomicalMovementTexture(),
-      color: 0xFFFFFF,
-      metalness: 0.28,
-      roughness: 0.38,
-      envMapIntensity: 1.4
-    }),
-    balanceWheel: new THREE.MeshStandardMaterial({
-      color: 0xD4AF37,
-      metalness: 0.98,
-      roughness: 0.12,
-      envMapIntensity: 2.4
     }),
     rotor: new THREE.MeshStandardMaterial({
       map: createRotorTexture(),
@@ -215,65 +313,35 @@ export function create3DWatch(edition) {
       side: THREE.DoubleSide,
       envMapIntensity: 2.0
     }),
+    // Dual-finish Oyster Bracelet (satin outer links + mirror-polished center links) & Leather Strap
     strap: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.strapColor),
+      color: new THREE.Color(edition.caseColor || '#D2D8E0'),
       map: createLeatherTexture(edition),
       bumpMap: createLeatherBumpMap(),
-      bumpScale: 0.035,
+      bumpScale: edition.strapType === 'metal' ? 0.004 : 0.042,
       roughnessMap: createLeatherRoughnessMap(),
-      metalness: edition.strapType === 'metal' ? (edition.caseMetalness ?? 0.98) : 0.03,
-      roughness: edition.strapType === 'metal' ? 0.22 : 0.65,
-      envMapIntensity: 1.5
+      metalness: edition.strapType === 'metal' ? (edition.caseMetalness ?? 0.96) : 0.04,
+      roughness: edition.strapType === 'metal' ? 0.28 : 0.62,
+      envMapIntensity: 1.9
+    }),
+    strapCenterPolished: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(edition.caseColor || '#DFE5ED'),
+      metalness: edition.caseMetalness ?? 0.99,
+      roughness: 0.07, // Mirror-polished Daytona Oyster center links!
+      envMapIntensity: 2.7
     }),
     stitch: new THREE.MeshStandardMaterial({
       color: new THREE.Color(edition.stitchColor || '#FAF5EE'),
       roughness: 0.38,
       metalness: 0.02,
       envMapIntensity: 1.2
-    }),
-    gearBrass: new THREE.MeshStandardMaterial({
-      color: 0xD4AF37,
-      metalness: 0.95,
-      roughness: 0.18,
-      envMapIntensity: 2.2
-    }),
-    gearSteel: new THREE.MeshStandardMaterial({
-      color: 0xDFE3EA,
-      metalness: 0.98,
-      roughness: 0.12,
-      envMapIntensity: 2.4
-    }),
-    gearRuby: new THREE.MeshPhysicalMaterial({
-      color: 0xE11D48,
-      roughness: 0.08,
-      metalness: 0.05,
-      transmission: 0.6,
-      ior: 1.76,
-      transparent: true,
-      opacity: 0.95
-    }),
-    bluedScrew: new THREE.MeshStandardMaterial({
-      color: 0x1E40AF,
-      metalness: 0.92,
-      roughness: 0.16,
-      envMapIntensity: 2.2
-    }),
-    chatonGold: new THREE.MeshStandardMaterial({
-      color: 0xF59E0B,
-      metalness: 0.96,
-      roughness: 0.14,
-      envMapIntensity: 2.3
-    }),
-    gearBridge: new THREE.MeshStandardMaterial({
-      map: createAstronomicalMovementTexture(),
-      color: 0xFFFFFF,
-      metalness: 0.28,
-      roughness: 0.38,
-      envMapIntensity: 1.4
     })
   };
+  materials.case = materials.casePolished;
 
-  // Groups for each Exploded Layer
+  // =========================================================================
+  // 2. LAYER GROUPS (Full Exploded Controller & Scrollytelling Compatibility)
+  // =========================================================================
   const layerSapphire = new THREE.Group();
   const layerBezel = new THREE.Group();
   const layerDial = new THREE.Group();
@@ -284,7 +352,6 @@ export function create3DWatch(edition) {
   const layerCaseback = new THREE.Group();
   const layerRotor = new THREE.Group();
 
-  // Reference collection for the Exploded Controller
   const layers = {
     sapphire: layerSapphire,
     bezel: layerBezel,
@@ -297,192 +364,22 @@ export function create3DWatch(edition) {
     rotor: layerRotor
   };
 
-  // -------------------------------------------------------------
-  // 1. SAPPHIRE CRYSTAL LAYER (Physically Lathed Dual-Domed Synthetic Sapphire)
-  // True spherical-cap dome with chamfered edge catches sweeping studio highlights & blue AR sheen
-  // -------------------------------------------------------------
-  // Order points from outer gasket rim UP to apex so LatheGeometry front normals face outward (+Z)
-  const domePoints = [];
-  const domeRadius = 2.345;
-  const domeHeight = 0.165;
-  const domeSteps = 20;
-  domePoints.push(new THREE.Vector2(domeRadius, -0.012));
-  for (let i = domeSteps; i >= 0; i--) {
-    const t = i / domeSteps; // 1 = outer bevel rim, 0 = center apex
-    const r = t * domeRadius;
-    const y = domeHeight * Math.cos(t * Math.PI * 0.5) * (1 - 0.12 * Math.pow(t, 4));
-    domePoints.push(new THREE.Vector2(r, y));
-  }
-
-  const sapphireGeom = new THREE.LatheGeometry(domePoints, 72);
-  sapphireGeom.rotateX(Math.PI / 2); // Orient dome apex toward +Z (viewer)
-  const sapphireMesh = new THREE.Mesh(sapphireGeom, materials.sapphire);
-  sapphireMesh.position.z = 0.27;
-  layerSapphire.add(sapphireMesh);
-
-  // Subtle steel retention rim & anti-reflective sapphire bevel glint ring
-  const rimGeom = new THREE.TorusGeometry(2.345, 0.012, 16, 72);
-  const rimMesh = new THREE.Mesh(rimGeom, materials.case);
-  rimMesh.position.z = 0.27;
-  layerSapphire.add(rimMesh);
-
-  const arEdgeMat = new THREE.MeshBasicMaterial({
-    color: 0x7dd3fc,
-    transparent: true,
-    opacity: 0.16,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  const arEdgeRing = new THREE.Mesh(new THREE.TorusGeometry(2.315, 0.008, 12, 72), arEdgeMat);
-  arEdgeRing.position.z = 0.282;
-  layerSapphire.add(arEdgeRing);
-
-
-  // -------------------------------------------------------------
-  // 2. SCULPTED CIRCULAR CONSTELLATION BEZEL
-  // Dark slate Damascus steel bezel intricately engraved with celestial star maps
-  // -------------------------------------------------------------
-  const bezelShape = new THREE.Shape();
-  bezelShape.absarc(0, 0, 2.68, 0, Math.PI * 2, false);
-  const bezelHole = new THREE.Path();
-  bezelHole.absarc(0, 0, 2.36, 0, Math.PI * 2, true);
-  bezelShape.holes.push(bezelHole);
-
-  const bezelSteelGeom = new THREE.ExtrudeGeometry(bezelShape, {
-    depth: 0.18,
-    bevelEnabled: true,
-    bevelSegments: 3,
-    steps: 1,
-    bevelSize: 0.016,
-    bevelThickness: 0.016,
-    curveSegments: 64
-  });
-  const bezelSteelMesh = new THREE.Mesh(bezelSteelGeom, materials.case);
-  bezelSteelMesh.position.z = -0.08;
-  layerBezel.add(bezelSteelMesh);
-
-  // Circular Constellation Bezel Top Insert (Dark Damascus with etched star maps)
-  const constellationInsertGeom = new THREE.RingGeometry(2.36, 2.67, 64);
-  const constellationInsertMesh = new THREE.Mesh(constellationInsertGeom, materials.bezelInsert);
-  constellationInsertMesh.position.z = 0.124;
-  layerBezel.add(constellationInsertMesh);
-
-  // Fluted Rose Gold Inner Rehaut Ring (Subtle radiant bevel frame)
-  const flutedRingGeom = new THREE.TorusGeometry(2.365, 0.014, 16, 64);
-  const flutedRingMesh = new THREE.Mesh(flutedRingGeom, materials.hands);
-  flutedRingMesh.position.z = 0.120;
-  layerBezel.add(flutedRingMesh);
-
-  layerBezel.position.z = 0.24;
-
-  // -------------------------------------------------------------
-  // 3. ASTRONOMICAL FOUR CLOCK CIRCLES DIAL LAYER
-  // -------------------------------------------------------------
-  const dialGroup = new THREE.Group();
-  layerDial.add(dialGroup);
-  layerDial.position.z = 0.10;
-
-  // -------------------------------------------------------------
-  // 3B. COMPLETE SKELETONIZED GEAR TRAIN LAYER
-  // -------------------------------------------------------------
-  const gearsGroup = new THREE.Group();
-  layerGears.add(gearsGroup);
-  layerGears.position.z = 0.04;
-
-  // 3A. Open Skeleton Chassis Flange Ring
-  const dialChassisShape = new THREE.Shape();
-  dialChassisShape.absarc(0, 0, 2.36, 0, Math.PI * 2, false);
-  const dialChassisHole = new THREE.Path();
-  dialChassisHole.absarc(0, 0, 2.14, 0, Math.PI * 2, true);
-  dialChassisShape.holes.push(dialChassisHole);
-
-  const dialChassisGeom = new THREE.ExtrudeGeometry(dialChassisShape, {
-    depth: 0.035,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.008,
-    bevelThickness: 0.008,
-    curveSegments: 64
-  });
-  const dialChassisMesh = new THREE.Mesh(dialChassisGeom, materials.roseBridge);
-  dialChassisMesh.position.z = -0.010;
-  dialGroup.add(dialChassisMesh);
-
-  // Helper: Create vertical transmission arbor shaft connecting front dial gears to the back gear layer
-  function createConnectingArbor(x, y, zTop = 0.045, zBottom = -0.08, radius = 0.045, hasPinion = true) {
+  // =========================================================================
+  // PRECISION GEOMETRY HELPERS
+  // =========================================================================
+  // Helper: Precision 3D Machined Watch Gear with Raised Chamfered Center Hub, Stepped Rim & Pinion Collar
+  function createGearMesh(radius, teeth, spokeCount, thickness, material) {
     const group = new THREE.Group();
-    group.position.set(x, y, 0);
 
-    const length = zTop - zBottom;
-    const arborGeom = new THREE.CylinderGeometry(radius, radius, length, 16);
-    const arbor = new THREE.Mesh(arborGeom, materials.gearSteel);
-    arbor.rotation.x = Math.PI / 2;
-    arbor.position.z = (zTop + zBottom) / 2;
-    group.add(arbor);
-
-    // Beveled gold retaining bushing collars
-    const collarTop = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.5, radius * 1.5, 0.018, 16), materials.chatonGold);
-    collarTop.rotation.x = Math.PI / 2;
-    collarTop.position.z = zTop - 0.009;
-    group.add(collarTop);
-
-    const collarBot = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.5, radius * 1.5, 0.018, 16), materials.chatonGold);
-    collarBot.rotation.x = Math.PI / 2;
-    collarBot.position.z = zBottom + 0.009;
-    group.add(collarBot);
-
-    // Intermediate transfer pinion
-    if (hasPinion) {
-      const pinGeom = new THREE.CylinderGeometry(radius * 2.6, radius * 2.6, 0.030, 12);
-      const pin = new THREE.Mesh(pinGeom, materials.gearBrass);
-      pin.rotation.x = Math.PI / 2;
-      pin.position.z = (zTop + zBottom) / 2;
-      group.add(pin);
-    }
-
-    return group;
-  }
-
-  // 3E. 3D Transmission Arbors in Gear Layer
-  const connectingArbors = [
-    createConnectingArbor(-1.22, 0.18, 0.05, -0.07, 0.065, true),
-    createConnectingArbor(-1.68, 0.82, 0.03, -0.065, 0.045, true),
-    createConnectingArbor(-1.72, -0.42, 0.03, -0.065, 0.045, true),
-    createConnectingArbor(-0.68, 0.65, 0.02, -0.060, 0.040, true),
-    createConnectingArbor(0.0, 1.12, 0.06, -0.07, 0.075, true),
-    createConnectingArbor(-0.58, 1.58, 0.04, -0.065, 0.045, true),
-    createConnectingArbor(0.58, 1.58, 0.04, -0.065, 0.045, true),
-    createConnectingArbor(0.0, 0.52, 0.03, -0.060, 0.050, true),
-    createConnectingArbor(1.22, 0.18, 0.05, -0.07, 0.065, true),
-    createConnectingArbor(1.68, 0.82, 0.03, -0.065, 0.045, true),
-    createConnectingArbor(1.72, -0.42, 0.03, -0.065, 0.045, true),
-    createConnectingArbor(0.68, 0.65, 0.02, -0.060, 0.040, true),
-    createConnectingArbor(0.0, -1.04, 0.035, -0.08, 0.075, true),
-    createConnectingArbor(-0.28, -0.88, 0.02, -0.065, 0.045, true),
-    createConnectingArbor(0.26, -0.90, 0.02, -0.065, 0.045, true),
-    createConnectingArbor(0.0, 0.08, 0.025, -0.07, 0.090, true)
-  ];
-  connectingArbors.forEach(a => gearsGroup.add(a));
-
-  // 3D Angled Mirror-Polished Rehaut Flange
-  const rehautGeom = new THREE.CylinderGeometry(2.36, 2.33, 0.08, 64, 1, true);
-  const rehautMesh = new THREE.Mesh(rehautGeom, materials.case);
-  rehautMesh.rotation.x = Math.PI / 2;
-  rehautMesh.position.z = 0.035;
-  dialGroup.add(rehautMesh);
-
-  // 3B. Exposed 3D Brass Gears in Skeleton Apertures
-  function makeVisibleGear(x, y, z, radius, teeth, spokeCount = 5, material = materials.gearBrass) {
     const shape = new THREE.Shape();
     const dTheta = (Math.PI * 2) / teeth;
-    const rootR = radius * 0.86;
+    const rootR = radius * 0.85;
     for (let i = 0; i < teeth; i++) {
       const a0 = i * dTheta;
-      const a1 = a0 + dTheta * 0.25;
-      const a2 = a0 + dTheta * 0.45;
-      const a3 = a0 + dTheta * 0.70;
-      const a4 = a0 + dTheta * 0.90;
+      const a1 = a0 + dTheta * 0.20;
+      const a2 = a0 + dTheta * 0.40;
+      const a3 = a0 + dTheta * 0.68;
+      const a4 = a0 + dTheta * 0.88;
       const x1 = Math.cos(a1) * rootR, y1 = Math.sin(a1) * rootR;
       const x2 = Math.cos(a2) * radius, y2 = Math.sin(a2) * radius;
       const x3 = Math.cos(a3) * radius, y3 = Math.sin(a3) * radius;
@@ -496,1239 +393,1141 @@ export function create3DWatch(edition) {
     shape.closePath();
 
     for (let s = 0; s < spokeCount; s++) {
-      const sa = s * (Math.PI * 2 / spokeCount);
+      const sa = (s * Math.PI * 2) / spokeCount;
       const hole = new THREE.Path();
-      hole.absarc(Math.cos(sa) * (radius * 0.52), Math.sin(sa) * (radius * 0.52), radius * 0.22, 0, Math.PI * 2, true);
+      hole.absarc(Math.cos(sa) * (radius * 0.52), Math.sin(sa) * (radius * 0.52), radius * 0.21, 0, Math.PI * 2, true);
       shape.holes.push(hole);
     }
     const centerHole = new THREE.Path();
-    centerHole.absarc(0, 0, radius * 0.15, 0, Math.PI * 2, true);
+    centerHole.absarc(0, 0, radius * 0.16, 0, Math.PI * 2, true);
     shape.holes.push(centerHole);
 
     const geom = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.032,
-      bevelEnabled: true,
-      bevelSegments: 1,
-      steps: 1,
-      bevelSize: 0.005,
-      bevelThickness: 0.005
-    });
-    const mesh = new THREE.Mesh(geom, material);
-    mesh.position.set(x, y, z);
-    return mesh;
-  }
-
-  // 3C. Helper to add decorative blued horology screws
-  function addBluedScrew(target, x, y, z, radius = 0.038) {
-    const screwGroup = new THREE.Group();
-    screwGroup.position.set(x, y, z);
-
-    const headGeom = new THREE.CylinderGeometry(radius, radius, 0.025, 16);
-    const head = new THREE.Mesh(headGeom, materials.bluedScrew);
-    head.rotation.x = Math.PI / 2;
-    screwGroup.add(head);
-
-    const rimGeom = new THREE.TorusGeometry(radius, 0.006, 8, 16);
-    const rim = new THREE.Mesh(rimGeom, materials.hands);
-    rim.position.z = 0.012;
-    screwGroup.add(rim);
-
-    const slotGeom = new THREE.BoxGeometry(radius * 1.5, radius * 0.28, 0.01);
-    const slot = new THREE.Mesh(slotGeom, new THREE.MeshBasicMaterial({ color: 0x05070B }));
-    slot.position.z = 0.015;
-    slot.rotation.z = Math.random() * Math.PI;
-    screwGroup.add(slot);
-
-    target.add(screwGroup);
-  }
-
-  // 3D. Helper to add gold chaton with glowing ruby bearing
-  function addRubyChaton(target, x, y, z, chatonR = 0.08, rubyR = 0.05) {
-    const group = new THREE.Group();
-    group.position.set(x, y, z);
-
-    const chatonGeom = new THREE.CylinderGeometry(chatonR, chatonR, 0.024, 16);
-    const chaton = new THREE.Mesh(chatonGeom, materials.chatonGold);
-    chaton.rotation.x = Math.PI / 2;
-    group.add(chaton);
-
-    const rubyGeom = new THREE.CylinderGeometry(rubyR, rubyR, 0.030, 16);
-    const ruby = new THREE.Mesh(rubyGeom, materials.rubyGem);
-    ruby.rotation.x = Math.PI / 2;
-    ruby.position.z = 0.006;
-    group.add(ruby);
-
-    target.add(group);
-  }
-
-  // =========================================================
-  // DEDICATED GEAR TRAIN: 1. HOURS CIRCLE (LEFT - 9 O'CLOCK)
-  // Visible driving and transmission gears meshed with the Hour complication
-  // =========================================================
-  const hourDriveGear = makeVisibleGear(-1.68, 0.82, 0.025, 0.28, 20, 4, materials.gearBrass);
-  gearsGroup.add(hourDriveGear);
-  addRubyChaton(gearsGroup, -1.68, 0.82, 0.044, 0.065, 0.040);
-
-  const hourIntermediateGear = makeVisibleGear(-1.72, -0.42, 0.025, 0.26, 18, 4, materials.gearSteel);
-  gearsGroup.add(hourIntermediateGear);
-  addBluedScrew(gearsGroup, -1.72, -0.42, 0.044);
-
-  const hourTransferPinion = makeVisibleGear(-0.68, 0.65, 0.020, 0.22, 14, 3, materials.gearBrass);
-  gearsGroup.add(hourTransferPinion);
-  addRubyChaton(gearsGroup, -0.68, 0.65, 0.040, 0.055, 0.035);
-
-  // =========================================================
-  // DEDICATED GEAR TRAIN: 2. MINUTES CIRCLE (TOP - 12 O'CLOCK)
-  // Visible transmission and flanking gears driving the Minute complication
-  // =========================================================
-  const minDriveGearLeft = makeVisibleGear(-0.58, 1.58, 0.035, 0.26, 18, 3, materials.gearSteel);
-  gearsGroup.add(minDriveGearLeft);
-  addBluedScrew(gearsGroup, -0.58, 1.58, 0.054);
-
-  const minDriveGearRight = makeVisibleGear(0.58, 1.58, 0.035, 0.26, 18, 3, materials.gearSteel);
-  gearsGroup.add(minDriveGearRight);
-  addBluedScrew(gearsGroup, 0.58, 1.58, 0.054);
-
-  const minIntermediateGear = makeVisibleGear(0.0, 0.52, 0.025, 0.24, 16, 3, materials.gearBrass);
-  gearsGroup.add(minIntermediateGear);
-  addRubyChaton(gearsGroup, 0.0, 0.52, 0.044, 0.060, 0.038);
-
-  // =========================================================
-  // DEDICATED GEAR TRAIN: 3. DAY AND NIGHT CIRCLE (RIGHT - 3 O'CLOCK)
-  // Visible 24-hr driving and planetary gears driving the Sunrise/Sunset complication
-  // =========================================================
-  const dayNightDriveGear = makeVisibleGear(1.68, 0.82, 0.025, 0.28, 20, 4, materials.gearBrass);
-  gearsGroup.add(dayNightDriveGear);
-  addRubyChaton(gearsGroup, 1.68, 0.82, 0.044, 0.065, 0.040);
-
-  const dayNightPlanetaryGear = makeVisibleGear(1.72, -0.42, 0.025, 0.26, 18, 4, materials.gearSteel);
-  gearsGroup.add(dayNightPlanetaryGear);
-  addBluedScrew(gearsGroup, 1.72, -0.42, 0.044);
-
-  const dayNightTransferPinion = makeVisibleGear(0.68, 0.65, 0.020, 0.22, 14, 3, materials.gearBrass);
-  gearsGroup.add(dayNightTransferPinion);
-  addRubyChaton(gearsGroup, 0.68, 0.65, 0.040, 0.055, 0.035);
-
-  // =========================================================
-  // CENTRAL MOVEMENT SYNCHRONIZATION GEAR HUB
-  // Interlinks the visual train between all four complication circles
-  // =========================================================
-  const centerHubGear = makeVisibleGear(0.0, 0.08, 0.015, 0.38, 26, 5, materials.gearBrass);
-  gearsGroup.add(centerHubGear);
-  addRubyChaton(gearsGroup, 0.0, 0.08, 0.036, 0.090, 0.060);
-
-  // =========================================================
-  // SUBDIAL 1 (TOP LAYER - LEFT): ROYAL LAPIS LAZULI ROMAN SUB-DIAL (HOURS ONLY)
-  // "The left one this hour one, so it should only show the hour with it's hand."
-  // Positioned distinctly at 9 o'clock with zero overlap.
-  // =========================================================
-  const lapisGroup = new THREE.Group();
-  const lapisX = -1.22;
-  const lapisY = 0.18;
-  const lapisR = 0.74;
-  lapisGroup.position.set(lapisX, lapisY, 0.07);
-
-  const lapisGeom = new THREE.CircleGeometry(lapisR, 64);
-  const lapisMesh = new THREE.Mesh(lapisGeom, materials.lapis);
-  lapisGroup.add(lapisMesh);
-
-  // Polished Rose-Gold Beveled Bezel Rim
-  const lapisRimGeom = new THREE.TorusGeometry(lapisR, 0.024, 16, 64);
-  const lapisRimMesh = new THREE.Mesh(lapisRimGeom, materials.roseBridge);
-  lapisRimMesh.position.z = 0.005;
-  lapisGroup.add(lapisRimMesh);
-
-  // Outer brass gear teeth around Lapis dial perimeter
-  for (let gt = 0; gt < 40; gt++) {
-    const gta = (gt * Math.PI * 2) / 40;
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.032, 0.020), materials.gearBrass);
-    tooth.rotation.z = gta;
-    tooth.position.set(Math.sin(gta) * (lapisR + 0.012), Math.cos(gta) * (lapisR + 0.012), 0.004);
-    lapisGroup.add(tooth);
-  }
-
-  // Center gold chaton & ruby pivot (clean dial face without obstructing gears)
-  addRubyChaton(lapisGroup, 0, 0, 0.024, 0.065, 0.042);
-
-  // Dedicated Rose-Gold Hour Hand with Blue Pointer
-  const lapisHandGroup = new THREE.Group();
-  lapisHandGroup.position.z = 0.035;
-
-  // Arrow Pointer pointing towards current hour
-  const lapisPointerShape = new THREE.Shape();
-  lapisPointerShape.moveTo(-0.026, 0.0);
-  lapisPointerShape.lineTo(-0.020, 0.36);
-  lapisPointerShape.lineTo(-0.055, 0.38);
-  lapisPointerShape.lineTo(0.0, 0.54); // Point
-  lapisPointerShape.lineTo(0.055, 0.38);
-  lapisPointerShape.lineTo(0.020, 0.36);
-  lapisPointerShape.lineTo(0.026, 0.0);
-  lapisPointerShape.closePath();
-
-  const lapisPointerGeom = new THREE.ExtrudeGeometry(lapisPointerShape, {
-    depth: 0.022,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.004,
-    bevelThickness: 0.004
-  });
-  const lapisPointerMesh = new THREE.Mesh(lapisPointerGeom, materials.hands);
-  lapisHandGroup.add(lapisPointerMesh);
-
-  // Heat-blued arrow tip
-  const lapisBlueTipShape = new THREE.Shape();
-  lapisBlueTipShape.moveTo(-0.055, 0.38);
-  lapisBlueTipShape.lineTo(0.0, 0.54);
-  lapisBlueTipShape.lineTo(0.055, 0.38);
-  lapisBlueTipShape.closePath();
-  const lapisBlueTipMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(lapisBlueTipShape, { depth: 0.024, bevelEnabled: false }), materials.bluedPointer);
-  lapisHandGroup.add(lapisBlueTipMesh);
-
-  // Counterbalance tail
-  const tailShape = new THREE.Shape();
-  tailShape.moveTo(-0.022, 0.0);
-  tailShape.lineTo(-0.015, -0.22);
-  tailShape.lineTo(0.0, -0.28);
-  tailShape.lineTo(0.015, -0.22);
-  tailShape.lineTo(0.022, 0.0);
-  tailShape.closePath();
-  const tailMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(tailShape, { depth: 0.020, bevelEnabled: false }), materials.hands);
-  lapisHandGroup.add(tailMesh);
-
-  const lapisCapMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.020, 16), materials.hands);
-  lapisCapMesh.rotation.x = Math.PI / 2;
-  lapisCapMesh.position.z = 0.024;
-  lapisHandGroup.add(lapisCapMesh);
-
-  // Super-LumiNova® Grade X1 inlay strip along the Hour Hand
-  const hourLumeInlay = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.30, 0.006), materials.lume);
-  hourLumeInlay.position.set(0, 0.24, 0.024);
-  lapisHandGroup.add(hourLumeInlay);
-
-  // 12 Super-LumiNova® Hour Pips around the Lapis Subdial perimeter
-  for (let h = 0; h < 12; h++) {
-    const ha = (h * Math.PI * 2) / 12;
-    const isCardinal = (h % 3 === 0);
-    const pipGeom = isCardinal
-      ? new THREE.BoxGeometry(0.022, 0.068, 0.010)
-      : new THREE.CylinderGeometry(0.014, 0.014, 0.010, 10);
-    const pipMesh = new THREE.Mesh(pipGeom, materials.lume);
-    if (!isCardinal) pipMesh.rotation.x = Math.PI / 2;
-    else pipMesh.rotation.z = -ha;
-    const pipR = lapisR - 0.068;
-    pipMesh.position.set(Math.sin(ha) * pipR, Math.cos(ha) * pipR, 0.012);
-    lapisGroup.add(pipMesh);
-  }
-
-  lapisGroup.add(lapisHandGroup);
-  dialGroup.add(lapisGroup);
-
-  // =========================================================
-  // SUBDIAL 2 (TOP LAYER - CENTER-TOP): RAISED ROSE GOLD MINUTE RING (MINUTES ONLY)
-  // "The center piece at the top should only show the minute,
-  // the red circle like object there is to show the minutes passing for that hour,
-  // so that doesnot need hand."
-  // Positioned distinctly at 12 o'clock with zero overlap.
-  // =========================================================
-  const minuteGroup = new THREE.Group();
-  const minX = 0.0;
-  const minY = 1.12;
-  const minOuterR = 0.74;
-  const minInnerR = 0.46;
-  minuteGroup.position.set(minX, minY, 0.10);
-
-  const minRingGeom = new THREE.RingGeometry(minInnerR, minOuterR, 64);
-  const minRingMesh = new THREE.Mesh(minRingGeom, materials.minuteRing);
-  minuteGroup.add(minRingMesh);
-
-  const minOuterRim = new THREE.Mesh(new THREE.TorusGeometry(minOuterR, 0.022, 16, 64), materials.roseBridge);
-  minOuterRim.position.z = 0.005;
-  minuteGroup.add(minOuterRim);
-
-  const minInnerRim = new THREE.Mesh(new THREE.TorusGeometry(minInnerR, 0.020, 16, 64), materials.roseBridge);
-  minInnerRim.position.z = 0.005;
-  minuteGroup.add(minInnerRim);
-
-  // 4 Heat-Blued support spokes holding the elevated minute ring
-  for (let s = 0; s < 4; s++) {
-    const sAngle = (s * Math.PI) / 2 + 0.35;
-    const spokeGeom = new THREE.BoxGeometry(0.038, minInnerR - 0.05, 0.024);
-    const spokeMesh = new THREE.Mesh(spokeGeom, materials.blueBridge);
-    spokeMesh.rotation.z = sAngle;
-    spokeMesh.position.set(Math.sin(sAngle) * (minInnerR * 0.5), Math.cos(sAngle) * (minInnerR * 0.5), -0.010);
-    minuteGroup.add(spokeMesh);
-  }
-
-  // Open-worked brass skeleton gear visible inside the minute ring center
-  const minCenterGear = makeVisibleGear(0, 0, -0.010, 0.34, 22, 4);
-  minuteGroup.add(minCenterGear);
-
-  // Center arbor chaton with ruby bearing (no hands)
-  addRubyChaton(minuteGroup, 0, 0, 0.018, 0.065, 0.040);
-
-  // =========================================================
-  // ORBITING RED RUBY GEMSTONE MINUTE INDICATOR
-  // The red circle travels along the minute ring track (r = 0.60)
-  // to show the minutes passing for that hour.
-  // =========================================================
-  const minuteRubyCarrier = new THREE.Group();
-  minuteRubyCarrier.position.set(0, 0, 0.015);
-
-  const rubyCabochonGroup = new THREE.Group();
-  // Seated at r = 0.60 (center of minute track) along positive Y (at 60 mark when angle = 0)
-  rubyCabochonGroup.position.set(0, 0.60, 0.014);
-
-  // Polished Rose-Gold Chaton Collar with beveled lip
-  const rubyCollarGeom = new THREE.CylinderGeometry(0.10, 0.11, 0.04, 20);
-  const rubyCollar = new THREE.Mesh(rubyCollarGeom, materials.roseBridge);
-  rubyCollar.rotation.x = Math.PI / 2;
-  rubyCabochonGroup.add(rubyCollar);
-
-  // Faceted Large Ruby Jewel Sphere (glowing pigeon-blood crimson ruby)
-  const rubySphereGeom = new THREE.SphereGeometry(0.088, 24, 20);
-  const rubySphereMesh = new THREE.Mesh(rubySphereGeom, materials.rubyGem);
-  rubySphereMesh.position.z = 0.028;
-  rubyCabochonGroup.add(rubySphereMesh);
-
-  // 4 Rose Gold Retention Prongs securing the ruby
-  for (let pr = 0; pr < 4; pr++) {
-    const pra = (pr * Math.PI) / 2 + Math.PI / 4;
-    const prong = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.020, 0.05), materials.roseBridge);
-    prong.position.set(Math.cos(pra) * 0.095, Math.sin(pra) * 0.095, 0.025);
-    rubyCabochonGroup.add(prong);
-  }
-  minuteRubyCarrier.add(rubyCabochonGroup);
-  minuteGroup.add(minuteRubyCarrier);
-
-  // 12 Super-LumiNova® 5-Minute Index Dots along outer Minute Ring rim
-  for (let m = 0; m < 12; m++) {
-    const ma = (m * Math.PI * 2) / 12;
-    const isQuarter = (m % 3 === 0);
-    const dotGeom = new THREE.CylinderGeometry(isQuarter ? 0.020 : 0.012, isQuarter ? 0.020 : 0.012, 0.010, 12);
-    const dotMesh = new THREE.Mesh(dotGeom, materials.lume);
-    dotMesh.rotation.x = Math.PI / 2;
-    dotMesh.position.set(Math.sin(ma) * (minOuterR - 0.032), Math.cos(ma) * (minOuterR - 0.032), 0.014);
-    minuteGroup.add(dotMesh);
-  }
-
-  dialGroup.add(minuteGroup);
-
-  // =========================================================
-  // SUBDIAL 3 (TOP LAYER - RIGHT): SUNRISE & SUNSET (DAY / NIGHT)
-  // "The right one is for the sunrise or the sun set one."
-  // Positioned distinctly at 3 o'clock with zero overlap.
-  // =========================================================
-  const moonGroup = new THREE.Group();
-  const moonX = 1.22;
-  const moonY = 0.18;
-  const moonR = 0.74;
-  moonGroup.position.set(moonX, moonY, 0.07);
-
-  const moonRim = new THREE.Mesh(new THREE.TorusGeometry(moonR, 0.024, 16, 64), materials.roseBridge);
-  moonGroup.add(moonRim);
-
-  // Outer brass gear teeth
-  for (let t = 0; t < 40; t++) {
-    const tAngle = (t * Math.PI * 2) / 40;
-    const toothMesh = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.030, 0.020), materials.gearBrass);
-    toothMesh.rotation.z = tAngle;
-    toothMesh.position.set(Math.sin(tAngle) * (moonR + 0.012), Math.cos(tAngle) * (moonR + 0.012), 0.005);
-    moonGroup.add(toothMesh);
-  }
-
-  // Open Circular Sun & Moonphase disc (rotates for sunrise / sunset)
-  const moonDiscGeom = new THREE.CircleGeometry(moonR - 0.02, 64);
-  const moonDiscMesh = new THREE.Mesh(moonDiscGeom, materials.sunMoon);
-  moonDiscMesh.position.z = 0.006;
-  moonGroup.add(moonDiscMesh);
-
-  // Center chaton & ruby pivot (clean dial face without obstructing gears)
-  addRubyChaton(moonGroup, 0, 0, 0.024, 0.065, 0.042);
-
-  dialGroup.add(moonGroup);
-
-  // =========================================================
-  // POWER RESERVE INDICATOR (BELOW SUNRISE/SUNSET DIAL)
-  // Distinct blued steel plate with HIGH/LOW scale.
-  // Repositioned neatly to eliminate any overlap with showcase tourbillon ring.
-  // =========================================================
-  const powerReserveGroup = new THREE.Group();
-  const prX = 1.35;
-  const prY = -0.58;
-  const prR = 0.32;
-  powerReserveGroup.position.set(prX, prY, 0.055);
-
-  const prGeom = new THREE.CircleGeometry(prR, 48);
-  const prMesh = new THREE.Mesh(prGeom, materials.powerReserve);
-  powerReserveGroup.add(prMesh);
-
-  const prRim = new THREE.Mesh(new THREE.TorusGeometry(prR, 0.018, 16, 48), materials.roseBridge);
-  prRim.position.z = 0.005;
-  powerReserveGroup.add(prRim);
-
-  const prHandGroup = new THREE.Group();
-  const prHandShape = new THREE.Shape();
-  prHandShape.moveTo(-0.014, -0.04);
-  prHandShape.lineTo(-0.016, 0.18);
-  prHandShape.lineTo(0, 0.26);
-  prHandShape.lineTo(0.016, 0.18);
-  prHandShape.lineTo(0.014, -0.04);
-  prHandShape.closePath();
-
-  const prHandGeom = new THREE.ExtrudeGeometry(prHandShape, {
-    depth: 0.014,
-    bevelEnabled: true,
-    bevelSegments: 1,
-    steps: 1,
-    bevelSize: 0.003,
-    bevelThickness: 0.003
-  });
-  const prHandMesh = new THREE.Mesh(prHandGeom, materials.bluedPointer);
-  prHandGroup.add(prHandMesh);
-  prHandGroup.position.z = 0.016;
-  prHandGroup.rotation.z = -0.65;
-  powerReserveGroup.add(prHandGroup);
-
-  addRubyChaton(powerReserveGroup, 0, 0, 0.020, 0.045, 0.028);
-  // Power Reserve indicator is intentionally hidden — it cluttered the dial
-  // dialGroup.add(powerReserveGroup);
-
-  // =========================================================
-  // BOTTOM CENTER MECHANICAL SHOWCASE (6 O'CLOCK)
-  // "And the buttom center is for the show case only which will have gears and show how gear is moving."
-  // Distinctly placed at 6 o'clock with zero overlap.
-  // =========================================================
-  const tourbillonGroup = new THREE.Group();
-  const tourbX = 0.0;
-  const tourbY = -1.04;
-  const tourbR = 0.84;
-  tourbillonGroup.position.set(tourbX, tourbY, 0.045);
-
-  // Flame-Blued Outer Tourbillon Retention Ring
-  const tourbillonRimGeom = new THREE.TorusGeometry(tourbR, 0.034, 16, 64);
-  const tourbillonRim = new THREE.Mesh(tourbillonRimGeom, materials.tourbillonRing);
-  tourbillonGroup.add(tourbillonRim);
-
-  // Stepped inner rose-gold bevel ring
-  const tourbillonGoldRim = new THREE.Mesh(new THREE.TorusGeometry(tourbR - 0.07, 0.022, 16, 64), materials.roseBridge);
-  tourbillonGroup.add(tourbillonGoldRim);
-
-  // 60-Second Chronometer Chapter Ring (transforms the 4th circle into a meaningful 60s complication)
-  const secOuterR = tourbR - 0.01;
-  const secInnerR = 0.58;
-  const secondsRingGeom = new THREE.RingGeometry(secInnerR, secOuterR, 64);
-  const secondsRingMesh = new THREE.Mesh(secondsRingGeom, materials.secondsRing);
-  secondsRingMesh.position.z = 0.024;
-  tourbillonGroup.add(secondsRingMesh);
-
-  // Inner beveled retaining ring framing the open-heart flying tourbillon aperture
-  const secondsInnerRim = new THREE.Mesh(new THREE.TorusGeometry(secInnerR, 0.018, 16, 64), materials.roseBridge);
-  secondsInnerRim.position.z = 0.026;
-  tourbillonGroup.add(secondsInnerRim);
-
-  // --- Active Showcase Interlocking Gears ---
-  const showcaseGear1 = makeVisibleGear(-0.28, 0.16, 0.010, 0.28, 20, 3);
-  tourbillonGroup.add(showcaseGear1);
-
-  const showcaseGear2 = makeVisibleGear(0.26, 0.14, 0.010, 0.25, 18, 3);
-  tourbillonGroup.add(showcaseGear2);
-
-  const showcaseGear3 = makeVisibleGear(-0.06, -0.32, 0.010, 0.20, 14, 3);
-  tourbillonGroup.add(showcaseGear3);
-
-  // --- Rotating Tourbillon Cage Assembly ---
-  const tourbillonCageGroup = new THREE.Group();
-  tourbillonCageGroup.position.z = 0.018;
-
-  // 1. Glucydur Balance Wheel with 16 Gold Adjustment Timing Screws
-  const balanceWheelGeom = new THREE.TorusGeometry(0.56, 0.030, 16, 48);
-  const balanceWheelMesh = new THREE.Mesh(balanceWheelGeom, materials.gearBrass);
-  tourbillonCageGroup.add(balanceWheelMesh);
-
-  for (let gs = 0; gs < 16; gs++) {
-    const gsa = (gs * Math.PI * 2) / 16;
-    const gScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.024, 8), materials.chatonGold);
-    gScrew.rotation.x = Math.PI / 2;
-    gScrew.position.set(Math.cos(gsa) * 0.58, Math.sin(gsa) * 0.58, 0);
-    tourbillonCageGroup.add(gScrew);
-  }
-
-  // 2. Visible 3D Spiral Flame-Blued Hairspring (5 turns)
-  const hairspringCurvePoints = [];
-  const totalHairspringTurns = 5.0;
-  for (let t = 0; t <= 120; t++) {
-    const theta = (t / 120) * (Math.PI * 2 * totalHairspringTurns);
-    const r = 0.07 + (t / 120) * 0.42;
-    hairspringCurvePoints.push(new THREE.Vector3(Math.cos(theta) * r, Math.sin(theta) * r, 0.008));
-  }
-  const hairspringCurve = new THREE.CatmullRomCurve3(hairspringCurvePoints);
-  const hairspringGeom = new THREE.TubeGeometry(hairspringCurve, 90, 0.008, 6, false);
-  const hairspringMesh = new THREE.Mesh(hairspringGeom, materials.blueBridge);
-  tourbillonCageGroup.add(hairspringMesh);
-
-  // 3. Tri-Blade Flame-Blued Titanium Cage Structure with Screws at Spoke Ends
-  for (let a = 0; a < 3; a++) {
-    const armAngle = (a * Math.PI * 2) / 3;
-    const armGeom = new THREE.BoxGeometry(0.048, 0.54, 0.030);
-    const armMesh = new THREE.Mesh(armGeom, materials.tourbillonRing);
-    armMesh.rotation.z = armAngle;
-    armMesh.position.set(Math.sin(armAngle) * 0.24, Math.cos(armAngle) * 0.24, 0.024);
-    tourbillonCageGroup.add(armMesh);
-
-    // Circular screw pad at end of each spoke
-    const padGeom = new THREE.CylinderGeometry(0.040, 0.040, 0.024, 16);
-    const padMesh = new THREE.Mesh(padGeom, materials.tourbillonRing);
-    padMesh.rotation.x = Math.PI / 2;
-    padMesh.position.set(Math.sin(armAngle) * 0.48, Math.cos(armAngle) * 0.48, 0.026);
-    tourbillonCageGroup.add(padMesh);
-
-    addBluedScrew(tourbillonCageGroup, Math.sin(armAngle) * 0.48, Math.cos(armAngle) * 0.48, 0.040, 0.024);
-  }
-
-  // Central Ruby Endstone in Rose Gold Setting
-  addRubyChaton(tourbillonCageGroup, 0, 0, 0.040, 0.10, 0.060);
-  tourbillonGroup.add(tourbillonCageGroup);
-
-  // 4. Dedicated 60-Second Real-Time Sweeping Seconds Hand
-  // (Curved rod bridge and screws removed per user request; replaced with precision seconds hand)
-  const tourbillonSecondsHand = new THREE.Group();
-  tourbillonSecondsHand.position.z = 0.046;
-
-  // Slender needle reaching to the 60-second perimeter track
-  const secNeedleShape = new THREE.Shape();
-  secNeedleShape.moveTo(-0.014, 0.0);
-  secNeedleShape.lineTo(-0.010, 0.55);
-  secNeedleShape.lineTo(-0.032, 0.58);
-  secNeedleShape.lineTo(0.0, 0.76); // Crisp arrow tip at 60s track
-  secNeedleShape.lineTo(0.032, 0.58);
-  secNeedleShape.lineTo(0.010, 0.55);
-  secNeedleShape.lineTo(0.014, 0.0);
-  secNeedleShape.closePath();
-
-  const secNeedleGeom = new THREE.ExtrudeGeometry(secNeedleShape, {
-    depth: 0.014,
-    bevelEnabled: true,
-    bevelSegments: 1,
-    steps: 1,
-    bevelSize: 0.003,
-    bevelThickness: 0.003
-  });
-  const secNeedleMesh = new THREE.Mesh(secNeedleGeom, materials.secondsHand);
-  tourbillonSecondsHand.add(secNeedleMesh);
-
-  // Counterbalance tail
-  const secTailShape = new THREE.Shape();
-  secTailShape.moveTo(-0.016, 0.0);
-  secTailShape.lineTo(-0.014, -0.18);
-  secTailShape.lineTo(0.0, -0.24);
-  secTailShape.lineTo(0.014, -0.18);
-  secTailShape.lineTo(0.016, 0.0);
-  secTailShape.closePath();
-  const secTailMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(secTailShape, { depth: 0.014, bevelEnabled: false }), materials.secondsHand);
-  tourbillonSecondsHand.add(secTailMesh);
-
-  // Crescent counterweight ring
-  const crescentGeom = new THREE.TorusGeometry(0.062, 0.014, 16, 32);
-  const crescentMesh = new THREE.Mesh(crescentGeom, materials.hands);
-  crescentMesh.position.set(0, -0.15, 0.007);
-  tourbillonSecondsHand.add(crescentMesh);
-
-  // Center golden chaton cap
-  const secCapGeom = new THREE.CylinderGeometry(0.038, 0.038, 0.022, 16);
-  const secCapMesh = new THREE.Mesh(secCapGeom, materials.chatonGold);
-  secCapMesh.rotation.x = Math.PI / 2;
-  secCapMesh.position.z = 0.012;
-  tourbillonSecondsHand.add(secCapMesh);
-
-  // Center ruby jewel
-  const secRubyGeom = new THREE.CylinderGeometry(0.022, 0.022, 0.026, 16);
-  const secRubyMesh = new THREE.Mesh(secRubyGeom, materials.rubyGem);
-  secRubyMesh.rotation.x = Math.PI / 2;
-  secRubyMesh.position.z = 0.016;
-  tourbillonSecondsHand.add(secRubyMesh);
-
-  // Super-LumiNova® Grade X1 luminous tip on 60s Chronometer Needle & 4 cardinal tourbillon pips
-  const secLumeTip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.006), materials.lume);
-  secLumeTip.position.set(0, 0.61, 0.016);
-  tourbillonSecondsHand.add(secLumeTip);
-
-  for (let q = 0; q < 4; q++) {
-    const qa = (q * Math.PI) / 2;
-    const tPip = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.064, 0.010), materials.lume);
-    tPip.rotation.z = -qa;
-    tPip.position.set(Math.sin(qa) * 0.72, Math.cos(qa) * 0.72, 0.016);
-    tourbillonGroup.add(tPip);
-  }
-
-  tourbillonGroup.add(tourbillonSecondsHand);
-
-  dialGroup.add(tourbillonGroup);
-
-  // Sweeping interconnecting bridge rods removed per user request for cleaner skeletonized dial view
-
-  layerDial.add(dialGroup);
-  layerDial.position.z = 0.10;
-
-  // -------------------------------------------------------------
-  // 4. HANDS LAYER (Maintained for public API compatibility)
-  // Note: All functional hands are authentically positioned on their
-  // dedicated subdials (Lapis hour/minute, Minute ring bronze hand, Power reserve)
-  // -------------------------------------------------------------
-  const handsGroup = new THREE.Group();
-
-  const hourHandGroup = new THREE.Group();
-  hourHandGroup.visible = false;
-  handsGroup.add(hourHandGroup);
-
-  const minuteHandGroup = new THREE.Group();
-  minuteHandGroup.visible = false;
-  handsGroup.add(minuteHandGroup);
-
-  const secondHandGroup = new THREE.Group();
-  secondHandGroup.visible = false;
-  handsGroup.add(secondHandGroup);
-
-
-  layerHands.add(handsGroup);
-  layerHands.position.z = 0.16;
-
-  // -------------------------------------------------------------
-  // 5. CALIBRE MOVEMENT ENGINE & INTEGRATED 3D GEAR TRAIN
-  // Unified engine layer directly below the clock face (dial),
-  // featuring thick machined 3D gears driving the watch hands.
-  // -------------------------------------------------------------
-  // Movement Mainplate
-  const movementPlateGeom = new THREE.CylinderGeometry(2.32, 2.32, 0.22, 64);
-  const mpPos = movementPlateGeom.attributes.position;
-  const mpUvs = new Float32Array(mpPos.count * 2);
-  for (let i = 0; i < mpPos.count; i++) {
-    const x = mpPos.getX(i);
-    const z = mpPos.getZ(i);
-    mpUvs[i * 2] = (x / 2.32) * 0.5 + 0.5;
-    mpUvs[i * 2 + 1] = (z / 2.32) * 0.5 + 0.5;
-  }
-  movementPlateGeom.setAttribute('uv', new THREE.BufferAttribute(mpUvs, 2));
-
-  const movementPlateMesh = new THREE.Mesh(movementPlateGeom, materials.movement);
-  movementPlateMesh.rotation.x = Math.PI / 2;
-  movementPlateMesh.position.z = -0.11;
-  layerMovement.add(movementPlateMesh);
-
-  // Group for all motion works gears on the front of the movement plate
-  const movementGearsGroup = new THREE.Group();
-  movementGearsGroup.visible = true; // Permanently visible to show the deep skeleton gear train
-  layerMovement.add(movementGearsGroup);
-  layerMovement.userData.gearsGroup = movementGearsGroup;
-
-  // Helper: Create circular watch gear profile with realistic cut teeth and spoke cutouts
-  function createGearShape({
-    teeth = 24,
-    outerRadius = 1.0,
-    rootRadius = 0.85,
-    innerRadius = 0.15,
-    spokeCount = 4,
-    hubRadius = 0.32,
-    rimWidth = 0.10
-  }) {
-    const shape = new THREE.Shape();
-    const dTheta = (Math.PI * 2) / teeth;
-    const toothTipRatio = 0.30;
-    const toothBaseRatio = 0.58;
-
-    for (let i = 0; i < teeth; i++) {
-      const a0 = i * dTheta;
-      const a1 = a0 + dTheta * ((1 - toothBaseRatio) * 0.5);
-      const a2 = a0 + dTheta * ((1 - toothTipRatio) * 0.5);
-      const a3 = a0 + dTheta * (1 - (1 - toothTipRatio) * 0.5);
-      const a4 = a0 + dTheta * (1 - (1 - toothBaseRatio) * 0.5);
-
-      const x1 = Math.cos(a1) * rootRadius;
-      const y1 = Math.sin(a1) * rootRadius;
-      const x2 = Math.cos(a2) * outerRadius;
-      const y2 = Math.sin(a2) * outerRadius;
-      const x3 = Math.cos(a3) * outerRadius;
-      const y3 = Math.sin(a3) * outerRadius;
-      const x4 = Math.cos(a4) * rootRadius;
-      const y4 = Math.sin(a4) * rootRadius;
-
-      if (i === 0) shape.moveTo(x1, y1);
-      else shape.lineTo(x1, y1);
-      shape.lineTo(x2, y2);
-      shape.lineTo(x3, y3);
-      shape.lineTo(x4, y4);
-    }
-    shape.closePath();
-
-    // Spoke window cutouts (horological skeletonized crossings)
-    if (spokeCount > 0 && hubRadius < (rootRadius - rimWidth - 0.05)) {
-      const cutoutInnerR = hubRadius + 0.04;
-      const cutoutOuterR = rootRadius - rimWidth;
-      const windowSpan = (Math.PI * 2) / spokeCount;
-      const spokeAngle = 0.22;
-
-      for (let s = 0; s < spokeCount; s++) {
-        const aStart = s * windowSpan + spokeAngle * 0.5;
-        const aEnd = (s + 1) * windowSpan - spokeAngle * 0.5;
-        if (aEnd <= aStart) continue;
-
-        const hole = new THREE.Path();
-        hole.absarc(0, 0, cutoutInnerR, aStart, aEnd, false);
-        hole.lineTo(Math.cos(aEnd) * cutoutOuterR, Math.sin(aEnd) * cutoutOuterR);
-        hole.absarc(0, 0, cutoutOuterR, aEnd, aStart, true);
-        hole.closePath();
-        shape.holes.push(hole);
-      }
-    }
-
-    // Central axle hole
-    if (innerRadius > 0) {
-      const centerHole = new THREE.Path();
-      centerHole.absarc(0, 0, innerRadius, 0, Math.PI * 2, true);
-      shape.holes.push(centerHole);
-    }
-
-    return shape;
-  }
-
-  // Thick, substantial 3D gear extrusion with pronounced beveled teeth
-  function createGearMesh(shape, depth = 0.055, material, bevelSize = 0.008) {
-    const geom = new THREE.ExtrudeGeometry(shape, {
-      depth: depth,
+      depth: thickness * 1.35,
       bevelEnabled: true,
       bevelSegments: 2,
       steps: 1,
-      bevelSize: bevelSize,
-      bevelThickness: bevelSize,
-      curveSegments: 24
+      bevelSize: 0.006,
+      bevelThickness: 0.006
     });
-    return new THREE.Mesh(geom, material);
-  }
+    geom.translate(0, 0, -(thickness * 1.35) / 2);
+    group.add(new THREE.Mesh(geom, material));
 
-  function createLeafPinionMesh(teeth, outerR, rootR, depth = 0.045, material) {
-    const shape = new THREE.Shape();
-    const dTheta = (Math.PI * 2) / teeth;
-    for (let i = 0; i < teeth; i++) {
-      const a0 = i * dTheta;
-      const a1 = a0 + dTheta * 0.2;
-      const a2 = a0 + dTheta * 0.5;
-      const a3 = a0 + dTheta * 0.8;
-      const x0 = Math.cos(a0) * rootR;
-      const y0 = Math.sin(a0) * rootR;
-      const x1 = Math.cos(a1) * outerR;
-      const y1 = Math.sin(a1) * outerR;
-      const x2 = Math.cos(a2) * outerR;
-      const y2 = Math.sin(a2) * outerR;
-      const x3 = Math.cos(a3) * rootR;
-      const y3 = Math.sin(a3) * rootR;
-      if (i === 0) shape.moveTo(x0, y0);
-      else shape.lineTo(x0, y0);
-      shape.lineTo(x1, y1);
-      shape.lineTo(x2, y2);
-      shape.lineTo(x3, y3);
-    }
-    shape.closePath();
-    const geom = new THREE.ExtrudeGeometry(shape, {
-      depth: depth,
-      bevelEnabled: false
-    });
-    return new THREE.Mesh(geom, material);
-  }
+    // Machined recessed step ring on gear face (catches raking light from straight above!)
+    const stepRim = new THREE.Mesh(
+      new THREE.TorusGeometry(radius * 0.78, Math.max(0.010, radius * 0.032), 10, 40),
+      material
+    );
+    stepRim.scale.set(1, 1, 0.55);
+    stepRim.position.z = thickness * 0.55;
+    group.add(stepRim);
 
-  function createRubyJewelMesh(x, y, z) {
-    const group = new THREE.Group();
-    group.position.set(x, y, z);
-
-    const chatonGeom = new THREE.CylinderGeometry(0.09, 0.09, 0.02, 16);
-    const chaton = new THREE.Mesh(chatonGeom, materials.chatonGold);
-    chaton.rotation.x = Math.PI / 2;
-    group.add(chaton);
-
-    const rubyGeom = new THREE.CylinderGeometry(0.060, 0.060, 0.025, 16);
-    const ruby = new THREE.Mesh(rubyGeom, materials.gearRuby);
-    ruby.rotation.x = Math.PI / 2;
-    ruby.position.z = 0.005;
-    group.add(ruby);
-
-    const pinGeom = new THREE.CylinderGeometry(0.022, 0.022, 0.035, 12);
-    const pin = new THREE.Mesh(pinGeom, materials.gearSteel);
-    pin.rotation.x = Math.PI / 2;
-    pin.position.z = 0.010;
-    group.add(pin);
-
-    // 2 micro blued screws
-    const screwGeom = new THREE.CylinderGeometry(0.022, 0.022, 0.02, 10);
-    const screw1 = new THREE.Mesh(screwGeom, materials.bluedScrew);
-    screw1.rotation.x = Math.PI / 2;
-    screw1.position.set(-0.11, 0, 0.005);
-    group.add(screw1);
-
-    const screw2 = new THREE.Mesh(screwGeom, materials.bluedScrew);
-    screw2.rotation.x = Math.PI / 2;
-    screw2.position.set(0.11, 0, 0.005);
-    group.add(screw2);
+    // Raised 3D steel center pinion arbor sticking out of every gear for true multi-level relief
+    const arborHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.18, radius * 0.23, thickness * 2.2, 16),
+      materials.gearSteel
+    );
+    arborHub.rotation.x = Math.PI / 2;
+    arborHub.position.z = thickness * 0.25;
+    group.add(arborHub);
 
     return group;
   }
 
-  // --- Gear 1: Hour Wheel (Thick 3D Brass Gear directly driving Hour Hand) ---
-  const hourWheelGroup = new THREE.Group();
-  const hourGearShape = createGearShape({
-    teeth: 42,
-    outerRadius: 1.05,
-    rootRadius: 0.92,
-    innerRadius: 0.22,
-    spokeCount: 4,
-    hubRadius: 0.38,
-    rimWidth: 0.09
-  });
-  const hourGearMesh = createGearMesh(hourGearShape, 0.055, materials.gearBrass, 0.008);
-  hourWheelGroup.add(hourGearMesh);
-
-  // Center Hour Pipe / Collar (supports hour hand)
-  const hourPipeGeom = new THREE.CylinderGeometry(0.22, 0.22, 0.05, 32);
-  const hourPipe = new THREE.Mesh(hourPipeGeom, materials.gearBrass);
-  hourPipe.rotation.x = Math.PI / 2;
-  hourPipe.position.z = 0.035;
-  hourWheelGroup.add(hourPipe);
-  hourWheelGroup.position.set(-1.22, 0.18, 0.035);
-  movementGearsGroup.add(hourWheelGroup);
-
-  // --- Gear 2: Cannon Pinion & Center Wheel (Thick Steel Gear directly driving Minute Hand) ---
-  const cannonPinionGroup = new THREE.Group();
-  const cannonGearShape = createGearShape({
-    teeth: 26,
-    outerRadius: 0.62,
-    rootRadius: 0.52,
-    innerRadius: 0.14,
-    spokeCount: 3,
-    hubRadius: 0.26,
-    rimWidth: 0.07
-  });
-  const cannonGearMesh = createGearMesh(cannonGearShape, 0.055, materials.gearSteel, 0.007);
-  cannonPinionGroup.add(cannonGearMesh);
-
-  // Center Minute Arbor Sleeve (steel tube that reaches minute hand)
-  const cannonSleeveGeom = new THREE.CylinderGeometry(0.14, 0.14, 0.055, 32);
-  const cannonSleeve = new THREE.Mesh(cannonSleeveGeom, materials.gearSteel);
-  cannonSleeve.rotation.x = Math.PI / 2;
-  cannonSleeve.position.z = 0.038;
-  cannonPinionGroup.add(cannonSleeve);
-  cannonPinionGroup.position.set(0.0, 1.12, 0.015);
-  movementGearsGroup.add(cannonPinionGroup);
-
-  // --- Gear 3: Fourth Wheel (Thick 3D Wheel directly driving 4Hz Sweep Seconds Hand) ---
-  const fourthWheelGroup = new THREE.Group();
-  const fourthGearShape = createGearShape({
-    teeth: 56,
-    outerRadius: 0.92,
-    rootRadius: 0.82,
-    innerRadius: 0.10,
-    spokeCount: 5,
-    hubRadius: 0.28,
-    rimWidth: 0.08
-  });
-  const fourthGearMesh = createGearMesh(fourthGearShape, 0.050, materials.gearBrass, 0.007);
-  fourthWheelGroup.add(fourthGearMesh);
-
-  // Fine needle arbor for sweep seconds
-  const secondsPinGeom = new THREE.CylinderGeometry(0.045, 0.045, 0.08, 16);
-  const secondsPin = new THREE.Mesh(secondsPinGeom, materials.gearSteel);
-  secondsPin.rotation.x = Math.PI / 2;
-  secondsPin.position.z = 0.040;
-  fourthWheelGroup.add(secondsPin);
-  fourthWheelGroup.position.set(0.0, -1.04, -0.015);
-  movementGearsGroup.add(fourthWheelGroup);
-
-  // --- Gear 4: Minute Wheel & Leaf Pinion (Thick Motion Works 12:1 Reduction) ---
-  const minuteWheelGroup = new THREE.Group();
-  const minuteWheelShape = createGearShape({
-    teeth: 32,
-    outerRadius: 0.76,
-    rootRadius: 0.65,
-    innerRadius: 0.09,
-    spokeCount: 4,
-    hubRadius: 0.28,
-    rimWidth: 0.08
-  });
-  const minuteWheelMesh = createGearMesh(minuteWheelShape, 0.055, materials.gearBrass, 0.007);
-  minuteWheelGroup.add(minuteWheelMesh);
-
-  // Stacked thick steel leaf pinion (12 leaves, meshes with hour wheel)
-  const leafPinionMesh = createLeafPinionMesh(12, 0.28, 0.20, 0.045, materials.gearSteel);
-  leafPinionMesh.position.z = 0.030;
-  minuteWheelGroup.add(leafPinionMesh);
-
-  // Polished cap with jewel
-  const minCapGeom = new THREE.CylinderGeometry(0.08, 0.08, 0.020, 16);
-  const minCap = new THREE.Mesh(minCapGeom, materials.gearSteel);
-  minCap.rotation.x = Math.PI / 2;
-  minCap.position.z = 0.055;
-  minuteWheelGroup.add(minCap);
-
-  minuteWheelGroup.position.set(0.48, 1.48, 0.015);
-  movementGearsGroup.add(minuteWheelGroup);
-
-  // --- Gear 5: Third Wheel (Thick Intermediate Train Wheel) ---
-  const thirdWheelGroup = new THREE.Group();
-  const thirdWheelShape = createGearShape({
-    teeth: 30,
-    outerRadius: 0.74,
-    rootRadius: 0.63,
-    innerRadius: 0.09,
-    spokeCount: 4,
-    hubRadius: 0.28,
-    rimWidth: 0.08
-  });
-  const thirdWheelMesh = createGearMesh(thirdWheelShape, 0.050, materials.gearBrass, 0.007);
-  thirdWheelGroup.add(thirdWheelMesh);
-
-  const thirdPinionMesh = createLeafPinionMesh(10, 0.24, 0.16, 0.040, materials.gearSteel);
-  thirdPinionMesh.position.z = -0.035;
-  thirdWheelGroup.add(thirdPinionMesh);
-
-  thirdWheelGroup.position.set(-0.65, -0.45, -0.012);
-  movementGearsGroup.add(thirdWheelGroup);
-
-  // --- Gear 6: Day & Night 24-Hour Calibre Wheel (driving astronomical complication) ---
-  const dayNightWheelGroup = new THREE.Group();
-  const dayNightWheelShape = createGearShape({
-    teeth: 42,
-    outerRadius: 1.05,
-    rootRadius: 0.92,
-    innerRadius: 0.22,
-    spokeCount: 4,
-    hubRadius: 0.38,
-    rimWidth: 0.09
-  });
-  const dayNightWheelMesh = createGearMesh(dayNightWheelShape, 0.055, materials.gearBrass, 0.008);
-  dayNightWheelGroup.add(dayNightWheelMesh);
-  dayNightWheelGroup.position.set(1.22, 0.18, 0.035);
-  movementGearsGroup.add(dayNightWheelGroup);
-
-  // --- Central Movement Transfer Gear (connecting all branches from movement center) ---
-  const grandCenterWheelGroup = new THREE.Group();
-  const grandCenterShape = createGearShape({
-    teeth: 36,
-    outerRadius: 0.82,
-    rootRadius: 0.72,
-    innerRadius: 0.18,
-    spokeCount: 5,
-    hubRadius: 0.34,
-    rimWidth: 0.08
-  });
-  const grandCenterMesh = createGearMesh(grandCenterShape, 0.050, materials.gearBrass, 0.007);
-  grandCenterWheelGroup.add(grandCenterMesh);
-  grandCenterWheelGroup.position.set(0, 0, 0.010);
-  movementGearsGroup.add(grandCenterWheelGroup);
-
-  // --- Gear 6: Escape Wheel & Pallet Assembly (Thick 4Hz Escapement Beat) ---
-  const escapeWheelGroup = new THREE.Group();
-  const escapeShape = new THREE.Shape();
-  const escTeeth = 15;
-  const escDTheta = (Math.PI * 2) / escTeeth;
-  const escOuterR = 0.50;
-  const escRootR = 0.36;
-  for (let i = 0; i < escTeeth; i++) {
-    const a0 = i * escDTheta;
-    const aRoot = a0;
-    const aClub = a0 + escDTheta * 0.65;
-    const aTip = a0 + escDTheta * 0.75;
-    const aDrop = a0 + escDTheta * 0.85;
-
-    const xRoot = Math.cos(aRoot) * escRootR;
-    const yRoot = Math.sin(aRoot) * escRootR;
-    const xClub = Math.cos(aClub) * (escOuterR * 0.94);
-    const yClub = Math.sin(aClub) * (escOuterR * 0.94);
-    const xTip = Math.cos(aTip) * escOuterR;
-    const yTip = Math.sin(aTip) * escOuterR;
-    const xDrop = Math.cos(aDrop) * (escRootR * 1.05);
-    const yDrop = Math.sin(aDrop) * (escRootR * 1.05);
-
-    if (i === 0) escapeShape.moveTo(xRoot, yRoot);
-    else escapeShape.lineTo(xRoot, yRoot);
-    escapeShape.lineTo(xClub, yClub);
-    escapeShape.lineTo(xTip, yTip);
-    escapeShape.lineTo(xDrop, yDrop);
+  function addRubyJewel(parent, x, y, z, outerR = 0.085, rubyR = 0.052) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR * 1.12, 0.026, 20), materials.chatonGold);
+    collar.rotation.x = Math.PI / 2;
+    g.add(collar);
+    const jewel = new THREE.Mesh(new THREE.SphereGeometry(rubyR, 16, 12), materials.rubyGem);
+    jewel.scale.set(1, 1, 0.55);
+    jewel.position.z = 0.012;
+    g.add(jewel);
+    parent.add(g);
+    return g;
   }
-  escapeShape.closePath();
 
-  for (let s = 0; s < 3; s++) {
-    const aStart = s * (Math.PI * 2 / 3) + 0.32;
-    const aEnd = (s + 1) * (Math.PI * 2 / 3) - 0.32;
-    const hole = new THREE.Path();
-    hole.absarc(0, 0, 0.16, aStart, aEnd, false);
-    hole.lineTo(Math.cos(aEnd) * 0.30, Math.sin(aEnd) * 0.30);
-    hole.absarc(0, 0, 0.30, aEnd, aStart, true);
-    hole.closePath();
-    escapeShape.holes.push(hole);
+  function addSlottedScrew(parent, x, y, z, r = 0.055, mat = materials.gearSteel) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.028, 20), mat);
+    head.rotation.x = Math.PI / 2;
+    g.add(head);
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(r * 1.8, r * 0.22, 0.012), materials.movementFloor);
+    slot.position.z = 0.013;
+    slot.rotation.z = 0.45;
+    g.add(slot);
+    parent.add(g);
+    return g;
   }
-  const escCenterHole = new THREE.Path();
-  escCenterHole.absarc(0, 0, 0.08, 0, Math.PI * 2, true);
-  escapeShape.holes.push(escCenterHole);
 
-  const escapeMesh = createGearMesh(escapeShape, 0.045, materials.gearSteel, 0.006);
-  escapeWheelGroup.add(escapeMesh);
+  // =========================================================================
+  // 3. LAYER 1: FLUSH CHAMFERED FLAT DAYTONA SAPPHIRE CRYSTAL (High clearance over deep 3D cavity!)
+  // =========================================================================
+  const crystalPts = [
+    new THREE.Vector2(2.19, 0.00),
+    new THREE.Vector2(2.19, 0.045),
+    new THREE.Vector2(2.13, 0.088),
+    new THREE.Vector2(0.00, 0.094)
+  ];
+  const sapphireGeom = new THREE.LatheGeometry(crystalPts, 72);
+  sapphireGeom.rotateX(Math.PI / 2);
+  const sapphireMesh = new THREE.Mesh(sapphireGeom, materials.sapphire);
+  sapphireMesh.position.z = 0.39;
+  layerSapphire.add(sapphireMesh);
 
-  const palletGroup = new THREE.Group();
-  const palletBodyGeom = new THREE.BoxGeometry(0.38, 0.07, 0.040);
-  const palletBody = new THREE.Mesh(palletBodyGeom, materials.gearSteel);
-  palletGroup.add(palletBody);
-
-  const rubyPalletGeom = new THREE.BoxGeometry(0.04, 0.06, 0.045);
-  const rubyP1 = new THREE.Mesh(rubyPalletGeom, materials.gearRuby);
-  rubyP1.position.set(-0.16, 0.03, 0.005);
-  palletGroup.add(rubyP1);
-  const rubyP2 = new THREE.Mesh(rubyPalletGeom, materials.gearRuby);
-  rubyP2.position.set(0.16, 0.03, 0.005);
-  palletGroup.add(rubyP2);
-
-  palletGroup.position.set(0.24, 0.34, 0.005);
-  escapeWheelGroup.add(palletGroup);
-
-  escapeWheelGroup.position.set(-1.15, -0.25, -0.012);
-  movementGearsGroup.add(escapeWheelGroup);
-
-  // --- Gear 7: Winding & Crown Transmission Gears (Keyless Works) ---
-  const windingGroup = new THREE.Group();
-  const crownGearShape = createGearShape({
-    teeth: 20,
-    outerRadius: 0.48,
-    rootRadius: 0.40,
-    innerRadius: 0.10,
-    spokeCount: 3,
-    hubRadius: 0.22,
-    rimWidth: 0.06
+  // Subtle crystalline 45° bevel specular edge ring (authentic Rolex crystal edge glint)
+  const arEdgeMat = new THREE.MeshBasicMaterial({
+    color: 0x93C5FD,
+    transparent: true,
+    opacity: 0.24,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
   });
-  const crownGearMesh = createGearMesh(crownGearShape, 0.050, materials.gearSteel, 0.006);
-  crownGearMesh.position.set(1.42, 0.22, 0.005);
-  windingGroup.add(crownGearMesh);
+  const crystalEdgeGlint = new THREE.Mesh(new THREE.TorusGeometry(2.145, 0.009, 10, 72), arEdgeMat);
+  crystalEdgeGlint.position.z = 0.472;
+  layerSapphire.add(crystalEdgeGlint);
 
-  const transGearShape = createGearShape({
-    teeth: 24,
-    outerRadius: 0.40,
-    rootRadius: 0.32,
-    innerRadius: 0.09,
-    spokeCount: 3,
-    hubRadius: 0.18,
-    rimWidth: 0.05
-  });
-  const transGearMesh = createGearMesh(transGearShape, 0.045, materials.gearSteel, 0.006);
-  transGearMesh.position.set(1.85, 0.06, 0.005);
-  windingGroup.add(transGearMesh);
+  // =========================================================================
+  // 4. LAYER 2: TALL SCULPTED SLOPED JET-BLACK FORGED-CARBON TACHYMETER BEZEL
+  // Deep sculptural 3D bezel profile rising cleanly to z = +0.43!
+  // =========================================================================
+  const bezelPts = [
+    new THREE.Vector2(2.58, 0.120), // Underside outer seat
+    new THREE.Vector2(2.69, 0.145), // Vertical forged-carbon outer skirt bottom
+    new THREE.Vector2(2.69, 0.255), // Outer skirt top chamfer
+    new THREE.Vector2(2.61, 0.310), // Outer sloped tachymeter shoulder
+    new THREE.Vector2(2.24, 0.425), // Inner crown of tachymeter slope
+    new THREE.Vector2(2.18, 0.415), // Inner bevel lip
+    new THREE.Vector2(2.17, 0.120)  // Inner crystal wall
+  ];
+  const carbonBezelGeom = new THREE.LatheGeometry(bezelPts, 96);
+  carbonBezelGeom.rotateX(Math.PI / 2);
+  carbonBezelGeom.computeVertexNormals();
 
-  const windScrew1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.030, 16), materials.bluedScrew);
-  windScrew1.rotation.x = Math.PI / 2;
-  windScrew1.position.set(1.42, 0.22, 0.035);
-  windingGroup.add(windScrew1);
-
-  const windScrew2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.030, 16), materials.bluedScrew);
-  windScrew2.rotation.x = Math.PI / 2;
-  windScrew2.position.set(1.85, 0.06, 0.035);
-  windingGroup.add(windScrew2);
-
-  movementGearsGroup.add(windingGroup);
-
-  // --- Motion Works Skeletonized Bridge Framework ---
-  const bridgePlateShape = new THREE.Shape();
-  bridgePlateShape.absarc(0, 0, 2.30, 0, Math.PI * 2, false);
-
-  // Large skeleton windows exposing the gears and deep movement architecture
-  const tourbillonAperture = new THREE.Path();
-  tourbillonAperture.absarc(0.0, -1.04, 0.78, 0, Math.PI * 2, true);
-  bridgePlateShape.holes.push(tourbillonAperture);
-
-  const balanceAperture = new THREE.Path();
-  balanceAperture.absarc(-0.7, -0.6, 0.60, 0, Math.PI * 2, true);
-  bridgePlateShape.holes.push(balanceAperture);
-
-  const hourAperture = new THREE.Path();
-  hourAperture.absarc(-1.22, 0.18, 0.68, 0, Math.PI * 2, true);
-  bridgePlateShape.holes.push(hourAperture);
-
-  const minuteAperture = new THREE.Path();
-  minuteAperture.absarc(0.0, 1.12, 0.68, 0, Math.PI * 2, true);
-  bridgePlateShape.holes.push(minuteAperture);
-
-  const dayNightAperture = new THREE.Path();
-  dayNightAperture.absarc(1.22, 0.18, 0.68, 0, Math.PI * 2, true);
-  bridgePlateShape.holes.push(dayNightAperture);
-
-  const centerAperture = new THREE.Path();
-  centerAperture.absarc(0.0, 0.08, 0.42, 0, Math.PI * 2, true);
-  bridgePlateShape.holes.push(centerAperture);
-
-  const bridgePlateGeom = new THREE.ExtrudeGeometry(bridgePlateShape, {
-    depth: 0.035,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.015,
-    bevelThickness: 0.015,
-    curveSegments: 48
-  });
-
-  // Normalize Planar UVs across [-2.30, 2.30] -> [0, 1] so astronomical starmap maps perfectly across the entire bridge sheet
-  const bpPos = bridgePlateGeom.attributes.position;
-  const bpUvs = new Float32Array(bpPos.count * 2);
-  for (let i = 0; i < bpPos.count; i++) {
-    const x = bpPos.getX(i);
-    const y = bpPos.getY(i);
-    bpUvs[i * 2] = (x / 2.30) * 0.5 + 0.5;
-    bpUvs[i * 2 + 1] = (y / 2.30) * 0.5 + 0.5;
+  // Compute exact planar top-down UVs across [-2.69, +2.69] so tachymeter numerals align 100% accurately!
+  const bPos = carbonBezelGeom.attributes.position;
+  const bUvs = new Float32Array(bPos.count * 2);
+  for (let i = 0; i < bPos.count; i++) {
+    const x = bPos.getX(i);
+    const y = bPos.getY(i);
+    bUvs[i * 2] = (x / 2.69) * 0.5 + 0.5;
+    bUvs[i * 2 + 1] = (y / 2.69) * 0.5 + 0.5;
   }
-  bridgePlateGeom.setAttribute('uv', new THREE.BufferAttribute(bpUvs, 2));
+  carbonBezelGeom.setAttribute('uv', new THREE.BufferAttribute(bUvs, 2));
 
-  const bridgePlateMesh = new THREE.Mesh(bridgePlateGeom, materials.gearBridge);
-  bridgePlateMesh.position.z = -0.040;
-  movementGearsGroup.add(bridgePlateMesh);
+  const carbonBezelMesh = new THREE.Mesh(carbonBezelGeom, materials.forgedCarbonBezel);
+  layerBezel.add(carbonBezelMesh);
 
-  // Full Seamless Astronomical Celestial Backplate Plate (Guarantees full starmap artwork is visible beneath all gears)
-  const astroBackdropGeom = new THREE.CircleGeometry(2.32, 64);
-  const astroBackdropMesh = new THREE.Mesh(astroBackdropGeom, materials.movement);
-  astroBackdropMesh.position.z = -0.045; // Sits right underneath the gears and bridges
-  movementGearsGroup.add(astroBackdropMesh);
+  // 120 Precision-Machined Micro-Knurled Black DLC Coin-Edge Rim Teeth around outer bezel grip flank!
+  const rimTeethCount = 120;
+  const rimToothGeom = new THREE.BoxGeometry(0.026, 0.036, 0.105);
+  const rimTeethMesh = new THREE.InstancedMesh(rimToothGeom, materials.blackRimMetal, rimTeethCount);
+  const toothDummy = new THREE.Object3D();
+  for (let i = 0; i < rimTeethCount; i++) {
+    const a = (i * Math.PI * 2) / rimTeethCount;
+    toothDummy.position.set(Math.cos(a) * 2.688, Math.sin(a) * 2.688, 0.198);
+    toothDummy.rotation.set(0, 0, a);
+    toothDummy.updateMatrix();
+    rimTeethMesh.setMatrixAt(i, toothDummy.matrix);
+  }
+  rimTeethMesh.instanceMatrix.needsUpdate = true;
+  layerBezel.add(rimTeethMesh);
 
-  // Authentic Ruby Jewel Bearings on the plate
-  movementGearsGroup.add(createRubyJewelMesh(0.82, -0.48, -0.025));
-  movementGearsGroup.add(createRubyJewelMesh(-0.78, 0.55, -0.025));
-  movementGearsGroup.add(createRubyJewelMesh(-1.15, -0.25, -0.025));
-  movementGearsGroup.add(createRubyJewelMesh(0.55, 0.72, -0.025));
+  // Stepped double-beveled jet-black DLC bezel retaining collar + recessed shadow gasket groove
+  const bezelGasket = new THREE.Mesh(new THREE.TorusGeometry(2.682, 0.014, 10, 96), materials.movementFloor);
+  bezelGasket.position.z = 0.150;
+  layerBezel.add(bezelGasket);
 
-  // Rotating Balance Wheel with hairspring (on back of movement plate)
+  const bezelUnderRing = new THREE.Mesh(new THREE.TorusGeometry(2.686, 0.028, 16, 96), materials.blackRimMetal);
+  bezelUnderRing.position.z = 0.128;
+  layerBezel.add(bezelUnderRing);
+
+  // Precision double-stepped jet-black inner crystal tension rim & chamfer crown ring
+  const crystalLip = new THREE.Mesh(new THREE.TorusGeometry(2.186, 0.020, 16, 96), materials.blackRimMetal);
+  crystalLip.position.z = 0.418;
+  layerBezel.add(crystalLip);
+
+  const crystalInnerStep = new THREE.Mesh(new THREE.TorusGeometry(2.214, 0.012, 12, 96), materials.blackRimMetal);
+  crystalInnerStep.position.z = 0.425;
+  layerBezel.add(crystalInnerStep);
+
+  layerBezel.position.z = 0.0;
+
+  // =========================================================================
+  // 5. LAYER 3: DEEP SKELETONIZED DAYTONA DIAL, TALL ENGRAVED REHAUT & 3D SUBDIALS
+  // =========================================================================
+  const dialGroup = new THREE.Group();
+  layerDial.add(dialGroup);
+  layerDial.position.z = 0.10;
+
+  // 5A. Deeply Plunging Laser-Engraved Jet-Black Inner Rehaut Wall (steep angled taper visible from top!)
+  const rehautGeom = new THREE.CylinderGeometry(2.19, 1.97, 0.36, 96, 1, true);
+  const rehautMesh = new THREE.Mesh(rehautGeom, materials.rehaut);
+  rehautMesh.rotation.x = Math.PI / 2;
+  rehautMesh.position.z = 0.16;
+  dialGroup.add(rehautMesh);
+
+  // Inner Cavity Ambient Occlusion Shadow Vignette Ring right where rehaut drops onto the dial!
+  const aoRingCanvas = document.createElement('canvas');
+  aoRingCanvas.width = 512;
+  aoRingCanvas.height = 512;
+  const aoCtx = aoRingCanvas.getContext('2d');
+  const aoGrad = aoCtx.createRadialGradient(256, 256, 155, 256, 256, 256);
+  aoGrad.addColorStop(0.0, 'rgba(0,0,0,0)');
+  aoGrad.addColorStop(0.62, 'rgba(0,0,0,0.06)');
+  aoGrad.addColorStop(0.84, 'rgba(0,0,0,0.42)');
+  aoGrad.addColorStop(1.0, 'rgba(0,0,0,0.82)');
+  aoCtx.fillStyle = aoGrad;
+  aoCtx.fillRect(0, 0, 512, 512);
+  const aoTex = new THREE.CanvasTexture(aoRingCanvas);
+  const cavityAoMesh = new THREE.Mesh(
+    new THREE.CircleGeometry(2.04, 72),
+    new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false })
+  );
+  cavityAoMesh.position.z = -0.055;
+  dialGroup.add(cavityAoMesh);
+
+  // 5B. Outer Brushed 1/5th-Second Chronograph Chapter Ring
+  const chapterRingMesh = new THREE.Mesh(new THREE.RingGeometry(1.79, 2.06, 96), materials.chapterRing);
+  chapterRingMesh.position.z = 0.015;
+  dialGroup.add(chapterRingMesh);
+
+  // Beveled metallic structural frame under chapter ring
+  const frameRingShape = new THREE.Shape();
+  frameRingShape.absarc(0, 0, 2.06, 0, Math.PI * 2, false);
+  const frameRingHole = new THREE.Path();
+  frameRingHole.absarc(0, 0, 1.82, 0, Math.PI * 2, true);
+  frameRingShape.holes.push(frameRingHole);
+  const frameRingMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(frameRingShape, { depth: 0.04, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.008, bevelThickness: 0.008, curveSegments: 72 }),
+    materials.skeletonBridge
+  );
+  frameRingMesh.position.z = -0.025;
+  dialGroup.add(frameRingMesh);
+
+  // 5C. 11 Applied Polished-Bezel Super-LumiNova® Hour Plots (1..11 o'clock)
+  for (let h = 1; h <= 11; h++) {
+    const a = (h * Math.PI * 2) / 12;
+    const hr = 1.91;
+    const plotGroup = new THREE.Group();
+    plotGroup.position.set(Math.sin(a) * hr, Math.cos(a) * hr, 0.032);
+
+    // Polished metallic surround cup
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.076, 0.034, 20), materials.hands);
+    cup.rotation.x = Math.PI / 2;
+    plotGroup.add(cup);
+
+    // Recessed creamy-white Super-LumiNova® dot
+    const lumeDot = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.038, 18), materials.lume);
+    lumeDot.rotation.x = Math.PI / 2;
+    lumeDot.position.z = 0.004;
+    plotGroup.add(lumeDot);
+
+    dialGroup.add(plotGroup);
+  }
+
+  // Signature Slotted Skeleton Mounting Screws at ~5:30 & ~10:30 (Exact detail from Photos 2, 6, 8!)
+  addSlottedScrew(dialGroup, 0.54, -1.80, 0.028, 0.082, materials.gearSteel);
+  addSlottedScrew(dialGroup, -0.58, 1.78, 0.028, 0.072, materials.gearSteel);
+
+  // 5D. Applied 12 O'Clock 5-Point Metallic Crown Crest + Floating Cosmograph Plaque
+  const crestGroup = new THREE.Group();
+  crestGroup.position.set(0, 1.66, 0.042);
+
+  // Sculpted 5-prong luxury watchmaker coronet crest
+  const prongAngles = [-0.46, -0.23, 0, 0.23, 0.46];
+  const prongLengths = [0.22, 0.27, 0.30, 0.27, 0.22];
+  prongAngles.forEach((pa, idx) => {
+    const len = prongLengths[idx];
+    const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.018, len, 8), materials.hands);
+    prong.position.set(Math.sin(pa) * (len * 0.5), Math.cos(pa) * (len * 0.5) - 0.06, 0);
+    prong.rotation.z = -pa;
+    crestGroup.add(prong);
+
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), materials.hands);
+    orb.position.set(Math.sin(pa) * len, Math.cos(pa) * len - 0.06, 0);
+    crestGroup.add(orb);
+  });
+  const crestBase = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 10, 24), materials.hands);
+  crestBase.scale.set(1.25, 0.55, 1);
+  crestBase.position.y = -0.07;
+  crestGroup.add(crestBase);
+  dialGroup.add(crestGroup);
+
+  // Crisp floating "FLUIDIC / AUTOMATIC PERPETUAL / COSMOGRAPH A3016" plaque right beneath crest
+  const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.56), materials.logoPlaque);
+  logoPlane.position.set(0, 1.24, 0.046);
+  dialGroup.add(logoPlane);
+
+  // 5E. Angular Brushed-Titanium Skeleton Bridge Arms connecting the 3 Subdials to the Outer Ring
+  function addBridgeArm(x1, y1, x2, y2, width, z) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(len, width, 0.038), materials.skeletonBridge);
+    arm.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5, z);
+    arm.rotation.z = Math.atan2(dy, dx);
+    dialGroup.add(arm);
+  }
+  addBridgeArm(-1.82, -0.04, -0.96, -0.04, 0.16, -0.015);
+  addBridgeArm(0.96, -0.04, 1.82, -0.04, 0.16, -0.015);
+  addBridgeArm(0, -1.82, 0, -0.96, 0.16, -0.015);
+  addBridgeArm(-0.96, -0.04, 0, -0.96, 0.14, -0.020);
+  addBridgeArm(0.96, -0.04, 0, -0.96, 0.14, -0.020);
+  addBridgeArm(-0.96, -0.04, 0, 0.88, 0.12, -0.028);
+  addBridgeArm(0.96, -0.04, 0, 0.88, 0.12, -0.028);
+
+  // 5F. THREE SOLID 3D BEVELED MONTOYA TRI-COMPAX SUBDIALS (Real Extruded Depth!)
+  function buildSubdial(x, y, ringMat, handColorMat) {
+    const g = new THREE.Group();
+    g.position.set(x, y, 0.048);
+
+    // Soft contact AO drop-shadow ring right under the 3D subdial so it floats visibly above the gears!
+    const sdShadowMat = new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false
+    });
+    const sdShadowRing = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.59, 48), sdShadowMat);
+    sdShadowRing.position.set(0.035, -0.035, -0.088);
+    g.add(sdShadowRing);
+
+    // Real extruded 3D beveled metallic ring housing casting genuine shadows down onto the gears!
+    const sdShape = new THREE.Shape();
+    sdShape.absarc(0, 0, 0.562, 0, Math.PI * 2, false);
+    const sdHole = new THREE.Path();
+    sdHole.absarc(0, 0, 0.352, 0, Math.PI * 2, true);
+    sdShape.holes.push(sdHole);
+    const sdHousing = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(sdShape, { depth: 0.082, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.015, bevelThickness: 0.015, curveSegments: 64 }),
+      materials.skeletonBridge
+    );
+    sdHousing.position.z = -0.068;
+    g.add(sdHousing);
+
+    // Crisp printed brushed metallic numeral ring seated flush on the 3D machined bezel
+    const faceRing = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.556, 64), ringMat);
+    faceRing.position.z = 0.030;
+    g.add(faceRing);
+
+    // Polished metallic outer & inner chamfer rims (catches raking light from straight above!)
+    const outerRim = new THREE.Mesh(new THREE.TorusGeometry(0.560, 0.015, 12, 64), materials.hands);
+    outerRim.position.z = 0.030;
+    g.add(outerRim);
+
+    const innerRim = new THREE.Mesh(new THREE.TorusGeometry(0.356, 0.011, 10, 64), materials.hands);
+    innerRim.position.z = 0.028;
+    g.add(innerRim);
+
+    // Center structural jewel/pivot bridge bar across open subdial center
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.062, 0.036), materials.skeletonBridge);
+    bar.position.z = -0.032;
+    g.add(bar);
+
+    // Vertical pinion post rising cleanly to the subdial hand
+    const subPost = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.046, 0.075, 16), materials.gearSteel);
+    subPost.rotation.x = Math.PI / 2;
+    subPost.position.z = 0.012;
+    g.add(subPost);
+
+    // Open-worked Montoya skeleton subdial hand hovering cleanly above the ring
+    const handGroup = new THREE.Group();
+    handGroup.position.z = 0.052;
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.068, 0.026, 20), materials.hands);
+    hub.rotation.x = Math.PI / 2;
+    handGroup.add(hub);
+
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.034, 14), materials.movementFloor);
+    pin.rotation.x = Math.PI / 2;
+    pin.position.z = 0.004;
+    handGroup.add(pin);
+
+    // Sleek open-framed color-coded needle
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.14, 0.014), materials.hands);
+    stem.position.y = 0.11;
+    handGroup.add(stem);
+
+    // Open rectangular color-tipped pointer (Signature Montoya hollow tip!)
+    const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.24, 0.016), handColorMat);
+    leftEdge.position.set(-0.022, 0.29, 0.002);
+    handGroup.add(leftEdge);
+
+    const rightEdge = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.24, 0.016), handColorMat);
+    rightEdge.position.set(0.022, 0.29, 0.002);
+    handGroup.add(rightEdge);
+
+    const tipCap = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.022, 0.016), handColorMat);
+    tipCap.position.set(0, 0.405, 0.002);
+    handGroup.add(tipCap);
+
+    g.add(handGroup);
+    dialGroup.add(g);
+    return { group: g, hand: handGroup };
+  }
+
+  // 9 o'clock (Yellow 12-hr), 6 o'clock (Red 60-sec), 3 o'clock (Blue 30-min)
+  const subdialHoursObj   = buildSubdial(-0.96, -0.04, materials.subdialHours,   materials.racingYellow);
+  const subdialSecondsObj = buildSubdial( 0.00, -0.96, materials.subdialSeconds, materials.racingRed);
+  const subdialMinutesObj = buildSubdial( 0.96, -0.04, materials.subdialMinutes, materials.racingBlue);
+
+  // Helper: Rolex Paraflex® / Incabloc® 3-Arm Gold Shock Spring + Vivid Crimson Ruby Jewel
+  function addParaflexRuby(parent, x, y, z, scale = 1.0) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.scale.setScalar(scale);
+
+    // Recessed dark jewel sink bezel
+    const sink = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.155, 0.018, 24), materials.anthracitePlate);
+    sink.rotation.x = Math.PI / 2;
+    g.add(sink);
+
+    // Polished gold chaton setting ring
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.018, 12, 24), materials.chatonGold);
+    ring.position.z = 0.012;
+    g.add(ring);
+
+    // 3-Arm Paraflex gold shock-absorber lyre springs radiating from jewel
+    for (let k = 0; k < 3; k++) {
+      const ka = (k * Math.PI * 2) / 3 + 0.35;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.095, 0.012), materials.chatonGold);
+      arm.position.set(Math.sin(ka) * 0.078, Math.cos(ka) * 0.078, 0.018);
+      arm.rotation.z = -ka;
+      g.add(arm);
+    }
+
+    // Vivid faceted pigeon-blood crimson ruby jewel
+    const ruby = new THREE.Mesh(new THREE.SphereGeometry(0.068, 18, 14), materials.rubyGem);
+    ruby.scale.set(1, 1, 0.55);
+    ruby.position.z = 0.014;
+    g.add(ruby);
+
+    parent.add(g);
+    return g;
+  }
+
+  // Helper: Extrude custom sculpted skeleton bridge shape with crisp mirror chamfers & planar UVs
+  function makeSculptedBridge(shape, depth, material, zPos) {
+    const geom = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.010,
+      bevelThickness: 0.010,
+      curveSegments: 32
+    });
+    geom.translate(0, 0, -depth / 2);
+    // Planar UV mapping so vertical linear brushing runs strictly top-to-bottom across every bridge!
+    const pos = geom.attributes.position;
+    const uvs = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uvs[i * 2] = pos.getX(i) * 0.5 + 0.5;
+      uvs[i * 2 + 1] = pos.getY(i) * 0.5 + 0.5;
+    }
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    const mesh = new THREE.Mesh(geom, material);
+    mesh.position.z = zPos;
+    return mesh;
+  }
+
+  // =========================================================================
+  // 6. LAYER 4: IDENTICAL ROLEX CALIBRE 4130 SKELETON MOVEMENT (layerGears)
+  // Faithfully replicates every wheel, bridge, red reversing wheel, coiled barrel,
+  // 4-spoke gold balance wheel, Paraflex jewels & brushed/anthracite architecture!
+  // =========================================================================
+  const gearsGroup = new THREE.Group();
+  layerGears.add(gearsGroup);
+  layerGears.position.z = -0.10; // Deeply recessed beneath the dial & subdials for dramatic 3D depth!
+
+  // -------------------------------------------------------------------------
+  // 6A. TOP-RIGHT (12:30): GIANT OPEN-WORKED MAINSPRING BARREL + HORIZONTAL RHODIUM BRIDGE
+  // Exact photo position: (cx = +0.26, cy = +0.88, R = 0.86)
+  // -------------------------------------------------------------------------
+  const barrelGroup = new THREE.Group();
+  barrelGroup.position.set(0.26, 0.88, -0.03);
+
+  // Outer 84-tooth dark steel barrel drum
+  const barrelDrumTeeth = createGearMesh(0.86, 84, 6, 0.055, materials.anthracitePlate);
+  barrelDrumTeeth.position.z = -0.01;
+  barrelGroup.add(barrelDrumTeeth);
+
+  // Gleaming tightly-wound silver-steel coiled mainspring ribbons visible inside!
+  const coiledSpringDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.048, 64), materials.mainspring);
+  coiledSpringDisc.rotation.x = Math.PI / 2;
+  coiledSpringDisc.position.z = -0.005;
+  barrelGroup.add(coiledSpringDisc);
+
+  // 6-Spoke Trapezoidal Open-Worked Dark Anthracite Barrel Cover Wheel
+  const barrelWheel = createGearMesh(0.79, 60, 6, 0.026, materials.anthracitePlate);
+  barrelWheel.position.z = 0.024;
+  barrelGroup.add(barrelWheel);
+
+  // Horizontal Vertically-Brushed Rhodium Barrel Bridge spanning right across the barrel!
+  const barrelBridgeShape = new THREE.Shape();
+  barrelBridgeShape.moveTo(-0.92, -0.22);
+  barrelBridgeShape.quadraticCurveTo(-0.55, -0.10, -0.22, -0.18);
+  barrelBridgeShape.absarc(0, 0, 0.24, -Math.PI * 0.72, -Math.PI * 0.28, false);
+  barrelBridgeShape.quadraticCurveTo(0.55, -0.10, 0.88, -0.14);
+  barrelBridgeShape.lineTo(0.96, 0.04);
+  barrelBridgeShape.lineTo(0.86, 0.16);
+  barrelBridgeShape.quadraticCurveTo(0.50, 0.12, 0.22, 0.18);
+  barrelBridgeShape.absarc(0, 0, 0.24, Math.PI * 0.28, Math.PI * 0.72, false);
+  barrelBridgeShape.quadraticCurveTo(-0.50, 0.12, -0.84, 0.28);
+  barrelBridgeShape.lineTo(-0.96, 0.14);
+  barrelBridgeShape.closePath();
+
+  const barrelBridgeMesh = makeSculptedBridge(barrelBridgeShape, 0.036, materials.rhodiumBridge, 0.056);
+  barrelGroup.add(barrelBridgeMesh);
+
+  // Central purple-crimson ruby bearing in brushed barrel bridge hub
+  addRubyJewel(barrelGroup, 0, 0, 0.072, 0.135, 0.082);
+  gearsGroup.add(barrelGroup);
+
+  // -------------------------------------------------------------------------
+  // 6B. UPPER-LEFT (10:30): ICONIC ROLEX CRIMSON-RED ANODIZED REVERSING WHEEL
+  // Exact photo position: (-0.58, +0.76, R = 0.36)
+  // -------------------------------------------------------------------------
+  const redReversingGroup = new THREE.Group();
+  redReversingGroup.position.set(-0.58, 0.76, -0.048);
+
+  const redOuterTeeth = createGearMesh(0.37, 42, 4, 0.032, materials.racingRed);
+  redReversingGroup.add(redOuterTeeth);
+
+  const redRatchetFace = new THREE.Mesh(new THREE.CircleGeometry(0.32, 48), materials.redReversingWheel);
+  redRatchetFace.position.z = 0.018;
+  redReversingGroup.add(redRatchetFace);
+  gearsGroup.add(redReversingGroup);
+
+  // -------------------------------------------------------------------------
+  // 6C. MIDDLE-LEFT (9:00): WARM BRUSHED GOLD WHEEL (-0.82, +0.08, R = 0.44)
+  // -------------------------------------------------------------------------
+  const gearWestBrass = createGearMesh(0.45, 42, 5, 0.042, materials.gearBrass);
+  gearWestBrass.position.set(-0.82, 0.08, -0.045);
+  gearsGroup.add(gearWestBrass);
+  addRubyJewel(gearsGroup, -0.82, 0.08, -0.015, 0.085, 0.052);
+
+  // -------------------------------------------------------------------------
+  // 6D. DEAD CENTER: BRIGHT RHODIUM-SILVER 5-SPOKE 48-TOOTH FOREGROUND WHEEL!
+  // Exact centerpiece of photo: (-0.02, +0.04, R = 0.39) + meshing brass wheel below-right!
+  // -------------------------------------------------------------------------
+  const centerHubGear = createGearMesh(0.40, 48, 5, 0.038, materials.gearSteel);
+  centerHubGear.position.set(-0.02, 0.04, 0.038);
+  gearsGroup.add(centerHubGear);
+
+  // Stepped dark steel center clutch collar on bright silver wheel
+  const centerClutchRing = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.022, 12, 32), materials.anthracitePlate);
+  centerClutchRing.position.set(-0.02, 0.04, 0.058);
+  gearsGroup.add(centerClutchRing);
+
+  // Meshing Golden-Brass Intermediate Wheel tucked right under-right of center wheel (+0.26, -0.34)
+  const gearCenterBrass = createGearMesh(0.35, 34, 5, 0.038, materials.gearBrass);
+  gearCenterBrass.position.set(0.26, -0.34, -0.018);
+  gearsGroup.add(gearCenterBrass);
+  addSlottedScrew(gearsGroup, 0.26, -0.34, 0.008, 0.052, materials.gearSteel);
+
+  // Lower-Center Pale Champagne Gold Wheel peeking beneath lower bridge (0.00, -1.04)
+  const gearSouthSteel = createGearMesh(0.42, 40, 5, 0.038, materials.gearBrass);
+  gearSouthSteel.position.set(-0.02, -1.04, -0.048);
+  gearsGroup.add(gearSouthSteel);
+
+  // -------------------------------------------------------------------------
+  // 6E. LOWER-LEFT (7:30): AUTHENTIC FREE-SPRUNG BALANCE WHEEL, 5-TURN PARACHROM HAIRSPRING & ESCAPEMENT
+  // Real machined chamfered rim, radial spokes, embedded Microstella screws & slender traversing bridge!
+  // -------------------------------------------------------------------------
+  const balanceAssembly = new THREE.Group();
+  balanceAssembly.position.set(-0.98, -0.66, -0.01);
+
   const balanceWheelGroup = new THREE.Group();
-  const balanceRimGeom = new THREE.TorusGeometry(0.5, 0.03, 16, 32);
-  const balanceRimMesh = new THREE.Mesh(balanceRimGeom, materials.balanceWheel);
-  balanceWheelGroup.add(balanceRimMesh);
 
-  // Three balance spokes
-  for (let s = 0; s < 3; s++) {
-    const spokeGeom = new THREE.BoxGeometry(0.04, 0.48, 0.02);
-    const spokeMesh = new THREE.Mesh(spokeGeom, materials.balanceWheel);
-    spokeMesh.rotation.z = (s * Math.PI * 2) / 3;
-    balanceWheelGroup.add(spokeMesh);
-  }
-  balanceWheelGroup.position.set(-0.7, -0.6, -0.22);
-  layerMovement.add(balanceWheelGroup);
-  layerMovement.position.z = -0.05;
-
-  // -------------------------------------------------------------
-  // 6. MAIN MIDDLE CASE & BRACELET
-  // -------------------------------------------------------------
-  const caseGroup = new THREE.Group();
-
-  // Hollow Middle Case Shape (from outer 2.65 to inner 2.35)
-  const caseShape = new THREE.Shape();
-  caseShape.absarc(0, 0, 2.65, 0, Math.PI * 2, false);
-  const caseHole = new THREE.Path();
-  caseHole.absarc(0, 0, 2.35, 0, Math.PI * 2, true);
-  caseShape.holes.push(caseHole);
-
-  const caseBarrelGeom = new THREE.ExtrudeGeometry(caseShape, {
-    depth: 0.46,
+  // 1. Flat-top chamfered machined 18K gold balance rim (ExtrudeGeometry — authentic horological rim profile!)
+  const balRimShape = new THREE.Shape();
+  balRimShape.absarc(0, 0, 0.58, 0, Math.PI * 2, false);
+  const balRimHole = new THREE.Path();
+  balRimHole.absarc(0, 0, 0.51, 0, Math.PI * 2, true);
+  balRimShape.holes.push(balRimHole);
+  const balRimGeom = new THREE.ExtrudeGeometry(balRimShape, {
+    depth: 0.042,
     bevelEnabled: true,
     bevelSegments: 2,
     steps: 1,
-    bevelSize: 0.015,
-    bevelThickness: 0.015,
+    bevelSize: 0.008,
+    bevelThickness: 0.008,
     curveSegments: 64
   });
-  const caseBarrelMesh = new THREE.Mesh(caseBarrelGeom, materials.case);
-  caseBarrelMesh.position.z = -0.28;
-  caseGroup.add(caseBarrelMesh);
+  balRimGeom.translate(0, 0, -0.021);
+  balanceWheelGroup.add(new THREE.Mesh(balRimGeom, materials.balanceWheel));
 
-  // Middle case barrel integrates cleanly with the luxury strap (protruding horn lugs removed for sleek integrated architecture)
+  // Center brass balance staff collet hub
+  const balCollet = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.056, 24), materials.balanceWheel);
+  balCollet.rotation.x = Math.PI / 2;
+  balanceWheelGroup.add(balCollet);
 
-  // Haute-Horlogerie Fluted Gold Crown with Faceted Royal Purple Amethyst at 3 o'clock
-  const crownGroup = new THREE.Group();
-  const crownAngle = -0.05; // 3 o'clock position matching reference photo
-  const crownDist = 2.76;
-  crownGroup.position.set(Math.cos(crownAngle) * crownDist, Math.sin(crownAngle) * crownDist, -0.06);
-  crownGroup.rotation.z = crownAngle;
-
-  // Crown stem tube collar
-  const stemGeom = new THREE.CylinderGeometry(0.22, 0.22, 0.12, 24);
-  const stemMesh = new THREE.Mesh(stemGeom, materials.roseBridge);
-  stemMesh.rotation.z = Math.PI / 2;
-  stemMesh.position.x = -0.12;
-  crownGroup.add(stemMesh);
-
-  // Main Fluted Gold Crown Body with 18 knurled teeth
-  const crownGeom = new THREE.CylinderGeometry(0.34, 0.34, 0.26, 18);
-  const crownMesh = new THREE.Mesh(crownGeom, materials.roseBridge);
-  crownMesh.rotation.z = Math.PI / 2;
-  crownGroup.add(crownMesh);
-
-  // 12 Micro-machined fluted rib inserts for grip texture
-  for (let f = 0; f < 12; f++) {
-    const fAngle = (f * Math.PI * 2) / 12;
-    const ribGeom = new THREE.BoxGeometry(0.22, 0.045, 0.055);
-    const ribMesh = new THREE.Mesh(ribGeom, materials.roseBridge);
-    ribMesh.position.set(0, Math.cos(fAngle) * 0.33, Math.sin(fAngle) * 0.33);
-    crownGroup.add(ribMesh);
+  // 2. Four Precision Radial Tapered Gold Spokes + 8 Physically-Mounted Microstella Poising Screws
+  for (let b = 0; b < 4; b++) {
+    const ba = (b * Math.PI) / 2 + Math.PI / 4;
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.44, 0.022), materials.balanceWheel);
+    sp.rotation.z = -ba; // Properly radial!
+    sp.position.set(Math.sin(ba) * 0.30, Math.cos(ba) * 0.30, 0);
+    balanceWheelGroup.add(sp);
   }
 
-  // Rose Gold beveled setting collar for the cabochon
-  const cabochonCollarGeom = new THREE.CylinderGeometry(0.30, 0.34, 0.08, 24);
-  const cabochonCollar = new THREE.Mesh(cabochonCollarGeom, materials.roseBridge);
-  cabochonCollar.rotation.z = Math.PI / 2;
-  cabochonCollar.position.x = 0.16;
-  crownGroup.add(cabochonCollar);
+  for (let w = 0; w < 8; w++) {
+    const wa = (w * Math.PI * 2) / 8;
+    // Threaded Microstella screw shank physically anchored into the inner gold rim wall
+    const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.065, 10), materials.chatonGold);
+    shank.position.set(Math.sin(wa) * 0.505, Math.cos(wa) * 0.505, 0);
+    shank.rotation.z = -wa;
+    balanceWheelGroup.add(shank);
 
-  // Multifaceted Royal Purple Amethyst Gemstone Cabochon Crown Tip
-  const amethystGeom = new THREE.ConeGeometry(0.28, 0.34, 8); // 8-faceted gemstone cone
-  const amethystMesh = new THREE.Mesh(amethystGeom, materials.amethyst);
-  amethystMesh.rotation.z = -Math.PI / 2;
-  amethystMesh.position.x = 0.33;
-  crownGroup.add(amethystMesh);
+    const nutHead = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.024, 6), materials.chatonGold);
+    nutHead.position.set(Math.sin(wa) * 0.475, Math.cos(wa) * 0.475, 0);
+    nutHead.rotation.z = -wa;
+    balanceWheelGroup.add(nutHead);
+  }
+  balanceAssembly.add(balanceWheelGroup);
+
+  // 3. True 5-Turn 3D Coiled Blue Parachrom Breguet Overcoil Hairspring (TubeGeometry along spiral!)
+  const spiralPts = [];
+  const spiralTurns = 5;
+  const spiralSteps = 140;
+  for (let i = 0; i <= spiralSteps; i++) {
+    const t = i / spiralSteps;
+    const ang = t * spiralTurns * Math.PI * 2;
+    const rad = 0.095 + t * 0.255;
+    const zLift = (t > 0.88) ? (t - 0.88) * 0.16 : 0; // Subtle Breguet overcoil terminal lift
+    spiralPts.push(new THREE.Vector3(Math.cos(ang) * rad, Math.sin(ang) * rad, zLift));
+  }
+  const spiralCurve = new THREE.CatmullRomCurve3(spiralPts);
+  const hairspringMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(spiralCurve, 140, 0.0075, 6, false),
+    materials.bluedScrew
+  );
+  hairspringMesh.position.z = 0.028;
+  balanceAssembly.add(hairspringMesh);
+
+  // 4. Sleek Open-Worked Traversing Rolex Balance Bridge (Narrow -> leaves 85% of balance wheel & hairspring exposed!)
+  const balBridgeShape = new THREE.Shape();
+  balBridgeShape.moveTo(-0.66, -0.075);
+  balBridgeShape.lineTo(-0.18, -0.055);
+  balBridgeShape.absarc(0, 0, 0.165, -Math.PI * 0.82, -Math.PI * 0.18, false);
+  balBridgeShape.lineTo(0.18, -0.055);
+  balBridgeShape.lineTo(0.66, -0.085);
+  balBridgeShape.lineTo(0.72, 0.0);
+  balBridgeShape.lineTo(0.66, 0.085);
+  balBridgeShape.lineTo(0.18, 0.055);
+  balBridgeShape.absarc(0, 0, 0.165, Math.PI * 0.18, Math.PI * 0.82, false);
+  balBridgeShape.lineTo(-0.18, 0.055);
+  balBridgeShape.lineTo(-0.66, 0.075);
+  balBridgeShape.lineTo(-0.72, 0.0);
+  balBridgeShape.closePath();
+
+  const balanceCockMesh = makeSculptedBridge(balBridgeShape, 0.028, materials.rhodiumBridge, 0.064);
+  balanceCockMesh.rotation.z = 0.12;
+  balanceAssembly.add(balanceCockMesh);
+
+  // Precision stepped bridge feet & twin slotted steel mounting screws anchoring the traversing bridge
+  addSlottedScrew(balanceAssembly, -0.62, -0.075, 0.082, 0.044, materials.gearSteel);
+  addSlottedScrew(balanceAssembly,  0.62,  0.075, 0.082, 0.044, materials.gearSteel);
+
+  // Subtle authentic deep-crimson Paraflex® ruby shock jewel right at balance staff center
+  addParaflexRuby(balanceAssembly, 0.0, 0.0, 0.080, 0.84);
+
+  // 5. Real Meshing 15-Tooth Escape Wheel & Swiss Lever Pallet Fork engaging the balance assembly!
+  const localEscapeWheel = createGearMesh(0.24, 15, 3, 0.030, materials.gearSteel);
+  localEscapeWheel.position.set(0.64, -0.26, -0.015);
+  balanceAssembly.add(localEscapeWheel);
+  addRubyJewel(balanceAssembly, 0.64, -0.26, 0.008, 0.052, 0.032);
+
+  // Oscillating Swiss Lever Pallet Fork bridging escape wheel -> balance impulse jewel
+  const palletForkGroup = new THREE.Group();
+  palletForkGroup.position.set(0.36, -0.14, 0.005);
+  const forkStem = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.032, 0.018), materials.gearSteel);
+  palletForkGroup.add(forkStem);
+  const forkHead = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.014, 8, 16, Math.PI * 0.9), materials.gearSteel);
+  forkHead.position.set(0.16, 0, 0);
+  forkHead.rotation.z = -Math.PI * 0.45;
+  palletForkGroup.add(forkHead);
+  balanceAssembly.add(palletForkGroup);
+
+  gearsGroup.add(balanceAssembly);
+
+  // -------------------------------------------------------------------------
+  // 6F. MIDDLE-RIGHT (3:30): PROMINENT 5-SPOKE BRASS CLUTCH WHEEL + RIGHT LEVER BRIDGE!
+  // Exact photo position: (+0.90, -0.26, R = 0.29) + sweeping brushed right skeleton bridge!
+  // -------------------------------------------------------------------------
+  const gearEastBrass = createGearMesh(0.30, 28, 5, 0.040, materials.gearBrass);
+  gearEastBrass.position.set(0.90, -0.26, 0.036);
+  gearsGroup.add(gearEastBrass);
+  addRubyJewel(gearsGroup, 0.90, -0.26, 0.058, 0.062, 0.036);
+
+  // Sculpted Right-Side Vertically-Brushed Rhodium Skeleton Bridge with Teardrop Cutout!
+  const rightBridgeShape = new THREE.Shape();
+  rightBridgeShape.moveTo(0.42, -0.58);
+  rightBridgeShape.quadraticCurveTo(0.74, -0.68, 1.18, -0.32);
+  rightBridgeShape.lineTo(1.56, -0.20);
+  rightBridgeShape.lineTo(1.68, -0.54);
+  rightBridgeShape.quadraticCurveTo(1.54, -1.16, 1.12, -1.48);
+  rightBridgeShape.lineTo(0.72, -1.24);
+  rightBridgeShape.quadraticCurveTo(0.44, -0.94, 0.42, -0.58);
+  rightBridgeShape.closePath();
+
+  // Signature teardrop skeleton window in right-side bridge (exact photo detail!)
+  const teardropHole = new THREE.Path();
+  teardropHole.moveTo(1.06, -1.16);
+  teardropHole.quadraticCurveTo(0.94, -0.82, 1.16, -0.58);
+  teardropHole.quadraticCurveTo(1.36, -0.78, 1.24, -1.14);
+  teardropHole.closePath();
+  rightBridgeShape.holes.push(teardropHole);
+
+  const rightBridgeMesh = makeSculptedBridge(rightBridgeShape, 0.036, materials.rhodiumBridge, 0.024);
+  gearsGroup.add(rightBridgeMesh);
+
+  // Slotted steel bridge screws & keyless-works winding pinion on right flank
+  addSlottedScrew(gearsGroup, 0.56, -0.76, 0.048, 0.078, materials.gearSteel);
+  addSlottedScrew(gearsGroup, 1.54, -0.32, 0.048, 0.068, materials.gearSteel);
+
+  const gearColumnWheel = createGearMesh(0.18, 14, 3, 0.055, materials.gearSteel);
+  gearColumnWheel.position.set(1.56, 0.02, 0.01);
+  gearsGroup.add(gearColumnWheel);
+
+  // Keyless-works steel setting lever on far 3 o'clock edge
+  const settingLever = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.88, 0.036), materials.rhodiumBridge);
+  settingLever.position.set(1.80, -0.18, 0.032);
+  settingLever.rotation.z = -0.06;
+  gearsGroup.add(settingLever);
+  addSlottedScrew(gearsGroup, 1.80, -0.36, 0.055, 0.064, materials.gearSteel);
+
+  // -------------------------------------------------------------------------
+  // 6G. UPPER-LEFT SKELETON FRAME, LOWER STEPPED ANTHRACITE BOSSES & 9:30 GOLD CAM
+  // -------------------------------------------------------------------------
+  // Upper-Left Sweeping Brushed Skeleton Bridge framing the red wheel & gold wheel
+  const upperLeftBridgeShape = new THREE.Shape();
+  upperLeftBridgeShape.moveTo(-1.82, 0.05);
+  upperLeftBridgeShape.quadraticCurveTo(-1.76, 1.18, -0.84, 1.78);
+  upperLeftBridgeShape.lineTo(-0.44, 1.88);
+  upperLeftBridgeShape.lineTo(-0.34, 1.48);
+  upperLeftBridgeShape.quadraticCurveTo(-1.12, 1.24, -1.36, 0.34);
+  upperLeftBridgeShape.lineTo(-1.82, 0.05);
+  upperLeftBridgeShape.closePath();
+
+  const ulCutout = new THREE.Path();
+  ulCutout.moveTo(-1.38, 1.02);
+  ulCutout.quadraticCurveTo(-1.10, 1.44, -0.66, 1.62);
+  ulCutout.quadraticCurveTo(-0.78, 1.30, -1.16, 0.92);
+  ulCutout.closePath();
+  upperLeftBridgeShape.holes.push(ulCutout);
+
+  const upperLeftBridgeMesh = makeSculptedBridge(upperLeftBridgeShape, 0.034, materials.rhodiumBridge, 0.012);
+  gearsGroup.add(upperLeftBridgeMesh);
+
+  // Far-Left 9:30 Signature Gold Dumbbell Regulation Cam + Slotted Screw (Exact Photo Detail!)
+  const goldCam = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.10, 0.032), materials.chatonGold);
+  goldCam.position.set(-1.68, 0.08, 0.036);
+  goldCam.rotation.z = -0.12;
+  gearsGroup.add(goldCam);
+  const goldCamKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.034, 18), materials.chatonGold);
+  goldCamKnob.rotation.x = Math.PI / 2;
+  goldCamKnob.position.set(-1.78, 0.09, 0.036);
+  gearsGroup.add(goldCamKnob);
+  addSlottedScrew(gearsGroup, -1.54, 0.06, 0.044, 0.068, materials.gearSteel);
+
+  // Lower Brushed Rhodium Bridge Span + Iconic Dark Matte Anthracite Stepped Screw Bosses (6 o'clock!)
+  const lowerBridgeShape = new THREE.Shape();
+  lowerBridgeShape.moveTo(-1.08, -1.52);
+  lowerBridgeShape.quadraticCurveTo(-0.22, -1.96, 0.88, -1.56);
+  lowerBridgeShape.lineTo(0.68, -1.20);
+  lowerBridgeShape.quadraticCurveTo(-0.18, -1.52, -0.82, -1.26);
+  lowerBridgeShape.closePath();
+  const lowerBridgeMesh = makeSculptedBridge(lowerBridgeShape, 0.036, materials.rhodiumBridge, 0.016);
+  gearsGroup.add(lowerBridgeMesh);
+
+  // Matte black-rhodium circular screw bosses & jewel collars along lower & center bridge (exact photo!)
+  const bossCoords = [
+    [-0.02, -0.84, 0.14, true],
+    [-0.46, -1.48, 0.16, false],
+    [ 0.12, -1.46, 0.19, false],
+    [ 0.56, -1.44, 0.21, false],
+    [-1.24,  0.96, 0.15, false],
+    [ 1.38,  0.86, 0.15, false]
+  ];
+  bossCoords.forEach(([bx, by, br, hasRuby]) => {
+    const boss = new THREE.Mesh(new THREE.CylinderGeometry(br, br * 1.06, 0.034, 24), materials.anthracitePlate);
+    boss.rotation.x = Math.PI / 2;
+    boss.position.set(bx, by, 0.030);
+    gearsGroup.add(boss);
+    if (hasRuby) {
+      addRubyJewel(gearsGroup, bx, by, 0.048, br * 0.65, br * 0.42);
+    } else {
+      addSlottedScrew(gearsGroup, bx, by, 0.048, br * 0.42, materials.anthracitePlate);
+    }
+  });
+
+  // =========================================================================
+  // 7. LAYER 5: SCULPTURAL 3D DAYTONA BATON HANDS & STEPPED CANNON PINION STACK
+  // Floating cleanly above the subdials to cast real crisp 3D shadows across the dial!
+  // =========================================================================
+  const handsGroup = new THREE.Group();
+  layerHands.add(handsGroup);
+  layerHands.position.z = 0.255;
+
+  // Real tall stepped steel cannon pinion shaft rising from the movement up through the hand stack!
+  const cannonShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.095, 0.24, 24), materials.gearSteel);
+  cannonShaft.rotation.x = Math.PI / 2;
+  cannonShaft.position.z = -0.10;
+  handsGroup.add(cannonShaft);
+
+  // Helper: Diamond-Cut Faceted 3D Baton Hand (Dual angled planes meeting at a central V-ridge!)
+  // One facet catches bright studio light while the opposing facet falls into dark reflection — instant 3D realism from top view!
+  function buildFacetedBatonHand(width, length, offsetY, lumeLen, lumeOffsetY, thickness) {
+    const g = new THREE.Group();
+    const halfW = width * 0.5;
+    const y0 = offsetY - length * 0.5;
+    const y1 = offsetY + length * 0.5;
+    const zPeak = thickness;
+
+    // 4-triangle angled prism roof along the baton body
+    const positions = new Float32Array([
+      // Left angled facet
+      -halfW, y0, 0,   0, y0, zPeak,   0, y1, zPeak,
+      -halfW, y0, 0,   0, y1, zPeak,  -halfW, y1, 0,
+      // Right angled facet
+       0, y0, zPeak,   halfW, y0, 0,   halfW, y1, 0,
+       0, y0, zPeak,   halfW, y1, 0,   0, y1, zPeak,
+      // Tapered chamfered tip cap
+      -halfW, y1, 0,   0, y1, zPeak,   0, y1 + 0.075, 0,
+       0, y1, zPeak,   halfW, y1, 0,   0, y1 + 0.075, 0
+    ]);
+    const facetGeom = new THREE.BufferGeometry();
+    facetGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    facetGeom.computeVertexNormals();
+    g.add(new THREE.Mesh(facetGeom, materials.hands));
+
+    // Solid metallic underside body so it casts crisp deep shadows onto the dial!
+    const underBody = new THREE.Mesh(new THREE.BoxGeometry(width * 0.96, length, thickness * 0.65), materials.skeletonBridge);
+    underBody.position.set(0, offsetY, -thickness * 0.32);
+    g.add(underBody);
+
+    // Recessed Super-LumiNova® Grade X1 luminous center bar
+    const lumeBar = new THREE.Mesh(new THREE.BoxGeometry(width * 0.44, lumeLen, 0.016), materials.lume);
+    lumeBar.position.set(0, lumeOffsetY, zPeak * 0.72);
+    g.add(lumeBar);
+
+    return g;
+  }
+
+  // 7A. Diamond-Cut Faceted 3D Baton HOUR Hand
+  const hourHandGroup = new THREE.Group();
+  hourHandGroup.position.z = 0.0;
+  hourHandGroup.add(buildFacetedBatonHand(0.132, 1.30, 0.52, 0.70, 0.72, 0.036));
+
+  const hrCap = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.125, 0.048, 24), materials.hands);
+  hrCap.rotation.x = Math.PI / 2;
+  hourHandGroup.add(hrCap);
+  handsGroup.add(hourHandGroup);
+
+  // 7B. Diamond-Cut Faceted 3D Baton MINUTE Hand
+  const minuteHandGroup = new THREE.Group();
+  minuteHandGroup.position.z = 0.052;
+  minuteHandGroup.add(buildFacetedBatonHand(0.110, 1.90, 0.80, 1.04, 1.08, 0.032));
+
+  const minCap = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.102, 0.044, 24), materials.hands);
+  minCap.rotation.x = Math.PI / 2;
+  minuteHandGroup.add(minCap);
+  handsGroup.add(minuteHandGroup);
+
+  // 7C. Razor-Slender Central Chronograph Sweep Needle with Signature Crimson-Red Arrow Tip!
+  const secondHandGroup = new THREE.Group();
+  secondHandGroup.position.z = 0.090;
+
+  const secShaft = new THREE.Mesh(new THREE.BoxGeometry(0.024, 2.38, 0.016), materials.secondsHand);
+  secShaft.position.y = 0.72;
+  secondHandGroup.add(secShaft);
+
+  const secCounter = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.018, 18), materials.secondsHand);
+  secCounter.rotation.x = Math.PI / 2;
+  secCounter.position.y = -0.36;
+  secondHandGroup.add(secCounter);
+
+  const tipShape = new THREE.Shape();
+  tipShape.moveTo(0, 0.24);
+  tipShape.lineTo(-0.068, 0);
+  tipShape.lineTo(0.068, 0);
+  tipShape.closePath();
+  const redTip = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(tipShape, { depth: 0.018, bevelEnabled: false }),
+    materials.racingRed
+  );
+  redTip.position.set(0, 1.76, -0.009);
+  secondHandGroup.add(redTip);
+
+  const secCap = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.038, 20), materials.hands);
+  secCap.rotation.x = Math.PI / 2;
+  secondHandGroup.add(secCap);
+
+  handsGroup.add(secondHandGroup);
+
+  // =========================================================================
+  // 8. LAYER 6: DEEP RECESSED SKELETONIZED CALIBRE MAINPLATE (layerMovement)
+  // =========================================================================
+  const floorDisc = new THREE.Mesh(new THREE.CircleGeometry(2.14, 72), materials.movementFloor);
+  floorDisc.position.z = -0.34;
+  layerMovement.add(floorDisc);
+
+  // Sculpted open-worked anthracite skeleton mainplate with authentic cutouts
+  const mpShape = new THREE.Shape();
+  mpShape.absarc(0, 0, 2.12, 0, Math.PI * 2, false);
+  const mpHoles = [
+    [0, 0.86, 0.60],
+    [-0.96, -0.04, 0.44],
+    [0.96, -0.04, 0.44],
+    [0, -0.96, 0.42],
+    [-0.98, -0.84, 0.44],
+    [0.95, -0.78, 0.36]
+  ];
+  mpHoles.forEach(([hx, hy, hr]) => {
+    const hole = new THREE.Path();
+    hole.absarc(hx, hy, hr, 0, Math.PI * 2, true);
+    mpShape.holes.push(hole);
+  });
+
+  const mpGeom = new THREE.ExtrudeGeometry(mpShape, {
+    depth: 0.08,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.012,
+    bevelThickness: 0.012,
+    curveSegments: 48
+  });
+  mpGeom.translate(0, 0, -0.04);
+  const mpMesh = new THREE.Mesh(mpGeom, materials.skeletonBridge);
+  mpMesh.position.z = -0.11;
+  layerMovement.add(mpMesh);
+
+  // Rear movement gears for Exploded & Heart scenes
+  const rearDriveGear = createGearMesh(0.76, 40, 6, 0.048, materials.gearBrass);
+  rearDriveGear.position.set(0, 0, -0.14);
+  layerMovement.add(rearDriveGear);
+
+  const rearEscapeWheel = createGearMesh(0.38, 18, 4, 0.040, materials.gearSteel);
+  rearEscapeWheel.position.set(0.95, -0.78, -0.12);
+  layerMovement.add(rearEscapeWheel);
+  addRubyJewel(layerMovement, 0.95, -0.78, -0.09, 0.068, 0.042);
+
+  layerMovement.position.z = -0.12;
+
+  // =========================================================================
+  // 9. LAYER 7: MUSCULAR DEEP SCULPTED OYSTER CASE, LUGS, TRIPLOCK CROWN & PUSHERS
+  // Substantial 3D watch body thickness (z = -0.44 to +0.16) so watch feels solid & real!
+  // =========================================================================
+  const caseGroup = new THREE.Group();
+
+  // 9A. Sculpted Convex Curved Oyster Middle Case (LatheGeometry — substantial real thickness!)
+  const caseProfilePts = [
+    new THREE.Vector2(2.14, -0.42), // Inner caseback lip
+    new THREE.Vector2(2.44, -0.42), // Caseback seat
+    new THREE.Vector2(2.68, -0.28), // Lower curved bevel
+    new THREE.Vector2(2.78, -0.10), // Convex mirror-polished case waist
+    new THREE.Vector2(2.76,  0.06), // Upper curved waist
+    new THREE.Vector2(2.69,  0.15), // Bezel seat shoulder
+    new THREE.Vector2(2.14,  0.15)  // Inner wall
+  ];
+  const oysterCaseGeom = new THREE.LatheGeometry(caseProfilePts, 96);
+  oysterCaseGeom.rotateX(Math.PI / 2);
+  oysterCaseGeom.computeVertexNormals();
+  const oysterCaseMesh = new THREE.Mesh(oysterCaseGeom, materials.casePolished);
+  caseGroup.add(oysterCaseMesh);
+
+  // 9B. 4 Tapered Sculpted Downward-Curving Daytona Oyster Lugs (Substantial 3D bevels!)
+  function buildOysterLug(sideX, sideY) {
+    const lugGroup = new THREE.Group();
+
+    const lugShape = new THREE.Shape();
+    lugShape.moveTo(0.0, 0.0);
+    lugShape.lineTo(0.56, 0.0);
+    lugShape.quadraticCurveTo(0.48, 0.65, 0.35, 1.20);
+    lugShape.lineTo(0.02, 1.20);
+    lugShape.lineTo(0.0, 0.0);
+    lugShape.closePath();
+
+    const lugGeom = new THREE.ExtrudeGeometry(lugShape, {
+      depth: 0.48,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.042,
+      bevelThickness: 0.042
+    });
+    lugGeom.translate(0, 0, -0.24);
+
+    const lugMesh = new THREE.Mesh(lugGeom, materials.caseBrushed);
+    lugGroup.add(lugMesh);
+
+    lugGroup.scale.set(sideX, sideY, 1);
+    lugGroup.position.set(sideX * 1.18, sideY * 1.98, -0.14);
+    lugGroup.rotation.x = sideY * 0.28;
+    lugGroup.rotation.z = -sideX * sideY * 0.08;
+    caseGroup.add(lugGroup);
+  }
+  buildOysterLug(-1,  1);
+  buildOysterLug( 1,  1);
+  buildOysterLug(-1, -1);
+  buildOysterLug( 1, -1);
+
+  // 9C. 3 O'Clock Fluted Triplock Crown + Contoured Flowing Crown Guards
+  const crownGroup = new THREE.Group();
+  crownGroup.position.set(2.88, 0, -0.08);
+
+  const crownTube = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 24), materials.casePolished);
+  crownTube.rotation.z = Math.PI / 2;
+  crownTube.position.x = -0.10;
+  crownGroup.add(crownTube);
+
+  const crownCore = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 32), materials.casePolished);
+  crownCore.rotation.z = Math.PI / 2;
+  crownGroup.add(crownCore);
+
+  // 24 razor-crisp Triplock knurled flutes around crown circumference
+  for (let f = 0; f < 24; f++) {
+    const fa = (f * Math.PI * 2) / 24;
+    const flute = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.034, 0.044), materials.casePolished);
+    flute.position.set(0, Math.cos(fa) * 0.36, Math.sin(fa) * 0.36);
+    flute.rotation.x = -fa;
+    crownGroup.add(flute);
+  }
+
+  // Domed polished end cap with micro raised emblem dots
+  const crownCap = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.45), materials.casePolished);
+  crownCap.rotation.z = -Math.PI / 2;
+  crownCap.position.x = 0.06;
+  crownGroup.add(crownCap);
 
   caseGroup.add(crownGroup);
 
-  // Ergonomic Chamfered Crown Guards flanking the 4 o'clock crown
+  // Flowing sculpted Oyster crown guards cradling the 3 o'clock Triplock crown
   for (let gSide of [-1, 1]) {
-    const gAngle = crownAngle + gSide * 0.16;
-    const guardMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.34), materials.case);
-    guardMesh.position.set(Math.cos(gAngle) * 2.62, Math.sin(gAngle) * 2.62, -0.06);
-    guardMesh.rotation.z = gAngle + gSide * 0.22;
-    caseGroup.add(guardMesh);
+    const gAngle = gSide * 0.175;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.34), materials.casePolished);
+    guard.position.set(Math.cos(gAngle) * 2.66, Math.sin(gAngle) * 2.66, -0.06);
+    guard.rotation.z = gAngle + gSide * 0.28;
+    caseGroup.add(guard);
   }
 
-  // Integrated Case Architecture: The sculpted antique bronze case barrel connects seamlessly to the thick leather strap
+  // 9D. Iconic Daytona 2 O'Clock & 4 O'Clock Animated Screw-Down Chronograph Pushers!
+  function buildChronoPusher(angleRad) {
+    const pGroup = new THREE.Group();
+    const dist = 2.72;
+    pGroup.position.set(Math.cos(angleRad) * dist, Math.sin(angleRad) * dist, -0.08);
+    pGroup.rotation.z = angleRad;
 
-  // Complete Full-Loop Wrist Bracelet / Strap with Deployant Clasp
+    // 1. Knurled screw-down locking collar against case flank
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.16, 24), materials.casePolished);
+    collar.rotation.z = Math.PI / 2;
+    collar.position.x = 0.08;
+    pGroup.add(collar);
+
+    for (let k = 0; k < 18; k++) {
+      const ka = (k * Math.PI * 2) / 18;
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.028, 0.038), materials.caseBrushed);
+      tooth.position.set(0.08, Math.cos(ka) * 0.28, Math.sin(ka) * 0.28);
+      tooth.rotation.x = -ka;
+      pGroup.add(tooth);
+    }
+
+    // 2. Spring-loaded plunger sub-assembly (moves inward physically when pressed!)
+    const plungerGroup = new THREE.Group();
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.18, 20), materials.casePolished);
+    stem.rotation.z = Math.PI / 2;
+    stem.position.x = 0.21;
+    plungerGroup.add(stem);
+
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.23, 0.15, 28), materials.casePolished);
+    cap.rotation.z = Math.PI / 2;
+    cap.position.x = 0.33;
+    plungerGroup.add(cap);
+
+    const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.35), materials.casePolished);
+    capDome.rotation.z = -Math.PI / 2;
+    capDome.position.x = 0.32;
+    plungerGroup.add(capDome);
+
+    pGroup.add(plungerGroup);
+    caseGroup.add(pGroup);
+    return plungerGroup;
+  }
+  const pusherStartStop = buildChronoPusher( 0.52); // 2 o'clock Start/Stop pusher
+  const pusherReset     = buildChronoPusher(-0.52); // 4 o'clock Reset pusher
+
+  // Full 360° Two-Tone Brushed/Polished Oyster Bracelet & Toggleable Artisanal Leather Strap
   const braceletController = buildBracelet(caseGroup, materials, edition);
 
   layerCase.add(caseGroup);
-  layerCase.position.z = -0.05;
+  layerCase.position.z = -0.02;
 
-  // -------------------------------------------------------------
-  // 7. FLAT PLAIN CASEBACK (Engraved "FLUIDIC" in italic & "A3016")
-  // -------------------------------------------------------------
+  // =========================================================================
+  // 10. LAYER 8: SOLID CLOSED 3D FLUTED OYSTER CASEBACK (100% Solid from BOTH Front & Back!)
+  // =========================================================================
   const casebackGroup = new THREE.Group();
 
-  // Flat plane circular caseback disc with engraved FLUIDIC and A3016
-  const casebackDiscGeom = new THREE.CircleGeometry(2.35, 64);
-  const casebackDiscMesh = new THREE.Mesh(casebackDiscGeom, materials.caseback);
-  casebackDiscMesh.rotation.y = Math.PI; // Faces directly backward
-  casebackDiscMesh.position.z = -0.31;
-  casebackGroup.add(casebackDiscMesh);
+  // Closed solid 3D machined Oyster caseback cup (outer conical skirt + inner machined threaded wall!)
+  const cbSkirtPts = [
+    new THREE.Vector2(0.00, -0.58), // Outer center back
+    new THREE.Vector2(2.14, -0.58), // Outer flat disc rim
+    new THREE.Vector2(2.26, -0.54), // Fluted step shoulder
+    new THREE.Vector2(2.44, -0.42), // Outer case seat edge
+    new THREE.Vector2(2.44, -0.37), // Threaded lip top
+    new THREE.Vector2(2.22, -0.37), // Inner threaded ring shoulder
+    new THREE.Vector2(2.12, -0.49), // Recessed inner cavity wall
+    new THREE.Vector2(0.00, -0.49)  // Solid inner machined floor (visible when exploded from front!)
+  ];
+  const cbSkirtGeom = new THREE.LatheGeometry(cbSkirtPts, 72);
+  cbSkirtGeom.rotateX(Math.PI / 2);
+  cbSkirtGeom.computeVertexNormals();
+  const cbSkirtMesh = new THREE.Mesh(cbSkirtGeom, materials.caseBrushed);
+  casebackGroup.add(cbSkirtMesh);
 
-  // Outer beveled retaining lip
-  const casebackRimGeom = new THREE.TorusGeometry(2.35, 0.05, 16, 64);
-  const casebackRimMesh = new THREE.Mesh(casebackRimGeom, materials.case);
-  casebackRimMesh.position.z = -0.31;
-  casebackGroup.add(casebackRimMesh);
+  // Subtle concentric machined inner caseback groove ring (looks genuinely engineered in Exploded View!)
+  const innerCbRing = new THREE.Mesh(new THREE.TorusGeometry(2.16, 0.028, 12, 72), materials.casePolished);
+  innerCbRing.position.z = -0.375;
+  casebackGroup.add(innerCbRing);
+
+  // Bead-blasted jet-black laser-engraved conical side rim inscription band
+  const cbRimBandGeom = new THREE.CylinderGeometry(2.435, 2.275, 0.115, 96, 1, true);
+  const cbRimBandMesh = new THREE.Mesh(cbRimBandGeom, materials.casebackRimBand);
+  cbRimBandMesh.rotation.x = Math.PI / 2;
+  cbRimBandMesh.position.z = -0.48;
+  casebackGroup.add(cbRimBandMesh);
+
+  // Iconic Rolex finely fluted caseback perimeter teeth (84 razor-crisp micro-flutes embedded into solid cup)
+  const cbFluteCount = 84;
+  const cbFluteGeom = new THREE.BoxGeometry(0.044, 0.048, 0.056);
+  const cbFlutesMesh = new THREE.InstancedMesh(cbFluteGeom, materials.casePolished, cbFluteCount);
+  const cbDummy = new THREE.Object3D();
+  for (let ft = 0; ft < cbFluteCount; ft++) {
+    const fa = (ft * Math.PI * 2) / cbFluteCount;
+    cbDummy.position.set(Math.cos(fa) * 2.20, Math.sin(fa) * 2.20, -0.555);
+    cbDummy.rotation.set(0, 0, fa);
+    cbDummy.updateMatrix();
+    cbFlutesMesh.setMatrixAt(ft, cbDummy.matrix);
+  }
+  cbFlutesMesh.instanceMatrix.needsUpdate = true;
+  casebackGroup.add(cbFlutesMesh);
+
+  // Flat satin-brushed outer center disc with live laser-engraved FLUIDIC / A3016 / Custom Initials
+  const casebackDisc = new THREE.Mesh(new THREE.CircleGeometry(2.04, 72), materials.caseback);
+  casebackDisc.rotation.y = Math.PI;
+  casebackDisc.position.z = -0.584;
+  casebackGroup.add(casebackDisc);
 
   layerCaseback.add(casebackGroup);
   layerCaseback.position.z = 0;
+  layerRotor.position.z = -0.34;
 
-  // -------------------------------------------------------------
-  // 8. OSCILLATING ROTOR LAYER (Plate removed per design)
-  // -------------------------------------------------------------
-  // Keep layerRotor as an empty group so external references stay safe
-  layerRotor.position.z = -0.28;
-
-  // Assemble all layers into watch root (layerGears is now between dial and movement)
+  // Assemble Watch Hierarchy
   watchRoot.add(layerSapphire);
   watchRoot.add(layerBezel);
   watchRoot.add(layerDial);
@@ -1739,206 +1538,174 @@ export function create3DWatch(edition) {
   watchRoot.add(layerCaseback);
   watchRoot.add(layerRotor);
 
-  // =========================================================
-  // COMPREHENSIVE EXPLODABLE ITEMS — 3D Fan-Out Offsets (X, Y, Z)
-  // Covers BOTH the 4 clock circle subdials AND every individual gear.
-  // When progress = 1 (fully exploded):
-  //   - Each subdial fans out radially away from the center
-  //   - Every gear within each sub-layer also fans out with individual depth
-  // Positions are RELATIVE to each object's parent group.
-  // =========================================================
+  // CRITICAL FOR REAL 3D DEPTH: Enable physical shadow casting & receiving across every opaque watch part!
+  // Hands cast real shadows onto subdials, subdials onto gears, bridges onto barrel, bezel onto lugs!
+  watchRoot.traverse((child) => {
+    if ((child.isMesh || child.isInstancedMesh) && child !== sapphireMesh && child !== crystalEdgeGlint && child !== logoPlane && child !== cavityAoMesh) {
+      if (!child.material || !child.material.transparent || child.material.map) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    }
+  });
+
+  // =========================================================================
+  // 11. EXPLODABLE ITEMS — Crisp 3D Fan-Out for Identical Calibre 4130 & Subdials
+  // =========================================================================
   const explodableItems = [
-    // ---- DIAL LAYER: 4 clock circles radially fan out ----
-    // Offsets kept modest (0.42–0.48 units) so circles stay within the bezel rim.
-    // The Z lift separates them visually without bursting through the case edge.
-    // Lapis Hours (left 9 o'clock) → explodes further left + forward in Z
-    { obj: lapisGroup,             offsetX: -0.44, offsetY:  0.0,   offsetZ: 0.9 },
-    // Minutes Ring (top 12 o'clock) → explodes upward + forward in Z
-    { obj: minuteGroup,            offsetX:  0.0,  offsetY:  0.46,  offsetZ: 1.0 },
-    // Day/Night Moon Disc (right 3 o'clock) → explodes further right + Z
-    { obj: moonGroup,              offsetX:  0.44, offsetY:  0.0,   offsetZ: 0.9 },
-    // Tourbillon Showcase (bottom 6 o'clock) → explodes downward + Z
-    { obj: tourbillonGroup,        offsetX:  0.0,  offsetY: -0.44,  offsetZ: 0.75 },
-
-    // ---- GEAR LAYER: Front complication gears (in layerGears) ----
-    // Hours gear train — fan left with Lapis subdial
-    { obj: hourDriveGear,          offsetX: -0.85, offsetY:  0.5,  offsetZ: 0.7 },
-    { obj: hourIntermediateGear,   offsetX: -0.90, offsetY: -0.3,  offsetZ: 0.55 },
-    { obj: hourTransferPinion,     offsetX: -0.55, offsetY:  0.4,  offsetZ: 0.6 },
-    // Minutes gear train — fan upward with Minute Ring
-    { obj: minDriveGearLeft,       offsetX: -0.35, offsetY:  0.85, offsetZ: 0.75 },
-    { obj: minDriveGearRight,      offsetX:  0.35, offsetY:  0.85, offsetZ: 0.75 },
-    { obj: minIntermediateGear,    offsetX:  0.0,  offsetY:  0.45, offsetZ: 0.5 },
-    // Day/Night gear train — fan right with Moon Disc
-    { obj: dayNightDriveGear,      offsetX:  0.85, offsetY:  0.5,  offsetZ: 0.7 },
-    { obj: dayNightPlanetaryGear,  offsetX:  0.90, offsetY: -0.3,  offsetZ: 0.55 },
-    { obj: dayNightTransferPinion, offsetX:  0.55, offsetY:  0.4,  offsetZ: 0.6 },
-    // Central synchronization hub — float straight forward
-    { obj: centerHubGear,          offsetX:  0.0,  offsetY:  0.0,  offsetZ: 0.45 },
-
-    // ---- MOVEMENT LAYER: Back gear train wheels ----
-    // Hour wheel (left cluster)
-    { obj: hourWheelGroup,         offsetX: -0.7,  offsetY:  0.1,  offsetZ: 0.38 },
-    // Cannon pinion (center-top)
-    { obj: cannonPinionGroup,      offsetX:  0.0,  offsetY:  0.65, offsetZ: 0.3 },
-    // Minute wheel (upper-right)
-    { obj: minuteWheelGroup,       offsetX:  0.3,  offsetY:  0.72, offsetZ: 0.42 },
-    // Fourth wheel (bottom seconds)
-    { obj: fourthWheelGroup,       offsetX:  0.0,  offsetY: -0.7,  offsetZ: 0.5 },
-    // Third wheel (lower-left)
-    { obj: thirdWheelGroup,        offsetX: -0.4,  offsetY: -0.35, offsetZ: 0.4 },
-    // Escape wheel (far lower-left)
-    { obj: escapeWheelGroup,       offsetX: -0.8,  offsetY: -0.2,  offsetZ: 0.55 },
-    // Day/Night wheel (right cluster)
-    { obj: dayNightWheelGroup,     offsetX:  0.7,  offsetY:  0.1,  offsetZ: 0.38 },
-    // Grand center wheel (center)
-    { obj: grandCenterWheelGroup,  offsetX:  0.0,  offsetY:  0.0,  offsetZ: 0.28 },
-    // Winding / crown transmission group (far right)
-    { obj: windingGroup,           offsetX:  1.0,  offsetY:  0.15, offsetZ: 0.45 }
+    { obj: subdialHoursObj.group,   offsetX: -0.55, offsetY:  0.10, offsetZ: 0.72 },
+    { obj: subdialSecondsObj.group, offsetX:  0.00, offsetY: -0.55, offsetZ: 0.78 },
+    { obj: subdialMinutesObj.group, offsetX:  0.55, offsetY:  0.10, offsetZ: 0.72 },
+    { obj: barrelGroup,             offsetX:  0.22, offsetY:  0.58, offsetZ: 0.48 },
+    { obj: redReversingGroup,       offsetX: -0.48, offsetY:  0.52, offsetZ: 0.36 },
+    { obj: balanceAssembly,         offsetX: -0.58, offsetY: -0.48, offsetZ: 0.44 },
+    { obj: gearEastBrass,           offsetX:  0.54, offsetY: -0.20, offsetZ: 0.38 },
+    { obj: gearWestBrass,           offsetX: -0.54, offsetY:  0.12, offsetZ: 0.34 },
+    { obj: gearSouthSteel,          offsetX:  0.00, offsetY: -0.50, offsetZ: 0.30 },
+    { obj: gearCenterBrass,         offsetX:  0.24, offsetY: -0.26, offsetZ: 0.28 },
+    { obj: gearColumnWheel,         offsetX:  0.55, offsetY:  0.12, offsetZ: 0.38 },
+    { obj: centerHubGear,           offsetX:  0.00, offsetY:  0.00, offsetZ: 0.42 },
+    { obj: rearDriveGear,           offsetX:  0.00, offsetY:  0.00, offsetZ: -0.36 },
+    { obj: rearEscapeWheel,         offsetX:  0.45, offsetY: -0.40, offsetZ: -0.42 }
   ];
 
-  // GPU Texture Cache per edition to prevent VRAM leaks and eliminate hover stutter
+  // =========================================================================
+  // 12. EDITION GPU TEXTURE CACHE, STRAP TOGGLE & LIVE CASEBACK ENGRAVING
+  // =========================================================================
   let activeEditionRef = edition;
   let activeStrapType = edition.strapType || 'metal';
   let currentEngravingText = '';
   const editionTextureCache = new Map();
 
-  function getCachedEditionTextures(ed) {
-    const key = ed.id;
-    if (editionTextureCache.has(key)) {
-      return editionTextureCache.get(key);
-    }
-    const bundle = {
-      bezel: createBezelTexture(ed),
-      dial: createDialTexture(ed),
-      secondsRing: createSecondsRingTexture(ed),
-      leather: createLeatherTexture(ed)
-    };
-    editionTextureCache.set(key, bundle);
-    return bundle;
-  }
-
-  // Seed cache with initial textures already attached to materials
   editionTextureCache.set(edition.id, {
-    bezel: materials.bezelInsert.map,
-    dial: materials.dial.map,
-    secondsRing: materials.secondsRing.map,
+    chapter: materials.chapterRing.map,
+    subHours: materials.subdialHours.map,
+    subSeconds: materials.subdialSeconds.map,
+    subMinutes: materials.subdialMinutes.map,
     leather: materials.strap.map
   });
+
+  function getCachedEditionTextures(ed) {
+    if (editionTextureCache.has(ed.id)) {
+      return editionTextureCache.get(ed.id);
+    }
+    const bundle = {
+      chapter: createDaytonaChapterRingTexture(ed),
+      subHours: createDaytonaSubdialTexture('hours', ed),
+      subSeconds: createDaytonaSubdialTexture('seconds', ed),
+      subMinutes: createDaytonaSubdialTexture('minutes', ed),
+      leather: createLeatherTexture(ed)
+    };
+    editionTextureCache.set(ed.id, bundle);
+    return bundle;
+  }
 
   function applyStrapMaterial(ed, strapType) {
     activeStrapType = strapType;
     if (strapType === 'metal') {
-      materials.strap.color.set(ed.caseColor || ed.strapColor);
-      materials.strap.bumpScale = 0.005;
-      materials.strap.metalness = ed.caseMetalness ?? 0.95;
-      materials.strap.roughness = ed.caseRoughness ?? 0.22;
+      materials.strap.color.set(ed.caseColor || '#D2D8E0');
+      materials.strap.bumpScale = 0.004;
+      materials.strap.metalness = ed.caseMetalness ?? 0.96;
+      materials.strap.roughness = Math.min((ed.caseRoughness ?? 0.20) + 0.10, 0.38);
+
+      materials.strapCenterPolished.color.set(ed.caseColor || '#DFE5ED');
+      materials.strapCenterPolished.metalness = ed.caseMetalness ?? 0.99;
+      materials.strapCenterPolished.roughness = ed.id === 'dlc' ? 0.16 : 0.07;
     } else {
-      // Rich artisanal calfskin leather tone harmonized per metallurgy edition
       const leatherPalette = {
-        steel: '#1C2331',     // Midnight Admiralty Navy Leather
-        dlc: '#141519',       // Matte Obsidian Calfskin
-        champagne: '#3D2618', // Espresso Saddle Leather
-        rose: '#4A2419'       // Cognac Chestnut Leather
+        steel: '#161C28',
+        dlc: '#101216',
+        champagne: '#3B2516',
+        rose: '#442318'
       };
-      materials.strap.color.set(leatherPalette[ed.id] || '#1E222B');
+      materials.strap.color.set(leatherPalette[ed.id] || '#161C28');
       materials.strap.bumpScale = 0.042;
       materials.strap.metalness = 0.04;
       materials.strap.roughness = 0.62;
     }
     materials.strap.needsUpdate = true;
+    materials.strapCenterPolished.needsUpdate = true;
     if (braceletController) {
       braceletController.update({ ...ed, strapType });
     }
   }
 
-  // Public controllers & animation handles
   return {
     root: watchRoot,
     layers,
     materials,
     explodableItems,
-    lapisHourHand: lapisHandGroup,
-    minuteRubyIndicator: minuteRubyCarrier,
-    sunMoonDisc: moonDiscMesh,
-    tourbillonSecondsHand: tourbillonSecondsHand,
-    hourGears: {
-      drive: hourDriveGear,
-      intermediate: hourIntermediateGear,
-      pinion: hourTransferPinion
+    // Daytona Cosmograph Calibre 4130 Live Kinematic Handles & Animated Pushers
+    daytona: {
+      subdialHourHand: subdialHoursObj.hand,
+      subdialSecondHand: subdialSecondsObj.hand,
+      subdialMinuteHand: subdialMinutesObj.hand,
+      barrelWheel,
+      barrelDrumTeeth,
+      redReversingGroup,
+      gearEastBrass,
+      gearWestBrass,
+      gearSouthSteel,
+      gearCenterBrass,
+      gearColumnWheel,
+      localEscapeWheel,
+      palletForkGroup,
+      pusherStartStop,
+      pusherReset
     },
-    minuteGears: {
-      center: minCenterGear,
-      left: minDriveGearLeft,
-      right: minDriveGearRight,
-      intermediate: minIntermediateGear
-    },
-    dayNightGears: {
-      drive: dayNightDriveGear,
-      planetary: dayNightPlanetaryGear,
-      pinion: dayNightTransferPinion
-    },
-    showcaseGears: {
-      gear1: showcaseGear1,
-      gear2: showcaseGear2,
-      gear3: showcaseGear3
-    },
-    centerHubGear: centerHubGear,
-    connectingArbors: connectingArbors,
+    // Backwards-Compatible Handles for watchThreeViewer.js
+    centerHubGear,
     hands: {
       hour: hourHandGroup,
       minute: minuteHandGroup,
       second: secondHandGroup
     },
     gears: {
-      group: movementGearsGroup,
-      hourWheel: hourWheelGroup,
-      cannonPinion: cannonPinionGroup,
-      minuteWheel: minuteWheelGroup,
-      fourthWheel: fourthWheelGroup,
-      thirdWheel: thirdWheelGroup,
-      escapeWheel: escapeWheelGroup,
-      palletFork: palletGroup,
-      dayNightWheel: dayNightWheelGroup,
-      grandCenterWheel: grandCenterWheelGroup,
-      crownGear: crownGearMesh,
-      transGear: transGearMesh
+      fourthWheel: rearDriveGear,
+      escapeWheel: rearEscapeWheel,
+      thirdWheel: gearCenterBrass
     },
-    balanceWheel: balanceWheelMesh,
+    balanceWheel: balanceWheelGroup,
     hairspring: hairspringMesh,
-    tourbillon: tourbillonCageGroup,
+    tourbillon: barrelWheel,
+    tourbillonSecondsHand: subdialSecondsObj.hand,
     rotor: layerRotor,
     updateEdition(newEdition) {
       activeEditionRef = newEdition;
       const tex = getCachedEditionTextures(newEdition);
 
-      materials.case.color.set(newEdition.caseColor);
-      materials.case.metalness = newEdition.caseMetalness;
-      materials.case.roughness = newEdition.caseRoughness;
+      const isDlc = newEdition.id === 'dlc';
+      materials.casePolished.color.set(newEdition.caseColor);
+      materials.casePolished.metalness = newEdition.caseMetalness ?? 0.98;
+      materials.casePolished.roughness = isDlc ? 0.18 : 0.08;
 
-      // Preserve deep Damascus slate constellation readability across all editions
-      const bezelTint = newEdition.id === 'dlc' ? 0x1A1E26 : (newEdition.id === 'rose' ? 0x4A3A34 : (newEdition.id === 'champagne' ? 0x4A4434 : 0x2B3342));
-      materials.bezelInsert.color.setHex(bezelTint);
-      materials.bezelInsert.map = tex.bezel;
-      materials.bezelInsert.roughness = 0.46;
-      materials.bezelInsert.metalness = 0.48;
-      materials.bezelInsert.needsUpdate = true;
+      materials.caseBrushed.color.set(newEdition.caseColor);
+      materials.caseBrushed.metalness = newEdition.caseMetalness ?? 0.96;
+      materials.caseBrushed.roughness = isDlc ? 0.36 : 0.28;
 
-      // Update caseback preserving user's live custom engraving
+      materials.chapterRing.map = tex.chapter;
+      materials.chapterRing.needsUpdate = true;
+
+      materials.subdialHours.map = tex.subHours;
+      materials.subdialHours.needsUpdate = true;
+
+      materials.subdialSeconds.map = tex.subSeconds;
+      materials.subdialSeconds.needsUpdate = true;
+
+      materials.subdialMinutes.map = tex.subMinutes;
+      materials.subdialMinutes.needsUpdate = true;
+
+      // Harmonize skeleton bridges with edition (warm bronze-grey for Rose/Gold, cool gunmetal for Steel/DLC)
+      materials.skeletonBridge.color.setHex(
+        newEdition.id === 'rose' ? 0x5B4C47 : (newEdition.id === 'champagne' ? 0x5C5544 : (isDlc ? 0x2F343E : 0x4E5562))
+      );
+
       if (materials.caseback.map) materials.caseback.map.dispose();
       materials.caseback.map = createFlatCasebackTexture(newEdition, currentEngravingText);
-      materials.caseback.metalness = newEdition.caseMetalness ?? 0.95;
+      materials.caseback.metalness = newEdition.caseMetalness ?? 0.96;
       materials.caseback.needsUpdate = true;
 
-      materials.dial.map = tex.dial;
-      materials.dial.needsUpdate = true;
-
-      materials.secondsRing.map = tex.secondsRing;
-      materials.secondsRing.needsUpdate = true;
-
       materials.hands.color.set(newEdition.handsColor);
-      materials.secondsHand.color.set(newEdition.accentColor || '#38BDF8');
-      materials.secondsHand.emissive.set(newEdition.accentColor || '#38BDF8');
       materials.lume.emissive.set(newEdition.lumeColor);
 
       materials.strap.map = tex.leather;
@@ -1962,18 +1729,20 @@ export function create3DWatch(edition) {
       materials.caseback.needsUpdate = true;
     },
     setNightLume(enabled) {
-      materials.lume.emissiveIntensity = enabled ? 3.8 : 0.08;
-      materials.secondsHand.emissiveIntensity = enabled ? 2.2 : 0.15;
-      materials.rubyGem.emissiveIntensity = enabled ? 1.45 : 0.45;
-      arEdgeMat.opacity = enabled ? 0.34 : 0.16;
+      materials.lume.emissiveIntensity = enabled ? 4.4 : 0.08;
+      materials.racingRed.emissiveIntensity = enabled ? 1.15 : 0.25;
+      materials.racingYellow.emissiveIntensity = enabled ? 0.95 : 0.20;
+      materials.racingBlue.emissiveIntensity = enabled ? 1.05 : 0.22;
+      materials.rubyGem.emissiveIntensity = enabled ? 1.55 : 0.45;
+      arEdgeMat.opacity = enabled ? 0.34 : 0.22;
     }
   };
 }
 
 /**
- * Builds the complete 360° ergonomic watch strap wrapping fully around the wrist,
- * complete with solid lug end-links, 3-piece articulated links, micro-pins,
- * and a sculpted folding deployant clasp with twin side pushers at the back.
+ * Builds the complete 360° ergonomic Rolex Daytona Oyster Bracelet (satin-brushed outer links
+ * + mirror-polished center links + solid curved end-links + Oysterlock clasp)
+ * AND the toggleable French-stitched artisanal calfskin leather strap.
  */
 function buildBracelet(parentGroup, materials, edition) {
   const braceletContainer = new THREE.Group();
@@ -1988,22 +1757,19 @@ function buildBracelet(parentGroup, materials, edition) {
   leatherGroup.visible = (edition.strapType !== 'metal');
 
   // Ergonomic Wrist Spline: Natural wrist oval in Y-Z plane
-  // Top curve runs from top lug (Y=+2.46, Z=-0.16) around the upper wrist to clasp receiver (Y=+0.75, Z=-3.82)
   const topPts = [
-    new THREE.Vector3(0, 2.46, -0.16),
-    new THREE.Vector3(0, 2.82, -0.28),
-    new THREE.Vector3(0, 3.16, -0.52),
-    new THREE.Vector3(0, 3.38, -0.92),
-    new THREE.Vector3(0, 3.42, -1.45),
-    new THREE.Vector3(0, 3.25, -2.05),
-    new THREE.Vector3(0, 2.88, -2.68),
-    new THREE.Vector3(0, 2.32, -3.22),
-    new THREE.Vector3(0, 1.58, -3.62),
-    new THREE.Vector3(0, 0.75, -3.82)
+    new THREE.Vector3(0, 2.48, -0.18),
+    new THREE.Vector3(0, 2.84, -0.32),
+    new THREE.Vector3(0, 3.18, -0.58),
+    new THREE.Vector3(0, 3.38, -0.98),
+    new THREE.Vector3(0, 3.42, -1.50),
+    new THREE.Vector3(0, 3.24, -2.10),
+    new THREE.Vector3(0, 2.86, -2.72),
+    new THREE.Vector3(0, 2.30, -3.24),
+    new THREE.Vector3(0, 1.58, -3.64),
+    new THREE.Vector3(0, 0.75, -3.84)
   ];
   const topCurve = new THREE.CatmullRomCurve3(topPts, false, 'centripetal');
-
-  // Bottom curve (symmetrical mirror along Y)
   const botPts = topPts.map(p => new THREE.Vector3(0, -p.y, p.z));
   const botCurve = new THREE.CatmullRomCurve3(botPts, false, 'centripetal');
 
@@ -2012,7 +1778,7 @@ function buildBracelet(parentGroup, materials, edition) {
   const numLinks = 13;
 
   // =========================================================
-  // 1. METAL BRACELET (AP Royal Oak / Rolex Oyster 3-Piece Luxury Links)
+  // 1. ROLEX OYSTER 3-PIECE BRACELET (Brushed Outer + Mirror-Polished Center Links!)
   // =========================================================
   for (let half of ['top', 'bot']) {
     const isTop = half === 'top';
@@ -2027,46 +1793,52 @@ function buildBracelet(parentGroup, materials, edition) {
 
       basisMatrix.makeBasis(linkRight, tangent, normal);
 
-      // Smooth taper: from 2.42 at the lugs down to 1.72 at the clasp
-      const totalWidth = 2.42 - t * 0.70;
-      const centerWidth = totalWidth * 0.44;
+      // Authentic Oyster taper: 2.34 at solid end-links down to 1.66 at Oysterlock clasp
+      const totalWidth = 2.34 - t * 0.68;
+      const centerWidth = totalWidth * 0.36;
       const outerWidth = (totalWidth - centerWidth) * 0.48;
-      const linkLen = 0.38;
+      const linkLen = 0.37;
       const linkThick = 0.22;
 
       const rowGroup = new THREE.Group();
       rowGroup.position.copy(pt);
       rowGroup.setRotationFromMatrix(basisMatrix);
 
-      // Center Link: slightly raised for luxury 3D texture
-      const centerGeom = new THREE.BoxGeometry(centerWidth, linkLen, linkThick + 0.02);
-      const centerMesh = new THREE.Mesh(centerGeom, materials.strap);
+      // Mirror-Polished Center Link (Signature Daytona Oyster brilliance!)
+      const centerMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(centerWidth, linkLen, linkThick + 0.025),
+        materials.strapCenterPolished
+      );
       rowGroup.add(centerMesh);
 
-      // Left Outer Link
+      // Satin-Brushed Left & Right Outer Links
       const outerGeom = new THREE.BoxGeometry(outerWidth, linkLen, linkThick);
       const leftMesh = new THREE.Mesh(outerGeom, materials.strap);
-      leftMesh.position.set(-totalWidth / 2 + outerWidth / 2, 0, -0.01);
+      leftMesh.position.set(-totalWidth / 2 + outerWidth / 2, 0, -0.008);
       rowGroup.add(leftMesh);
 
-      // Right Outer Link
       const rightMesh = new THREE.Mesh(outerGeom, materials.strap);
-      rightMesh.position.set(totalWidth / 2 - outerWidth / 2, 0, -0.01);
+      rightMesh.position.set(totalWidth / 2 - outerWidth / 2, 0, -0.008);
       rowGroup.add(rightMesh);
 
-      // Articulated Steel Connecting Hinge Pin (in joint between links)
-      const pinGeom = new THREE.CylinderGeometry(0.04, 0.04, totalWidth * 0.94, 8);
-      const pinMesh = new THREE.Mesh(pinGeom, materials.case);
+      // Articulated Steel Connecting Pin
+      const pinMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.036, 0.036, totalWidth * 0.94, 8),
+        materials.casePolished
+      );
       pinMesh.rotation.z = Math.PI / 2;
       pinMesh.position.set(0, linkLen / 2, 0);
       rowGroup.add(pinMesh);
 
-      // Solid machined end-link integration flush with watch lugs (at i=0)
+      // Solid End-Link (SEL) bridging seamlessly into the curved Oyster case lugs
       if (i === 0) {
-        const endLinkGeom = new THREE.BoxGeometry(2.44, 0.52, 0.26);
-        const endLinkMesh = new THREE.Mesh(endLinkGeom, materials.strap);
-        endLinkMesh.position.set(0, -0.10, 0);
-        rowGroup.add(endLinkMesh);
+        const selOuter = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.54, 0.26), materials.strap);
+        selOuter.position.set(0, -0.10, -0.01);
+        rowGroup.add(selOuter);
+
+        const selCenter = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.54, 0.285), materials.strapCenterPolished);
+        selCenter.position.set(0, -0.10, 0.0);
+        rowGroup.add(selCenter);
       }
 
       metalGroup.add(rowGroup);
@@ -2074,115 +1846,83 @@ function buildBracelet(parentGroup, materials, edition) {
   }
 
   // =========================================================
-  // 2. SCULPTED DEPLOYANT CLASP (Back of Wrist at Y=0, Z=-3.85)
+  // 2. OYSTERLOCK SAFETY FOLDING CLASP (Back of Wrist)
   // =========================================================
   const claspGroup = new THREE.Group();
-  claspGroup.position.set(0, 0, -3.85);
+  claspGroup.position.set(0, 0, -3.86);
 
-  // Outer curved clasp cover shell
-  const claspShellGeom = new THREE.BoxGeometry(1.74, 1.48, 0.28);
-  const claspShell = new THREE.Mesh(claspShellGeom, materials.strap);
-  claspGroup.add(claspShell);
+  claspGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.72, 1.50, 0.28), materials.strap));
 
-  // Raised center medallion with chamfered edge
-  const claspMedallionGeom = new THREE.BoxGeometry(1.24, 0.96, 0.04);
-  const claspMedallion = new THREE.Mesh(claspMedallionGeom, materials.case);
-  claspMedallion.position.set(0, 0, -0.15);
-  claspGroup.add(claspMedallion);
+  const claspCenterStrip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.48, 0.30), materials.strapCenterPolished);
+  claspGroup.add(claspCenterStrip);
 
-  // Embossed FLUIDIC Signature Inscription Plaque on Clasp
-  const claspBrandGeom = new THREE.BoxGeometry(0.85, 0.22, 0.03);
-  const claspBrand = new THREE.Mesh(claspBrandGeom, materials.hands);
-  claspBrand.position.set(0, 0, -0.18);
+  const claspLockFlip = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.44, 0.08), materials.casePolished);
+  claspLockFlip.position.set(0, 0.54, -0.16);
+  claspGroup.add(claspLockFlip);
+
+  const claspBrand = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.20, 0.04), materials.hands);
+  claspBrand.position.set(0, 0, -0.17);
   claspGroup.add(claspBrand);
 
-  // Ergonomic Twin Lateral Release Pushers (left & right buttons)
-  const pusherGeom = new THREE.BoxGeometry(0.18, 0.36, 0.18);
-  const leftPusher = new THREE.Mesh(pusherGeom, materials.case);
-  leftPusher.position.set(-0.92, 0, -0.02);
-  claspGroup.add(leftPusher);
-
-  const rightPusher = new THREE.Mesh(pusherGeom, materials.case);
-  rightPusher.position.set(0.92, 0, -0.02);
-  claspGroup.add(rightPusher);
-
-  // Under-Clasp Folding Scissor Blades
-  const scissorGeom = new THREE.BoxGeometry(0.48, 1.28, 0.06);
-  const scissorBlade1 = new THREE.Mesh(scissorGeom, materials.case);
-  scissorBlade1.position.set(0, 0, 0.16);
-  claspGroup.add(scissorBlade1);
-
-  // Scissor Hinge Barrel Rivets
-  for (let hy of [-0.64, 0, 0.64]) {
-    const rivetGeom = new THREE.CylinderGeometry(0.045, 0.045, 0.60, 10);
-    const rivetMesh = new THREE.Mesh(rivetGeom, materials.case);
-    rivetMesh.rotation.z = Math.PI / 2;
-    rivetMesh.position.set(0, hy, 0.16);
-    claspGroup.add(rivetMesh);
-  }
+  const scissorBlade = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.28, 0.06), materials.casePolished);
+  scissorBlade.position.set(0, 0, 0.16);
+  claspGroup.add(scissorBlade);
 
   metalGroup.add(claspGroup);
 
   // =========================================================
-  // 3. ARTISANAL LEATHER STRAP (Thick Padded Solid & French Saddle Stitching)
-  // Continuous smooth organic band with thick luxury padding and zero steps.
+  // 3. ARTISANAL LEATHER STRAP (Toggleable French-Stitched Calfskin)
   // =========================================================
   function createSmoothLeatherBandGeometry(curve, isTop) {
-    const M = 64; // 64 smooth longitudinal slices
+    const M = 64;
     const positions = [];
     const uvs = [];
     const indices = [];
 
-    const rightVec = isTop ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(-1, 0, 0);
+    const rightVecLocal = isTop ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(-1, 0, 0);
     const numCross = 14;
 
     for (let j = 0; j <= M; j++) {
       const s = j / M;
       const pt = curve.getPointAt(s);
       const tan = curve.getTangentAt(s).normalize();
-      const norm = new THREE.Vector3().crossVectors(rightVec, tan).normalize();
+      const norm = new THREE.Vector3().crossVectors(rightVecLocal, tan).normalize();
 
-      // Width tapers smoothly from 2.45 at lugs down to 1.72 at clasp
-      const W = 2.45 - s * 0.73;
+      const W = 2.34 - s * 0.68;
       const halfW = W / 2;
-      // Substantial thick luxury padding: 0.38 at lugs down to 0.26 at clasp
-      const baseThick = 0.38 - s * 0.12;
-      // Raised bombé center dome: 0.10 at lugs down to 0.05 at clasp (total 0.48 thickness at lugs!)
-      const dome = 0.10 - s * 0.05;
+      const baseThick = 0.36 - s * 0.11;
+      const dome = 0.09 - s * 0.04;
 
-      // Top surface vertices (8 points across bombé face with stitch channel groove)
       for (let p = 0; p <= 7; p++) {
-        const u = -1 + (p / 7) * 2; // -1 to +1
+        const u = -1 + (p / 7) * 2;
         const lx = u * halfW;
         const domeFactor = Math.max(0, 1 - Math.pow(u / 0.76, 2));
-        // Subtle recessed stitch channel groove pressed along margins
         const stitchDist = Math.abs(Math.abs(u) - 0.86);
         const stitchDip = Math.exp(-stitchDist * stitchDist * 32) * 0.018;
-
         const lz = baseThick / 2 + dome * domeFactor - stitchDip;
 
-        const vx = pt.x + lx * rightVec.x + lz * norm.x;
-        const vy = pt.y + lx * rightVec.y + lz * norm.y;
-        const vz = pt.z + lx * rightVec.z + lz * norm.z;
-        positions.push(vx, vy, vz);
+        positions.push(
+          pt.x + lx * rightVecLocal.x + lz * norm.x,
+          pt.y + lx * rightVecLocal.y + lz * norm.y,
+          pt.z + lx * rightVecLocal.z + lz * norm.z
+        );
         uvs.push((u + 1) * 0.5, s * 6);
       }
 
-      // Bottom surface vertices (inner wrist face: 6 points, flat and silky smooth)
       for (let p = 1; p <= 6; p++) {
-        const u = 1 - (p / 6) * 2; // +1 to -1
+        const u = 1 - (p / 6) * 2;
         const lx = u * (halfW - 0.02);
         const lz = -baseThick / 2;
 
-        const vx = pt.x + lx * rightVec.x + lz * norm.x;
-        const vy = pt.y + lx * rightVec.y + lz * norm.y;
-        const vz = pt.z + lx * rightVec.z + lz * norm.z;
-        positions.push(vx, vy, vz);
+        positions.push(
+          pt.x + lx * rightVecLocal.x + lz * norm.x,
+          pt.y + lx * rightVecLocal.y + lz * norm.y,
+          pt.z + lx * rightVecLocal.z + lz * norm.z
+        );
         uvs.push((u + 1) * 0.5, s * 6);
       }
     }
 
-    // Connect slices with quad strips
     for (let j = 0; j < M; j++) {
       for (let k = 0; k < numCross; k++) {
         const nextK = (k + 1) % numCross;
@@ -2190,17 +1930,9 @@ function buildBracelet(parentGroup, materials, edition) {
         indices.push(j * numCross + nextK, (j + 1) * numCross + k, (j + 1) * numCross + nextK);
       }
     }
-
-    // End cap at start (j = 0, lugs)
-    for (let k = 1; k < numCross - 1; k++) {
-      indices.push(0, k, k + 1);
-    }
-
-    // End cap at end (j = M, clasp)
+    for (let k = 1; k < numCross - 1; k++) indices.push(0, k, k + 1);
     const offsetM = M * numCross;
-    for (let k = 1; k < numCross - 1; k++) {
-      indices.push(offsetM, offsetM + k + 1, offsetM + k);
-    }
+    for (let k = 1; k < numCross - 1; k++) indices.push(offsetM, offsetM + k + 1, offsetM + k);
 
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -2210,29 +1942,19 @@ function buildBracelet(parentGroup, materials, edition) {
     return geom;
   }
 
-  // 1. Build Top and Bottom Continuous Thick Solid Leather Straps
-  const topStrapGeom = createSmoothLeatherBandGeometry(topCurve, true);
-  const topStrapMesh = new THREE.Mesh(topStrapGeom, materials.strap);
-  leatherGroup.add(topStrapMesh);
+  leatherGroup.add(new THREE.Mesh(createSmoothLeatherBandGeometry(topCurve, true), materials.strap));
+  leatherGroup.add(new THREE.Mesh(createSmoothLeatherBandGeometry(botCurve, false), materials.strap));
 
-  const botStrapGeom = createSmoothLeatherBandGeometry(botCurve, false);
-  const botStrapMesh = new THREE.Mesh(botStrapGeom, materials.strap);
-  leatherGroup.add(botStrapMesh);
-
-  // Curved Case-Hugging End Fillers (seamless integration between lugs at the 40mm case)
   for (let half of ['top', 'bot']) {
     const isTop = half === 'top';
-    const endFillerGeom = new THREE.CylinderGeometry(0.24, 0.24, 2.44, 24);
-    const endFiller = new THREE.Mesh(endFillerGeom, materials.strap);
+    const endFiller = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.34, 24), materials.strap);
     endFiller.rotation.z = Math.PI / 2;
-    endFiller.position.set(0, isTop ? 2.45 : -2.45, -0.16);
+    endFiller.position.set(0, isTop ? 2.46 : -2.46, -0.18);
     leatherGroup.add(endFiller);
   }
 
-  // 2. Continuous French Saddle Stitching along both sides of Top and Bottom Straps
   const punctureMat = new THREE.MeshBasicMaterial({ color: 0x030508 });
-  const stitchGeom = new THREE.CylinderGeometry(0.021, 0.021, 0.13, 8);
-  const punchGeom = new THREE.CircleGeometry(0.016, 6);
+  const stitchGeom = new THREE.CylinderGeometry(0.020, 0.020, 0.12, 8);
   const numStitches = 28;
 
   for (let half of ['top', 'bot']) {
@@ -2250,10 +1972,10 @@ function buildBracelet(parentGroup, materials, edition) {
       const basis = new THREE.Matrix4();
       basis.makeBasis(rightVec, tan, norm);
 
-      const W = 2.45 - s * 0.73;
+      const W = 2.34 - s * 0.68;
       const halfW = W / 2;
-      const baseThick = 0.38 - s * 0.12;
-      const dome = 0.10 - s * 0.05;
+      const baseThick = 0.36 - s * 0.11;
+      const dome = 0.09 - s * 0.04;
 
       for (let side of [-1, 1]) {
         const lx = side * (halfW - 0.14);
@@ -2265,136 +1987,18 @@ function buildBracelet(parentGroup, materials, edition) {
         stitchGroup.position.copy(pt);
         stitchGroup.setRotationFromMatrix(basis);
 
-        // Slanted 18° French stitch (Point Sellier) with waxed linen thread luster
         const stitchMesh = new THREE.Mesh(stitchGeom, materials.stitch);
         stitchMesh.position.set(lx, 0, lz);
         stitchMesh.rotation.z = side * (isTop ? 0.31 : -0.31);
         stitchGroup.add(stitchMesh);
-
-        // Diamond awl pierced needle puncture dots at ends
-        for (let pOffset of [-0.056, 0.056]) {
-          const dot = new THREE.Mesh(punchGeom, punctureMat);
-          dot.position.set(lx, pOffset, lz - 0.003);
-          stitchGroup.add(dot);
-        }
-
         leatherGroup.add(stitchGroup);
       }
     }
-
-    // Double transverse reinforcement lock-stitches at the watch lugs
-    for (let lockS of [0.025, 0.055]) {
-      const lugPt = curve.getPointAt(lockS);
-      const lugTan = curve.getTangentAt(lockS).normalize();
-      const lugNorm = isTop
-        ? new THREE.Vector3(0, -lugTan.z, lugTan.y).normalize()
-        : new THREE.Vector3(0, lugTan.z, -lugTan.y).normalize();
-      const lugBasis = new THREE.Matrix4();
-      lugBasis.makeBasis(rightVec, lugTan, lugNorm);
-
-      for (let side of [-1, 1]) {
-        const lockGroup = new THREE.Group();
-        lockGroup.position.copy(lugPt);
-        lockGroup.setRotationFromMatrix(lugBasis);
-
-        const lockStitch = new THREE.Mesh(stitchGeom, materials.stitch);
-        lockStitch.position.set(side * 0.58, 0, 0.21);
-        lockStitch.rotation.z = Math.PI / 2;
-        lockGroup.add(lockStitch);
-
-        leatherGroup.add(lockGroup);
-      }
-    }
   }
 
-  // 3. Perforated sizing punch holes along bottom tail strap
-  const holePositions = [0.44, 0.51, 0.58, 0.65, 0.72, 0.79, 0.86];
-  for (let hs of holePositions) {
-    const pt = botCurve.getPointAt(hs);
-    const tan = botCurve.getTangentAt(hs).normalize();
-    const norm = new THREE.Vector3(0, tan.z, -tan.y).normalize();
-    const basis = new THREE.Matrix4();
-    basis.makeBasis(rightVec, tan, norm);
-
-    const holeGroup = new THREE.Group();
-    holeGroup.position.copy(pt);
-    holeGroup.setRotationFromMatrix(basis);
-
-    const baseThick = 0.38 - hs * 0.12;
-    const dome = 0.10 - hs * 0.05;
-    const totalThick = baseThick + dome;
-
-    // Dark punched hole interior
-    const holeGeom = new THREE.CylinderGeometry(0.048, 0.048, totalThick + 0.04, 12);
-    const holeMesh = new THREE.Mesh(holeGeom, punctureMat);
-    holeMesh.rotation.x = Math.PI / 2;
-    holeGroup.add(holeMesh);
-
-    // Beveled metallic eyelet grommet
-    const grommetGeom = new THREE.TorusGeometry(0.052, 0.013, 8, 16);
-    const grommetMesh = new THREE.Mesh(grommetGeom, materials.case);
-    grommetMesh.position.z = totalThick / 2 + 0.005;
-    holeGroup.add(grommetMesh);
-
-    leatherGroup.add(holeGroup);
-  }
-
-  // 4. Smooth Leather Keepers
-  for (let [ks, isFixed] of [[0.68, true], [0.76, false]]) {
-    const pt = botCurve.getPointAt(ks);
-    const tan = botCurve.getTangentAt(ks).normalize();
-    const norm = new THREE.Vector3(0, tan.z, -tan.y).normalize();
-    const basis = new THREE.Matrix4();
-    basis.makeBasis(rightVec, tan, norm);
-
-    const keeperGroup = new THREE.Group();
-    keeperGroup.position.copy(pt);
-    keeperGroup.setRotationFromMatrix(basis);
-
-    const kW = (2.45 - ks * 0.73) + 0.12;
-    const kThick = (0.38 - ks * 0.12 + 0.08) + 0.14;
-
-    const keeperGeom = new THREE.BoxGeometry(kW, 0.14, kThick);
-    const keeperMesh = new THREE.Mesh(keeperGeom, materials.strap);
-    keeperGroup.add(keeperMesh);
-
-    if (isFixed) {
-      const keeperStitchGeom = new THREE.BoxGeometry(kW - 0.04, 0.025, 0.02);
-      const keeperStitch = new THREE.Mesh(keeperStitchGeom, materials.stitch);
-      keeperStitch.position.set(0, 0, kThick / 2 + 0.008);
-      keeperGroup.add(keeperStitch);
-    }
-
-    leatherGroup.add(keeperGroup);
-  }
-
-  // 5. Sculpted Deployant Butterfly Buckle at the back (Y=0, Z=-3.85)
   const leatherBuckleGroup = new THREE.Group();
-  leatherBuckleGroup.position.set(0, 0, -3.85);
-
-  const buckleBridgeGeom = new THREE.BoxGeometry(1.78, 0.95, 0.24);
-  const buckleBridge = new THREE.Mesh(buckleBridgeGeom, materials.case);
-  leatherBuckleGroup.add(buckleBridge);
-
-  const buckleBrandGeom = new THREE.BoxGeometry(0.85, 0.22, 0.04);
-  const buckleBrand = new THREE.Mesh(buckleBrandGeom, materials.hands);
-  buckleBrand.position.set(0, 0, -0.14);
-  leatherBuckleGroup.add(buckleBrand);
-
-  const bPusherGeom = new THREE.BoxGeometry(0.16, 0.32, 0.16);
-  const bPusherLeft = new THREE.Mesh(bPusherGeom, materials.case);
-  bPusherLeft.position.set(-0.94, 0, -0.02);
-  leatherBuckleGroup.add(bPusherLeft);
-
-  const bPusherRight = new THREE.Mesh(bPusherGeom, materials.case);
-  bPusherRight.position.set(0.94, 0, -0.02);
-  leatherBuckleGroup.add(bPusherRight);
-
-  const bScissorGeom = new THREE.BoxGeometry(0.44, 1.25, 0.05);
-  const bScissor = new THREE.Mesh(bScissorGeom, materials.case);
-  bScissor.position.set(0, 0, 0.14);
-  leatherBuckleGroup.add(bScissor);
-
+  leatherBuckleGroup.position.set(0, 0, -3.86);
+  leatherBuckleGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.94, 0.24), materials.casePolished));
   leatherGroup.add(leatherBuckleGroup);
 
   return {
