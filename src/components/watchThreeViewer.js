@@ -203,14 +203,6 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   rimLight2.position.set(-6.5, -7.5, -4.5);
   scene.add(rimLight2);
 
-  // Soft Ground Shadow
-  const shadowPlaneGeom = new THREE.PlaneGeometry(16, 16);
-  const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.18 });
-  const shadowPlane = new THREE.Mesh(shadowPlaneGeom, shadowPlaneMat);
-  shadowPlane.position.z = -2.2;
-  shadowPlane.receiveShadow = true;
-  scene.add(shadowPlane);
-
   // Root Watch Anchor
   let currentEdition = WATCH_EDITIONS[0];
   let previewActive = false;
