@@ -253,47 +253,47 @@
           <div class="telemetry-shortcuts">
             <span><kbd>E</kbd> Explode</span>
             <span><kbd>L</kbd> Lume</span>
-            <span><kbd>B</kbd> Strap</span>
-            <span><kbd>1-4</kbd> Metal</span>
+            <span><kbd>1-4</kbd> Color</span>
           </div>
         </aside>
 
-        <!-- Floating Interactive HUD Toolbar -->
+        <!-- Unified Floating Interactive HUD Bar (Single Nimbus UI · Liquid "Waterline" Glass Pill) -->
         <div class="watch-hud-toolbar" id="watch-hud-toolbar">
-          <div class="hud-group">
-            <button id="hud-explode-btn" class="hud-pill-btn is--accent" title="Shortcut: E">
-              <span class="hud-icon">☵</span>
-              <span id="explode-btn-text">Explode Calibre</span>
+          <div class="hud-group hud-unified-pill" id="hud-unified-pill" role="toolbar" aria-label="Watch Studio Controls">
+            <!-- Inspection Modes -->
+            <button id="hud-explode-btn" class="hud-pill-btn" data-fx="pop" title="Shortcut: E">
+              <span class="nv-ico hud-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></svg>
+              </span>
+              <span id="explode-btn-text" class="nimbus-label">Explode</span>
             </button>
-            <button id="hud-lume-btn" class="hud-pill-btn" title="Shortcut: L">
-              <span class="hud-icon">✦</span>
-              <span>Super-LumiNova®</span>
+            <button id="hud-lume-btn" class="hud-pill-btn" data-fx="glow" title="Shortcut: L">
+              <span class="nv-ico hud-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="nv-door" d="M12 3l2.2 6.2L20.5 12l-6.3 2.8L12 21l-2.2-6.2L3.5 12l6.3-2.8L12 3Z"/></svg>
+              </span>
+              <span class="nimbus-label">Lume</span>
             </button>
-            <button id="hud-strap-btn" class="hud-pill-btn"
-              title="Switch 316L Bracelet / Artisanal Leather (Shortcut: B)">
-              <span class="hud-icon">⊞</span>
-              <span id="strap-btn-text">316L Bracelet</span>
+
+            <span class="nimbus-sep" aria-hidden="true"></span>
+
+            <!-- Camera Angles -->
+            <button class="hud-angle-btn is--active" data-angle="angle" data-fx="spin">
+              <span class="nimbus-label">3/4 View</span>
             </button>
-          </div>
+            <button class="hud-angle-btn" data-angle="front" data-fx="pop">
+              <span class="nimbus-label">Dial</span>
+            </button>
+            <button class="hud-angle-btn" data-angle="back" data-fx="wave">
+              <span class="nimbus-label">Caseback</span>
+            </button>
+            <button class="hud-angle-btn" data-angle="side" data-fx="drop">
+              <span class="nimbus-label">Profile</span>
+            </button>
 
-          <!-- Horological Time-Warp Speed Controls -->
-          <div class="hud-group hud-timewarp" role="group" aria-label="Horological Time Speed">
-            <button class="hud-speed-btn is--active" data-speed="1">1× Live</button>
-            <button class="hud-speed-btn" data-speed="60">60× Demo</button>
-            <button class="hud-speed-btn" data-speed="3600">3600× Astro</button>
-          </div>
+            <span class="nimbus-sep" aria-hidden="true"></span>
 
-          <!-- Camera Angles -->
-          <div class="hud-group hud-angles">
-            <button class="hud-angle-btn is--active" data-angle="angle">3/4 View</button>
-            <button class="hud-angle-btn" data-angle="front">Dial</button>
-            <button class="hud-angle-btn" data-angle="back">Caseback</button>
-            <button class="hud-angle-btn" data-angle="side">Profile</button>
-          </div>
-
-          <!-- 4-Edition Material Switcher -->
-          <div class="hud-editions" id="hud-editions-container">
-            <!-- Populated via JS -->
+            <!-- Matte Color Editions (Populated inline inside the single unified pill via JS) -->
+            <span class="hud-editions-slot" id="hud-editions-container"></span>
           </div>
         </div>
 

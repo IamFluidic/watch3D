@@ -1209,10 +1209,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       return isNightMode;
     },
     setStrapType(type) {
-      const next = watchInstance.setStrapType(type);
-      rotorVelocity += 0.12;
-      soundEngine.playRatchet();
-      return next;
+      return watchInstance.setStrapType(type);
     },
     getStrapType() {
       return watchInstance.getStrapType();

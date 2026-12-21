@@ -41,56 +41,57 @@ export function create3DWatch(edition) {
   const brushedMap = createBrushedMetalTexture();
   const verticalBridgeMap = createVerticalBrushedBridgeTexture();
   const redWheelMap = createRedReversingWheelTexture();
-  const carbonMaps = createForgedCarbonBezelMaps();
-  const rehautMaps = createRehautMaps();
+  const carbonMaps = createForgedCarbonBezelMaps(edition);
+  const rehautMaps = createRehautMaps(edition);
   const mainspringTex = createMainspringTexture();
   const logoPlaqueTex = createDaytonaLogoPlaqueTexture();
   const exhibitionCbMaps = createExhibitionCasebackRingMaps(edition);
   const exhibitionRotorMaps = createExhibitionRotorFaceMaps(edition);
 
   // =========================================================================
-  // 1. PHOTOREALISTIC PBR MATERIALS (Brushed vs Mirror-Polished Contrast!)
+  // 1. PHOTOREALISTIC PBR MATERIALS (Velvety Bead-Blasted Matte Ceramic & Brushed Contrast!)
   // =========================================================================
+  const isInitMatte = Boolean(edition.isMatte);
   const materials = {
-    // Mirror-polished case flanks, bevels, crown guards & pushers (DoubleSide so exploded views never backface-cull!)
+    // Crisp chamfer bevels, crown facets & pushers (respects matte ceramic finish on initial load!)
     casePolished: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.caseColor || '#D8DEE6'),
-      metalness: edition.caseMetalness ?? 0.98,
-      roughness: Math.max((edition.caseRoughness ?? 0.16) * 0.55, 0.07),
+      color: new THREE.Color(edition.caseColor || '#1A1D24'),
+      metalness: isInitMatte ? (edition.caseMetalness ?? 0.32) : (edition.caseMetalness ?? 0.98),
+      roughness: isInitMatte ? Math.max((edition.caseRoughness ?? 0.74) - 0.12, 0.54) : Math.max((edition.caseRoughness ?? 0.16) * 0.55, 0.07),
       side: THREE.DoubleSide,
-      envMapIntensity: 2.6
+      envMapIntensity: isInitMatte ? 1.05 : 2.6
     }),
-    // Fine satin-brushed lug tops, case shoulders & outer Oyster links
+    // Fine micro-blasted matte flanks, shoulders & outer Oyster links
     caseBrushed: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.caseColor || '#D2D8E0'),
+      color: new THREE.Color(edition.caseColor || '#1A1D24'),
       bumpMap: brushedMap,
-      bumpScale: 0.004,
+      bumpScale: isInitMatte ? 0.008 : 0.004,
       roughnessMap: brushedMap,
-      metalness: edition.caseMetalness ?? 0.96,
-      roughness: Math.min((edition.caseRoughness ?? 0.22) + 0.12, 0.42),
+      metalness: isInitMatte ? (edition.caseMetalness ?? 0.30) : (edition.caseMetalness ?? 0.96),
+      roughness: isInitMatte ? (edition.caseRoughness ?? 0.76) : Math.min((edition.caseRoughness ?? 0.22) + 0.12, 0.42),
       side: THREE.DoubleSide,
-      envMapIntensity: 2.1
+      envMapIntensity: isInitMatte ? 0.92 : 2.1
     }),
     // Alias for external compatibility
     case: null,
-    // Jet-Black Forged Carbon Tachymeter Bezel with Deeply Carved Blue Engraving (Low glare -> TRUE BLACK!)
+    // Matte Ceramic / Forged Carbon Tachymeter Bezel with Deeply Carved Engraving
     forgedCarbonBezel: new THREE.MeshPhysicalMaterial({
       map: carbonMaps.map,
       bumpMap: carbonMaps.bumpMap,
-      bumpScale: 0.068, // Deep physically carved tachymeter numerals & ticks!
+      bumpScale: 0.068,
       roughnessMap: carbonMaps.roughnessMap,
-      roughness: 0.92,
-      metalness: 0.14,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.32,
-      envMapIntensity: 0.72
+      roughness: isInitMatte ? 0.94 : 0.92,
+      metalness: isInitMatte ? 0.18 : 0.14,
+      clearcoat: isInitMatte ? 0.04 : 0.14,
+      clearcoatRoughness: 0.34,
+      envMapIntensity: isInitMatte ? 0.65 : 0.72
     }),
-    // Sleek Jet-Black DLC Rim Hardware (outer coin-edge grip teeth & retaining collars)
+    // Outer Coin-Edge Bezel Rim Hardware
     blackRimMetal: new THREE.MeshStandardMaterial({
-      color: 0x050608,
-      metalness: 0.92,
-      roughness: 0.24,
-      envMapIntensity: 1.4
+      color: new THREE.Color(edition.bezelRimColor || '#14171D'),
+      metalness: isInitMatte ? 0.32 : 0.92,
+      roughness: isInitMatte ? 0.72 : 0.24,
+      envMapIntensity: isInitMatte ? 0.95 : 1.4
     }),
     // Bead-blasted jet-black engraved lower caseback side rim band
     casebackRimBand: new THREE.MeshStandardMaterial({
@@ -102,15 +103,15 @@ export function create3DWatch(edition) {
       side: THREE.DoubleSide,
       envMapIntensity: 1.7
     }),
-    // Jet-Black Satin Laser-Engraved Inner Rehaut with Physically Carved Sapphire-Blue Text!
+    // Edition-Matched Laser-Engraved Inner Rehaut
     rehaut: new THREE.MeshStandardMaterial({
       map: rehautMaps.map,
       bumpMap: rehautMaps.bumpMap,
       bumpScale: 0.036,
-      metalness: 0.86,
-      roughness: 0.26,
+      metalness: isInitMatte ? 0.34 : 0.86,
+      roughness: isInitMatte ? 0.68 : 0.26,
       side: THREE.BackSide,
-      envMapIntensity: 1.8
+      envMapIntensity: isInitMatte ? 1.0 : 1.8
     }),
     // Outer 1/5th-second chronograph track ring
     chapterRing: new THREE.MeshStandardMaterial({
@@ -307,10 +308,10 @@ export function create3DWatch(edition) {
       map: exhibitionCbMaps.map,
       bumpMap: exhibitionCbMaps.bumpMap,
       bumpScale: 0.032,
-      metalness: edition.caseMetalness ?? 0.96,
-      roughness: 0.24,
+      metalness: isInitMatte ? (edition.caseMetalness ?? 0.30) : (edition.caseMetalness ?? 0.96),
+      roughness: isInitMatte ? (edition.caseRoughness ?? 0.74) : 0.24,
       side: THREE.DoubleSide,
-      envMapIntensity: 2.1
+      envMapIntensity: isInitMatte ? 0.95 : 2.1
     }),
     rotor: new THREE.MeshStandardMaterial({
       map: exhibitionRotorMaps.map,
@@ -336,22 +337,22 @@ export function create3DWatch(edition) {
       depthWrite: false,
       side: THREE.DoubleSide
     }),
-    // Dual-finish Oyster Bracelet (satin outer links + mirror-polished center links) & Leather Strap
+    // Oyster Bracelet (respects matte ceramic finish on initial load!) & Leather Strap
     strap: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.caseColor || '#D2D8E0'),
+      color: new THREE.Color(edition.caseColor || '#1A1D24'),
       map: createLeatherTexture(edition),
       bumpMap: createLeatherBumpMap(),
-      bumpScale: edition.strapType === 'metal' ? 0.004 : 0.042,
+      bumpScale: edition.strapType === 'metal' ? (isInitMatte ? 0.008 : 0.004) : 0.042,
       roughnessMap: createLeatherRoughnessMap(),
-      metalness: edition.strapType === 'metal' ? (edition.caseMetalness ?? 0.96) : 0.04,
-      roughness: edition.strapType === 'metal' ? 0.28 : 0.62,
-      envMapIntensity: 1.9
+      metalness: edition.strapType === 'metal' ? (isInitMatte ? (edition.caseMetalness ?? 0.30) : (edition.caseMetalness ?? 0.96)) : 0.04,
+      roughness: edition.strapType === 'metal' ? (isInitMatte ? (edition.caseRoughness ?? 0.74) : 0.28) : 0.62,
+      envMapIntensity: isInitMatte ? 0.95 : 1.9
     }),
     strapCenterPolished: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(edition.caseColor || '#DFE5ED'),
-      metalness: edition.caseMetalness ?? 0.99,
-      roughness: 0.07, // Mirror-polished Daytona Oyster center links!
-      envMapIntensity: 2.7
+      color: new THREE.Color(edition.caseColor || '#1A1D24'),
+      metalness: isInitMatte ? (edition.caseMetalness ?? 0.32) : (edition.caseMetalness ?? 0.99),
+      roughness: isInitMatte ? Math.max((edition.caseRoughness ?? 0.74) - 0.08, 0.56) : 0.07,
+      envMapIntensity: isInitMatte ? 1.05 : 2.3
     }),
     stitch: new THREE.MeshStandardMaterial({
       color: new THREE.Color(edition.stitchColor || '#FAF5EE'),
@@ -1823,6 +1824,8 @@ export function create3DWatch(edition) {
   const editionTextureCache = new Map();
 
   editionTextureCache.set(edition.id, {
+    bezelMaps: carbonMaps,
+    rehautMaps,
     chapter: materials.chapterRing.map,
     subHours: materials.subdialHours.map,
     subSeconds: materials.subdialSeconds.map,
@@ -1835,6 +1838,8 @@ export function create3DWatch(edition) {
       return editionTextureCache.get(ed.id);
     }
     const bundle = {
+      bezelMaps: createForgedCarbonBezelMaps(ed),
+      rehautMaps: createRehautMaps(ed),
       chapter: createDaytonaChapterRingTexture(ed),
       subHours: createDaytonaSubdialTexture('hours', ed),
       subSeconds: createDaytonaSubdialTexture('seconds', ed),
@@ -1847,26 +1852,31 @@ export function create3DWatch(edition) {
 
   function applyStrapMaterial(ed, strapType) {
     activeStrapType = strapType;
+    const isMatte = Boolean(ed.isMatte);
     if (strapType === 'metal') {
       materials.strap.color.set(ed.caseColor || '#D2D8E0');
-      materials.strap.bumpScale = 0.004;
-      materials.strap.metalness = ed.caseMetalness ?? 0.96;
-      materials.strap.roughness = Math.min((ed.caseRoughness ?? 0.20) + 0.10, 0.38);
+      materials.strap.bumpScale = isMatte ? 0.008 : 0.004;
+      materials.strap.metalness = isMatte ? (ed.caseMetalness ?? 0.30) : (ed.caseMetalness ?? 0.96);
+      materials.strap.roughness = isMatte ? (ed.caseRoughness ?? 0.74) : Math.min((ed.caseRoughness ?? 0.20) + 0.10, 0.38);
+      materials.strap.envMapIntensity = isMatte ? 0.95 : 1.9;
 
       materials.strapCenterPolished.color.set(ed.caseColor || '#DFE5ED');
-      materials.strapCenterPolished.metalness = ed.caseMetalness ?? 0.99;
-      materials.strapCenterPolished.roughness = ed.id === 'dlc' ? 0.16 : 0.07;
+      materials.strapCenterPolished.metalness = isMatte ? (ed.caseMetalness ?? 0.32) : (ed.caseMetalness ?? 0.99);
+      materials.strapCenterPolished.roughness = isMatte ? Math.max((ed.caseRoughness ?? 0.74) - 0.08, 0.56) : 0.07;
+      materials.strapCenterPolished.envMapIntensity = isMatte ? 1.05 : 2.3;
     } else {
       const leatherPalette = {
         steel: '#161C28',
-        dlc: '#101216',
-        champagne: '#3B2516',
-        rose: '#442318'
+        'matte-black': '#101216',
+        'rose-pink': '#4A2B35',
+        'matte-blue': '#14213A',
+        'matte-olive': '#222D25'
       };
       materials.strap.color.set(leatherPalette[ed.id] || '#161C28');
       materials.strap.bumpScale = 0.042;
       materials.strap.metalness = 0.04;
-      materials.strap.roughness = 0.62;
+      materials.strap.roughness = 0.68;
+      materials.strap.envMapIntensity = 1.2;
     }
     materials.strap.needsUpdate = true;
     materials.strapCenterPolished.needsUpdate = true;
@@ -1921,16 +1931,45 @@ export function create3DWatch(edition) {
     updateEdition(newEdition) {
       activeEditionRef = newEdition;
       const tex = getCachedEditionTextures(newEdition);
+      const isMatte = Boolean(newEdition.isMatte);
 
-      const isDlc = newEdition.id === 'dlc';
+      // 1. Monobloc Case, Chamfers, Crown & Pushers (True velvety matte ceramic vs brushed/polished steel!)
       materials.casePolished.color.set(newEdition.caseColor);
-      materials.casePolished.metalness = newEdition.caseMetalness ?? 0.98;
-      materials.casePolished.roughness = isDlc ? 0.18 : 0.08;
+      materials.casePolished.metalness = isMatte ? (newEdition.caseMetalness ?? 0.32) : (newEdition.caseMetalness ?? 0.98);
+      materials.casePolished.roughness = isMatte ? Math.max((newEdition.caseRoughness ?? 0.72) - 0.12, 0.54) : 0.08;
+      materials.casePolished.envMapIntensity = isMatte ? 1.05 : 2.6;
+      materials.casePolished.needsUpdate = true;
 
       materials.caseBrushed.color.set(newEdition.caseColor);
-      materials.caseBrushed.metalness = newEdition.caseMetalness ?? 0.96;
-      materials.caseBrushed.roughness = isDlc ? 0.36 : 0.28;
+      materials.caseBrushed.metalness = isMatte ? (newEdition.caseMetalness ?? 0.30) : (newEdition.caseMetalness ?? 0.96);
+      materials.caseBrushed.roughness = isMatte ? (newEdition.caseRoughness ?? 0.74) : 0.28;
+      materials.caseBrushed.envMapIntensity = isMatte ? 0.92 : 2.1;
+      materials.caseBrushed.needsUpdate = true;
 
+      // 2. Tachymeter Bezel, Outer Coin-Edge Rim & Angled Inner Rehaut (Dynamically matches edition color!)
+      materials.forgedCarbonBezel.map = tex.bezelMaps.map;
+      materials.forgedCarbonBezel.bumpMap = tex.bezelMaps.bumpMap;
+      materials.forgedCarbonBezel.roughnessMap = tex.bezelMaps.roughnessMap;
+      materials.forgedCarbonBezel.metalness = isMatte ? 0.18 : 0.14;
+      materials.forgedCarbonBezel.roughness = isMatte ? 0.94 : 0.92;
+      materials.forgedCarbonBezel.clearcoat = isMatte ? 0.04 : 0.14;
+      materials.forgedCarbonBezel.envMapIntensity = isMatte ? 0.65 : 0.72;
+      materials.forgedCarbonBezel.needsUpdate = true;
+
+      materials.blackRimMetal.color.set(newEdition.bezelRimColor || '#080A0E');
+      materials.blackRimMetal.metalness = isMatte ? 0.32 : 0.92;
+      materials.blackRimMetal.roughness = isMatte ? 0.72 : 0.24;
+      materials.blackRimMetal.envMapIntensity = isMatte ? 0.95 : 1.4;
+      materials.blackRimMetal.needsUpdate = true;
+
+      materials.rehaut.map = tex.rehautMaps.map;
+      materials.rehaut.bumpMap = tex.rehautMaps.bumpMap;
+      materials.rehaut.metalness = isMatte ? 0.34 : 0.86;
+      materials.rehaut.roughness = isMatte ? 0.68 : 0.26;
+      materials.rehaut.envMapIntensity = isMatte ? 1.0 : 1.8;
+      materials.rehaut.needsUpdate = true;
+
+      // 3. Chapter Ring & Subdials
       materials.chapterRing.map = tex.chapter;
       materials.chapterRing.needsUpdate = true;
 
@@ -1943,17 +1982,18 @@ export function create3DWatch(edition) {
       materials.subdialMinutes.map = tex.subMinutes;
       materials.subdialMinutes.needsUpdate = true;
 
-      // Harmonize skeleton bridges with edition (warm bronze-grey for Rose/Gold, cool gunmetal for Steel/DLC)
-      materials.skeletonBridge.color.setHex(
-        newEdition.id === 'rose' ? 0x5B4C47 : (newEdition.id === 'champagne' ? 0x5C5544 : (isDlc ? 0x2F343E : 0x4E5562))
-      );
+      // 4. Skeleton Bridges
+      materials.skeletonBridge.color.setHex(newEdition.bridgeHex ?? 0x4E5562);
 
+      // 5. Exhibition Caseback Ring & Rotor
       if (materials.caseback.map) materials.caseback.map.dispose();
       if (materials.caseback.bumpMap) materials.caseback.bumpMap.dispose();
       const nextCbMaps = createExhibitionCasebackRingMaps(newEdition, currentEngravingText);
       materials.caseback.map = nextCbMaps.map;
       materials.caseback.bumpMap = nextCbMaps.bumpMap;
-      materials.caseback.metalness = newEdition.caseMetalness ?? 0.96;
+      materials.caseback.metalness = isMatte ? (newEdition.caseMetalness ?? 0.30) : (newEdition.caseMetalness ?? 0.96);
+      materials.caseback.roughness = isMatte ? (newEdition.caseRoughness ?? 0.74) : 0.24;
+      materials.caseback.envMapIntensity = isMatte ? 0.95 : 2.1;
       materials.caseback.needsUpdate = true;
 
       if (materials.rotor.map) materials.rotor.map.dispose();

@@ -2987,7 +2987,7 @@ export function createForgedCarbonBumpMap() {
  * Generates matched { map, bumpMap, roughnessMap } from the exact same chopped
  * carbon-fiber weave strands + physically recessed laser-etched tachymeter scale!
  */
-export function createForgedCarbonBezelMaps() {
+export function createForgedCarbonBezelMaps(edition = null) {
   const size = 2048;
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = size;
@@ -3008,87 +3008,114 @@ export function createForgedCarbonBezelMaps() {
   const cy = size / 2;
   const rand = seededRand(4139);
 
-  // 1. Pure pitch-black obsidian forged-carbon base (true sRGB -> stays jet black!)
-  ctx.fillStyle = '#020203';
+  const isMatteEd = Boolean(edition && edition.isMatte);
+  const baseBezelColor = isMatteEd ? (edition.bezelColor || '#101217') : '#020203';
+  const textColor = edition?.bezelTextColor || '#2563EB';
+  const tickColor = edition?.bezelTickColor || '#38BDF8';
+  const catchColor = edition?.bezelCatchColor || 'rgba(96, 165, 250, 0.85)';
+
+  // 1. Base Bezel Surface (True sRGB jet-black forged carbon OR velvety bead-blasted matte ceramic!)
+  ctx.fillStyle = baseBezelColor;
   ctx.fillRect(0, 0, size, size);
 
   bCtx.fillStyle = '#C8C8C8'; // High baseline surface so engraved text carves DEEPLY downward!
   bCtx.fillRect(0, 0, size, size);
 
-  // Matte-satin jet-black bezel finish (high roughness prevents milky white sky reflection!)
-  rCtx.fillStyle = '#C4C4C4';
+  // High roughness for velvety matte finish (prevents glossy plastic/chrome washout!)
+  rCtx.fillStyle = isMatteEd ? '#DADADA' : '#C4C4C4';
   rCtx.fillRect(0, 0, size, size);
 
-  // 2. Subtle Deep Jet-Black Forged-Carbon Fiber Ribbons (Stays truly BLACK, never grey!)
-  for (let i = 0; i < 3400; i++) {
-    const angle = rand() * Math.PI * 2;
-    const dist = 690 + rand() * 345;
-    const x = cx + Math.cos(angle) * dist;
-    const y = cy + Math.sin(angle) * dist;
-    const len = 44 + rand() * 145;
-    const wid = 7 + rand() * 26;
-    const rot = angle + Math.PI / 2 + (rand() - 0.5) * 1.35;
-
-    const tier = rand();
-    let albedoCol, bumpCol, roughCol;
-
-    if (tier < 0.55) {
-      // Deep pure jet-black carbon valley
-      albedoCol = `rgba(2, 3, 5, ${0.75 + rand() * 0.25})`;
-      bumpCol = 'rgba(165, 165, 165, 0.35)';
-      roughCol = 'rgba(225, 225, 225, 0.45)';
-    } else if (tier < 0.86) {
-      // Dark obsidian-charcoal woven carbon strand
-      const g = Math.floor(8 + rand() * 12);
-      albedoCol = `rgba(${g}, ${g + 1}, ${g + 3}, ${0.52 + rand() * 0.30})`;
-      bumpCol = 'rgba(205, 205, 205, 0.35)';
-      roughCol = 'rgba(140, 140, 140, 0.45)';
-    } else {
-      // Subtle dark-graphite satin specular fiber sheen (never washes out to light grey!)
-      const g = Math.floor(20 + rand() * 16);
-      albedoCol = `rgba(${g}, ${g + 2}, ${g + 6}, ${0.32 + rand() * 0.26})`;
-      bumpCol = 'rgba(240, 240, 240, 0.38)';
-      roughCol = 'rgba(72, 72, 72, 0.55)';
+  // 2. Surface Micro-Texture (Forged-carbon weave on Steel vs tactile ceramic micro-bead grain on Matte editions!)
+  if (isMatteEd) {
+    // Tactile micro-bead-blasted ceramic matte stipple + ultra-fine radial lathe brushing
+    for (let i = 0; i < 6500; i++) {
+      const angle = rand() * Math.PI * 2;
+      const dist = 700 + rand() * 330;
+      const x = cx + Math.cos(angle) * dist;
+      const y = cy + Math.sin(angle) * dist;
+      const sz = 1.5 + rand() * 3.0;
+      const bright = rand() > 0.5;
+      ctx.fillStyle = bright ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
+      ctx.fillRect(x, y, sz, sz);
+      bCtx.fillStyle = bright ? 'rgba(220,220,220,0.32)' : 'rgba(175,175,175,0.32)';
+      bCtx.fillRect(x, y, sz, sz);
     }
+    for (let r = 740; r < 1020; r += 3) {
+      ctx.strokeStyle = r % 6 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.045)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else {
+    // Subtle Deep Jet-Black Forged-Carbon Fiber Ribbons (Stays truly BLACK, never grey!)
+    for (let i = 0; i < 3400; i++) {
+      const angle = rand() * Math.PI * 2;
+      const dist = 690 + rand() * 345;
+      const x = cx + Math.cos(angle) * dist;
+      const y = cy + Math.sin(angle) * dist;
+      const len = 44 + rand() * 145;
+      const wid = 7 + rand() * 26;
+      const rot = angle + Math.PI / 2 + (rand() - 0.5) * 1.35;
 
-    [
-      [ctx, albedoCol],
-      [bCtx, bumpCol],
-      [rCtx, roughCol]
-    ].forEach(([c, col]) => {
-      c.save();
-      c.translate(x, y);
-      c.rotate(rot);
-      c.fillStyle = col;
-      c.beginPath();
-      c.ellipse(0, 0, len * 0.5, wid * 0.5, 0, 0, Math.PI * 2);
-      c.fill();
-      if (tier >= 0.86) {
-        c.strokeStyle = c === ctx ? 'rgba(55, 68, 92, 0.14)' : (c === bCtx ? 'rgba(255,255,255,0.22)' : 'rgba(50,50,50,0.35)');
-        c.lineWidth = 1.4;
-        for (let s = -wid * 0.3; s <= wid * 0.3; s += 4.5) {
-          c.beginPath();
-          c.moveTo(-len * 0.42, s);
-          c.lineTo(len * 0.42, s);
-          c.stroke();
-        }
+      const tier = rand();
+      let albedoCol, bumpCol, roughCol;
+
+      if (tier < 0.55) {
+        albedoCol = `rgba(2, 3, 5, ${0.75 + rand() * 0.25})`;
+        bumpCol = 'rgba(165, 165, 165, 0.35)';
+        roughCol = 'rgba(225, 225, 225, 0.45)';
+      } else if (tier < 0.86) {
+        const g = Math.floor(8 + rand() * 12);
+        albedoCol = `rgba(${g}, ${g + 1}, ${g + 3}, ${0.52 + rand() * 0.30})`;
+        bumpCol = 'rgba(205, 205, 205, 0.35)';
+        roughCol = 'rgba(140, 140, 140, 0.45)';
+      } else {
+        const g = Math.floor(20 + rand() * 16);
+        albedoCol = `rgba(${g}, ${g + 2}, ${g + 6}, ${0.32 + rand() * 0.26})`;
+        bumpCol = 'rgba(240, 240, 240, 0.38)';
+        roughCol = 'rgba(72, 72, 72, 0.55)';
       }
-      c.restore();
-    });
+
+      [
+        [ctx, albedoCol],
+        [bCtx, bumpCol],
+        [rCtx, roughCol]
+      ].forEach(([c, col]) => {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot);
+        c.fillStyle = col;
+        c.beginPath();
+        c.ellipse(0, 0, len * 0.5, wid * 0.5, 0, 0, Math.PI * 2);
+        c.fill();
+        if (tier >= 0.86) {
+          c.strokeStyle = c === ctx ? 'rgba(55, 68, 92, 0.14)' : (c === bCtx ? 'rgba(255,255,255,0.22)' : 'rgba(50,50,50,0.35)');
+          c.lineWidth = 1.4;
+          for (let s = -wid * 0.3; s <= wid * 0.3; s += 4.5) {
+            c.beginPath();
+            c.moveTo(-len * 0.42, s);
+            c.lineTo(len * 0.42, s);
+            c.stroke();
+          }
+        }
+        c.restore();
+      });
+    }
   }
 
   // 3. Radial Bezel Slope Depth Shading & Deeply Carved Rim Border Grooves
   const shadeGrad = ctx.createRadialGradient(cx, cy, 740, cx, cy, 1024);
-  shadeGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.78)');
-  shadeGrad.addColorStop(0.16, 'rgba(37, 99, 235, 0.06)');
-  shadeGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.14)');
-  shadeGrad.addColorStop(0.92, 'rgba(37, 99, 235, 0.05)');
-  shadeGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.85)');
+  shadeGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.48)');
+  shadeGrad.addColorStop(0.18, 'rgba(255, 255, 255, 0.04)');
+  shadeGrad.addColorStop(0.58, 'rgba(0, 0, 0, 0.08)');
+  shadeGrad.addColorStop(0.92, 'rgba(0, 0, 0, 0.14)');
+  shadeGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.58)');
   ctx.fillStyle = shadeGrad;
   ctx.fillRect(0, 0, size, size);
 
   [834, 996].forEach((r) => {
-    ctx.strokeStyle = 'rgba(37, 99, 235, 0.32)';
+    ctx.strokeStyle = isMatteEd ? 'rgba(0, 0, 0, 0.36)' : 'rgba(37, 99, 235, 0.32)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -3142,18 +3169,18 @@ export function createForgedCarbonBezelMaps() {
       targetCtx.fillText(text, x, y);
       return;
     }
-    // Albedo 3-pass deeply engraved royal-sapphire illusion (sRGB calibrated!):
+    // Albedo 3-pass deeply engraved edition enamel illusion (sRGB calibrated!):
     // Pass 1: Bottom-right bright catchlight grazing the lower carved lip
-    targetCtx.fillStyle = 'rgba(96, 165, 250, 0.85)';
-    targetCtx.fillText(text, x + 2.6, y + 2.8);
-    // Pass 2: Deep pitch-black inner-wall cast shadow along upper-left carved edge
-    targetCtx.fillStyle = 'rgba(0, 0, 0, 1.0)';
-    targetCtx.fillText(text, x - 3.0, y - 3.0);
-    // Pass 3: Deep vivid royal-sapphire blue enamel core + dark V-groove perimeter
-    targetCtx.fillStyle = '#2563EB';
+    targetCtx.fillStyle = catchColor;
+    targetCtx.fillText(text, x + 2.4, y + 2.6);
+    // Pass 2: Deep inner-wall cast shadow along upper-left carved edge
+    targetCtx.fillStyle = 'rgba(0, 0, 0, 0.92)';
+    targetCtx.fillText(text, x - 2.8, y - 2.8);
+    // Pass 3: Recessed enamel core + dark V-groove perimeter
+    targetCtx.fillStyle = textColor;
     targetCtx.fillText(text, x, y);
-    targetCtx.strokeStyle = 'rgba(6, 12, 36, 0.95)';
-    targetCtx.lineWidth = 2.6;
+    targetCtx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+    targetCtx.lineWidth = 2.2;
     targetCtx.strokeText(text, x, y);
   };
 
@@ -3164,8 +3191,8 @@ export function createForgedCarbonBezelMaps() {
     const numR = 924;
     const tickInnerR = 842;
     const tickOuterR = 874;
-    const fillInk = isBump ? '#000000' : (isRough ? '#5C5C5C' : '#3B82F6');
-    const tickInk = isBump ? '#000000' : (isRough ? '#646464' : '#38BDF8');
+    const fillInk = isBump ? '#000000' : (isRough ? '#5C5C5C' : textColor);
+    const tickInk = isBump ? '#000000' : (isRough ? '#646464' : tickColor);
 
     // Fine precision perimeter hash ticks from 120° to 360°
     for (let d = 180; d < 360; d += 2.5) {
@@ -3229,8 +3256,8 @@ export function createForgedCarbonBezelMaps() {
       };
 
       if (!isBump && !isRough) {
-        paintMarker(2, 2, 'rgba(147, 197, 253, 0.65)');
-        paintMarker(-2, -2, 'rgba(0, 0, 0, 0.96)');
+        paintMarker(2, 2, catchColor);
+        paintMarker(-2, -2, 'rgba(0, 0, 0, 0.92)');
       }
       paintMarker(0, 0, fillInk);
 
@@ -3311,7 +3338,7 @@ export function createCasebackRimTexture() {
  * Jet-Black Satin Inner Angled Rehaut Rim with Deeply Laser-Engraved Sapphire-Blue Text!
  * Returns synchronized { map, bumpMap } so every letter carves physically into the black metal!
  */
-export function createRehautMaps() {
+export function createRehautMaps(edition = null) {
   const w = 2048;
   const h = 160;
   const albedoCanvas = document.createElement('canvas');
@@ -3324,19 +3351,27 @@ export function createRehautMaps() {
   bumpCanvas.height = h;
   const bCtx = bumpCanvas.getContext('2d');
 
-  // Deep pure matte-satin jet-black inner rehaut rim with vertical depth AO gradient (brighter at crystal top, deep shadow at dial floor!)
+  const baseRehaut = edition?.rehautColor || '#0A0C12';
+  const textCol = edition?.bezelTextColor || '#3B82F6';
+  const tickCol = edition?.bezelTickColor || '#38BDF8';
+  const catchCol = edition?.bezelCatchColor || 'rgba(147, 197, 253, 0.68)';
+
+  // Edition-matched inner rehaut rim with vertical depth AO gradient (brighter at crystal top, deep shadow at dial floor!)
+  ctx.fillStyle = baseRehaut;
+  ctx.fillRect(0, 0, w, h);
+
   const rehautGrad = ctx.createLinearGradient(0, 0, 0, h);
-  rehautGrad.addColorStop(0.0, '#161A22'); // Top lip catches crystal light
-  rehautGrad.addColorStop(0.28, '#0A0C12');
-  rehautGrad.addColorStop(0.78, '#040507');
-  rehautGrad.addColorStop(1.0, '#000000'); // Deep ambient occlusion shadow where rehaut meets dial!
+  rehautGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.14)');
+  rehautGrad.addColorStop(0.30, 'rgba(0, 0, 0, 0.08)');
+  rehautGrad.addColorStop(0.78, 'rgba(0, 0, 0, 0.42)');
+  rehautGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.78)');
   ctx.fillStyle = rehautGrad;
   ctx.fillRect(0, 0, w, h);
 
   bCtx.fillStyle = '#C8C8C8';
   bCtx.fillRect(0, 0, w, h);
 
-  // Fine brushed satin micro-lines along black inner rehaut wall
+  // Fine brushed satin micro-lines along inner rehaut wall
   for (let y = 0; y < h; y += 2) {
     ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.14)';
     ctx.fillRect(0, y, w, 1);
@@ -3347,7 +3382,7 @@ export function createRehautMaps() {
   ctx.fillRect(0, 0, w, 10);
   ctx.fillRect(0, h - 10, w, 10);
 
-  // 60 laser-carved sapphire-blue alignment hash marks
+  // 60 laser-carved alignment hash marks
   for (let i = 0; i < 60; i++) {
     const x = (i / 60) * w;
     const isMajor = i % 5 === 0;
@@ -3355,14 +3390,12 @@ export function createRehautMaps() {
     const tw = isMajor ? 4 : 2.2;
     const th = isMajor ? 24 : 13;
 
-    // Bump groove
     bCtx.fillStyle = '#080808';
     bCtx.fillRect(x, ty, tw + 1, th);
 
-    // Chiseled blue tick
-    ctx.fillStyle = 'rgba(0,0,0,0.95)';
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
     ctx.fillRect(x - 1.5, ty - 1.5, tw, th);
-    ctx.fillStyle = isMajor ? '#38BDF8' : 'rgba(59, 130, 246, 0.72)';
+    ctx.fillStyle = isMajor ? tickCol : textCol;
     ctx.fillRect(x, ty, tw, th);
   }
 
@@ -3381,24 +3414,19 @@ export function createRehautMaps() {
     ctx.font = font;
     bCtx.font = font;
 
-    // Physical recessed V-groove in bump map (bright lip + black depth trench)
     bCtx.strokeStyle = '#FFFFFF';
     bCtx.lineWidth = 4;
     bCtx.strokeText(word, cx, 76);
     bCtx.fillStyle = '#000000';
     bCtx.fillText(word, cx, 76);
 
-    // 3-Pass Chiseled Engraved Sapphire-Blue Typography on Black Rim:
-    // 1. Lower-right rim light catch
-    ctx.fillStyle = 'rgba(147, 197, 253, 0.68)';
+    ctx.fillStyle = catchCol;
     ctx.fillText(word, cx + 2, 78);
-    // 2. Upper-left deep cast shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.98)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.92)';
     ctx.fillText(word, cx - 2, 74);
-    // 3. Recessed royal-blue enamel fill + crisp interior groove outline
-    ctx.fillStyle = '#3B82F6';
+    ctx.fillStyle = textCol;
     ctx.fillText(word, cx, 76);
-    ctx.strokeStyle = 'rgba(12, 24, 68, 0.85)';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.lineWidth = 1.6;
     ctx.strokeText(word, cx, 76);
   }
@@ -3436,9 +3464,7 @@ export function createDaytonaChapterRingTexture(edition) {
 
   ctx.clearRect(0, 0, size, size);
 
-  const isDlc = edition?.id === 'dlc';
-  const isRose = edition?.id === 'rose';
-  const ringBg = isDlc ? '#272C36' : (isRose ? '#3A312E' : '#4E5866');
+  const ringBg = edition?.rehautColor && edition?.isMatte ? edition.rehautColor : '#4E5866';
   const tickCol = '#F8FAFC';
 
   // Annular satin brushed chapter ring (outer r=1016, inner r=892)
@@ -3844,13 +3870,10 @@ export function createExhibitionCasebackRingMaps(edition, customEngraving = '') 
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d');
 
-  const isDlc = edition && edition.id === 'dlc';
-  const isRose = edition && edition.id === 'rose';
-  const isGold = edition && edition.id === 'champagne';
-
-  const baseHex = isDlc ? '#22262E' : (isRose ? '#C9A292' : (isGold ? '#D6BD8A' : '#CFD6DF'));
-  const grooveHex = isDlc ? '#090B0E' : '#1B222E';
-  const rimHighlight = isDlc ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.34)';
+  const isDarkMatte = edition && (edition.id === 'matte-black' || edition.id === 'matte-blue' || edition.id === 'matte-olive');
+  const baseHex = edition?.caseColor || '#CFD6DF';
+  const grooveHex = isDarkMatte ? '#E2E8F0' : '#1E1620';
+  const rimHighlight = isDarkMatte ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.42)';
 
   // Base metallic surface
   cCtx.fillStyle = baseHex;

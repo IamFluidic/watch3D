@@ -7,6 +7,7 @@ import {
 import { initWatchViewer } from './components/watchThreeViewer.js';
 import { initHoverEffects } from './components/hoverEffects.js';
 import { soundEngine } from './components/soundEngine.js';
+import { attachLiquidNavbar } from './components/liquidNavbar.js';
 import confetti from 'canvas-confetti';
 
 // Exact choreography scroll progress coordinates for each narrative chapter
@@ -86,16 +87,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const hudEditionsContainer = document.getElementById('hud-editions-container');
   if (hudEditionsContainer) {
     hudEditionsContainer.innerHTML = WATCH_EDITIONS.map((ed, idx) => `
-      <button class="hud-edition-pill ${idx === 0 ? 'is--active' : ''}" data-edition-id="${ed.id}" title="${ed.name} (${ed.price})">
-        <span class="edition-swatch" style="background-color: ${ed.dialColor}; border-color: ${ed.caseColor}"></span>
-        <span>${ed.id.toUpperCase()}</span>
+      <button class="hud-edition-pill ${idx === 0 ? 'is--active' : ''}" data-edition-id="${ed.id}" data-fx="pop" title="${ed.name} (${ed.price})">
+        <span class="nv-ico edition-swatch-wrap" aria-hidden="true">
+          <span class="edition-swatch" style="background-color: ${ed.caseColor}; border-color: ${ed.bezelTextColor || ed.caseColor}"></span>
+        </span>
+        <span class="nimbus-label">${(ed.shortLabel || ed.id).toUpperCase()}</span>
       </button>
     `).join('');
 
     hudEditionsContainer.querySelectorAll('.hud-edition-pill').forEach(btn => {
       const id = btn.getAttribute('data-edition-id');
       btn.addEventListener('click', () => {
-        soundEngine.playRatchet();
         selectEdition(id);
       });
       btn.addEventListener('mouseenter', () => {
@@ -107,6 +109,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 4B. Upgrade the Single Unified Studio HUD Bar into ONE Nimbus UI · Liquid "Waterline" WebGL Pill (Silent!)
+  const unifiedPillEl = document.getElementById('hud-unified-pill');
+  const unifiedLiquidBar = attachLiquidNavbar(unifiedPillEl, { tone: 'dark', sound: false, defaultActive: 2 });
+
+  function syncUnifiedLiquidTo(targetEl) {
+    if (!unifiedPillEl || !unifiedLiquidBar || !targetEl) return;
+    const allBtns = Array.from(unifiedPillEl.querySelectorAll('button'));
+    const idx = allBtns.indexOf(targetEl);
+    if (idx >= 0) {
+      unifiedLiquidBar.setActive(idx, { silent: true });
+    }
+  }
+
+  // Re-measure unified liquid pill smoothly once the studio HUD reveals on scroll
+  let lastStoryCompleted = document.body.classList.contains('story-completed');
+  const hudBodyObserver = new MutationObserver(() => {
+    const nowCompleted = document.body.classList.contains('story-completed');
+    if (nowCompleted && !lastStoryCompleted) {
+      setTimeout(() => {
+        unifiedLiquidBar?.measure(true);
+      }, 60);
+    }
+    lastStoryCompleted = nowCompleted;
+  });
+  hudBodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
   // 5. Connect Exploded View Toggle
   const explodeBtn = document.getElementById('hud-explode-btn');
   const explodeBtnText = document.getElementById('explode-btn-text');
@@ -114,12 +142,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function toggleExplode() {
     if (!viewer) return;
     const isExploded = viewer.toggleExploded();
-    soundEngine.playRatchet();
     explodeBtn?.classList.toggle('is--active', isExploded);
     document.body.classList.toggle('is--exploded', isExploded);
     if (explodeBtnText) {
-      explodeBtnText.textContent = isExploded ? 'Assemble Watch' : 'Explode Calibre';
+      explodeBtnText.textContent = isExploded ? 'Assemble' : 'Explode';
     }
+    syncUnifiedLiquidTo(explodeBtn);
+    unifiedLiquidBar?.measure(false);
   }
   explodeBtn?.addEventListener('click', toggleExplode);
 
@@ -141,7 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function toggleLume() {
     if (!viewer) return;
     const isNight = viewer.toggleNightLume();
-    soundEngine.playClick(isNight ? 420 : 680, 0.035);
     document.body.classList.toggle('is--night-mode', isNight);
     if (hudLumeBtn) hudLumeBtn.classList.toggle('is--active', isNight);
     if (navLumeBtn) {
@@ -149,6 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const lbl = navLumeBtn.querySelector('.lume-label');
       if (lbl) lbl.textContent = isNight ? 'Studio Mode' : 'Lume Mode';
     }
+    syncUnifiedLiquidTo(hudLumeBtn);
   }
   hudLumeBtn?.addEventListener('click', toggleLume);
   navLumeBtn?.addEventListener('click', toggleLume);
@@ -167,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
       strapBtnText.textContent = activeStrapType === 'metal' ? '316L Bracelet' : 'French Leather';
     }
     if (telemetryStrapVal) {
-      telemetryStrapVal.textContent = activeStrapType === 'metal' ? '316L Steel' : 'Calfskin';
+      telemetryStrapVal.textContent = activeStrapType === 'metal' ? 'Matte Ceramic' : 'Calfskin';
     }
   }
   hudStrapBtn?.addEventListener('click', toggleStrap);
@@ -180,7 +209,6 @@ document.addEventListener('DOMContentLoaded', () => {
       activeTimeSpeed = speed;
       document.querySelectorAll('.hud-speed-btn').forEach(b => b.classList.remove('is--active'));
       btn.classList.add('is--active');
-      soundEngine.playClick(speed === 1 ? 520 : (speed === 60 ? 740 : 960), 0.03);
       if (viewer && viewer.setTimeSpeed) {
         viewer.setTimeSpeed(speed);
       }
@@ -212,8 +240,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Flip watch smoothly to flat engraved caseback so user watches their initials etch live!
     if (viewer && viewer.setPresetView) {
       viewer.setPresetView('back');
-      document.querySelectorAll('.hud-angle-btn').forEach(b => {
-        b.classList.toggle('is--active', b.getAttribute('data-angle') === 'back');
+      document.querySelectorAll('.hud-angle-btn').forEach((b) => {
+        const isBack = b.getAttribute('data-angle') === 'back';
+        b.classList.toggle('is--active', isBack);
+        if (isBack) syncUnifiedLiquidTo(b);
       });
     }
   });
@@ -222,10 +252,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 7. Connect Camera Preset Angle Buttons
   function setCameraPreset(angle) {
-    document.querySelectorAll('.hud-angle-btn').forEach(b => {
-      b.classList.toggle('is--active', b.getAttribute('data-angle') === angle);
+    document.querySelectorAll('.hud-angle-btn').forEach((b) => {
+      const isMatch = b.getAttribute('data-angle') === angle;
+      b.classList.toggle('is--active', isMatch);
+      if (isMatch) syncUnifiedLiquidTo(b);
     });
-    soundEngine.playClick(620, 0.03);
     if (viewer && viewer.setPresetView) {
       viewer.setPresetView(angle);
     }
@@ -375,9 +406,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (viewer) viewer.setEdition(editionId);
 
-    // Update HUD Pills
-    document.querySelectorAll('.hud-edition-pill').forEach(btn => {
-      btn.classList.toggle('is--active', btn.getAttribute('data-edition-id') === editionId);
+    // Update HUD Pills & Glide Unified Liquid Bar Water Drop
+    document.querySelectorAll('.hud-edition-pill').forEach((btn) => {
+      const isMatch = btn.getAttribute('data-edition-id') === editionId;
+      btn.classList.toggle('is--active', isMatch);
+      if (isMatch) syncUnifiedLiquidTo(btn);
     });
 
     // Update Dossier Edition Cards
@@ -507,7 +540,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (key >= '1' && key <= '4') {
       const ed = WATCH_EDITIONS[parseInt(key, 10) - 1];
       if (ed) {
-        soundEngine.playRatchet();
         selectEdition(ed.id);
       }
     }
