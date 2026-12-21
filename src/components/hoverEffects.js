@@ -74,7 +74,7 @@ function initCustomCursor() {
 
   // Expand ring on interactive elements
   const interactives = document.querySelectorAll(
-    'button, a, input, select, .layer-card, .edition-card, .canvas-3d-target, .hud-edition-pill'
+    'button, a, input, select, .layer-card, .edition-card, .canvas-3d-target, .hud-edition-pill, .mass-row-btn, .hud-speed-btn'
   );
 
   interactives.forEach(el => {

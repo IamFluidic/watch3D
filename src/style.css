@@ -673,7 +673,8 @@ body.is--night-mode .ast-label {
   opacity: var(--watermark-opacity, 0);
   max-width: min(500px, 36vw);
   pointer-events: none;
-  z-index: 4; /* Text strictly behind 3D watch canvas (z-index: 10) */
+  z-index: 4;
+  /* Text strictly behind 3D watch canvas (z-index: 10) */
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
@@ -1029,7 +1030,7 @@ body.curtain--active .hero-brand-kicker {
 }
 
 /* =====================================================================
-   EDITORIAL BRAND TYPOGRAPHY — Left: ALUNA column, Right: A3016 serif
+   EDITORIAL BRAND TYPOGRAPHY — Left: FLUIDIC column, Right: A3016 serif
    ===================================================================== */
 
 .giant-bg-text-brand,
@@ -1048,7 +1049,7 @@ body.curtain--active .hero-brand-kicker {
   gap: 0;
 }
 
-/* ---- LEFT COLUMN: ALUNA ---- */
+/* ---- LEFT COLUMN: FLUIDIC ---- */
 .giant-bg-text-brand {
   left: 2.2vw;
   max-width: calc(50vw - 350px);
@@ -1261,7 +1262,8 @@ body.is--night-mode .b-tag-model {
   width: 100%;
   height: 100%;
   pointer-events: auto;
-  z-index: 10; /* 3D Watch sits at z-index 10 in front of background text */
+  z-index: 10;
+  /* 3D Watch sits at z-index 10 in front of background text */
 }
 
 .sticky-3d-stage .watch-hotspots-overlay {
@@ -3040,7 +3042,8 @@ body.is--night-mode .cursor-ring {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: auto; /* NO integer z-index so children participate directly in stage stacking context */
+  z-index: auto;
+  /* NO integer z-index so children participate directly in stage stacking context */
 }
 
 .feature-stage-item {
@@ -3056,7 +3059,8 @@ body.is--night-mode .cursor-ring {
   will-change: transform, opacity;
   box-sizing: border-box;
   display: flex;
-  z-index: 4; /* Behind canvas (z-index: 10) so watch is always in front if any overlap occurs */
+  z-index: 4;
+  /* Behind canvas (z-index: 10) so watch is always in front if any overlap occurs */
 }
 
 .feature-stage-item.feat--1 {
@@ -3120,7 +3124,8 @@ body.is--night-mode .cursor-ring {
   height: 100vh;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start; /* Pinned strictly to the far left of the screen */
+  align-items: flex-start;
+  /* Pinned strictly to the far left of the screen */
   padding-left: clamp(24px, 4vw, 56px);
   box-sizing: border-box;
 }
@@ -3135,7 +3140,8 @@ body.is--night-mode .cursor-ring {
   height: 100vh;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start; /* Pinned strictly to the far left edge of the screen */
+  align-items: flex-start;
+  /* Pinned strictly to the far left edge of the screen */
   padding-left: clamp(24px, 4vw, 56px);
   box-sizing: border-box;
 }
@@ -3531,7 +3537,8 @@ body.is--dark-void .watch-header__inner {
   justify-content: space-around;
   padding: 0 6vw;
   pointer-events: auto;
-  z-index: 25; /* Controls on top */
+  z-index: 25;
+  /* Controls on top */
 }
 
 .exploded-label-item {
@@ -3587,7 +3594,8 @@ body.is--dark-void .watch-header__inner {
   transform: translateY(-50%);
   max-width: 310px;
   text-align: left;
-  z-index: 4; /* Text strictly BEHIND the 3D watch canvas */
+  z-index: 4;
+  /* Text strictly BEHIND the 3D watch canvas */
   pointer-events: none;
 }
 
@@ -3630,7 +3638,8 @@ body.is--dark-void .watch-header__inner {
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  z-index: 4; /* Strictly behind canvas */
+  z-index: 4;
+  /* Strictly behind canvas */
   pointer-events: none;
 }
 
@@ -3657,10 +3666,12 @@ body.is--dark-void .watch-header__inner {
 .kinetic-huge-backdrop {
   position: absolute;
   top: 50%;
-  left: clamp(24px, 4vw, 56px); /* Pinned strictly to the far left screen edge */
+  left: clamp(24px, 4vw, 56px);
+  /* Pinned strictly to the far left screen edge */
   transform: translateY(-50%);
   pointer-events: none;
-  z-index: 4; /* Text strictly BEHIND watch */
+  z-index: 4;
+  /* Text strictly BEHIND watch */
   max-width: 300px;
 }
 
@@ -3713,12 +3724,14 @@ body.is--dark-void .watch-header__inner {
 
 .kinetic-telemetry-box {
   position: absolute;
-  right: clamp(24px, 4vw, 56px); /* Pinned strictly to the far right screen edge */
+  right: clamp(24px, 4vw, 56px);
+  /* Pinned strictly to the far right screen edge */
   top: 50%;
   transform: translateY(-50%);
   max-width: 250px;
   text-align: left;
-  z-index: 4; /* Text strictly BEHIND watch */
+  z-index: 4;
+  /* Text strictly BEHIND watch */
   pointer-events: none;
 }
 
@@ -3770,7 +3783,8 @@ body.is--dark-void .watch-header__inner {
 
 /* 4. ELEGANT CONTOURS & SLIM PROFILE HEADERS */
 .contours-center-head {
-  text-align: left; /* Pinned strictly to the far left of screen */
+  text-align: left;
+  /* Pinned strictly to the far left of screen */
   width: 100%;
   max-width: 330px;
   margin: 0 0 16px 0;
@@ -4325,4 +4339,372 @@ body.is--night-mode .lineup-display-watermark {
   border-color: var(--color-ink);
 }
 
-
+
+/* ============================================================================
+   NEON ATELIER UPGRADE: TELEMETRY OSCILLOSCOPE, TIME-WARP, LIVE ENGRAVING,
+   ENHANCED EDITION CARDS & 146g CALIBRE MASS ARCHITECTURE
+   ============================================================================ */
+
+/* Live Swiss Chronometer Telemetry Card (Top-Right in Free-Orbit Studio) */
+.studio-telemetry-card {
+  position: absolute;
+  top: calc(var(--header-height) + 22px);
+  right: clamp(20px, 3.2vw, 48px);
+  width: 244px;
+  padding: 14px 16px;
+  background: var(--bg-card-glass);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+  z-index: 30;
+  opacity: 0;
+  transform: translateY(-14px);
+  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+body.story-completed .studio-telemetry-card {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+body.is--night-mode .studio-telemetry-card {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.12);
+}
+
+.telemetry-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.telemetry-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+  animation: telemetryPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes telemetryPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.telemetry-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--color-ink);
+  flex: 1;
+}
+
+.telemetry-freq {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.beat-oscilloscope {
+  display: block;
+  width: 100%;
+  height: 38px;
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: 10px;
+}
+
+.telemetry-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tm-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tm-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-dim);
+}
+
+.tm-val {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.telemetry-engrave-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 9px;
+  border-top: 1px solid var(--color-border-subtle);
+  margin-bottom: 9px;
+}
+
+.tm-engrave-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-dim);
+}
+
+.tm-engrave-input {
+  width: 100%;
+  padding: 6px 9px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  background: rgba(127, 127, 127, 0.08);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tm-engrave-input:focus {
+  border-color: var(--accent-cyan);
+  background: rgba(2, 132, 199, 0.07);
+}
+
+.telemetry-shortcuts {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--color-ink-dim);
+}
+
+.telemetry-shortcuts kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-ink);
+  margin-right: 2px;
+}
+
+/* HUD Time-Warp Speed Pills */
+.hud-speed-btn {
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+
+.hud-speed-btn:hover {
+  color: var(--color-ink);
+}
+
+.hud-speed-btn.is--active {
+  background: var(--accent-cyan);
+  color: #FFFFFF;
+}
+
+/* Enhanced Metallurgy Edition Cards */
+.edition-swatch-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.edition-meta-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-dim);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.edition-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-inspect-3d {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  color: var(--accent-cyan);
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.btn-inspect-3d:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(2, 132, 199, 0.08);
+}
+
+/* 146g Calibre Mass Architecture Block */
+.mass-architecture-block {
+  max-width: 880px;
+  margin: 72px auto 0;
+  padding-top: 48px;
+  border-top: 1px solid var(--color-border);
+}
+
+.mass-arch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.mass-arch-title {
+  font-family: var(--font-title);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mass-total-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-muted);
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+}
+
+.mass-total-badge strong {
+  color: var(--accent-cyan);
+}
+
+.mass-bars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 36px;
+}
+
+.mass-row-btn {
+  text-align: left;
+  width: 100%;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border-subtle);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.mass-row-btn:hover {
+  transform: translateX(4px);
+  border-top-color: var(--accent-cyan);
+}
+
+.mass-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.mass-row-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.mass-row-idx {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-ink-dim);
+}
+
+.mass-row-name {
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.mass-row-cat {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+}
+
+.mass-row-weight-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+
+.mass-row-pct {
+  font-size: 0.68rem;
+  color: var(--color-ink-dim);
+}
+
+.mass-row-grams {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.mass-bar-track {
+  width: 100%;
+  height: 3px;
+  background: var(--color-border);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.mass-bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-ink) 0%, var(--accent-cyan) 100%);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mass-row-desc {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 960px) {
+  .studio-telemetry-card {
+    display: none;
+  }
+
+  .mass-bars-grid {
+    grid-template-columns: 1fr;
+  }
+}

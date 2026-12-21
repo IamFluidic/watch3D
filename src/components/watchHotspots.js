@@ -67,7 +67,7 @@ export const HOTSPOT_DATA = [
     badge: 'CASEBACK',
     label: 'Solid Engraved Caseback',
     metric: '316L Surgical Steel • Hermetic Seal',
-    desc: 'Laser-engraved ALUNA italic signature and A3016 reference with circular satin graining.',
+    desc: 'Laser-engraved FLUIDIC italic signature and A3016 reference with circular satin graining.',
     localPos: new THREE.Vector3(0, -0.5, -0.45),
     normal: new THREE.Vector3(0, 0, -1),
     targetRotX: 0.1,

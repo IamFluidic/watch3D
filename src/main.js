@@ -1,8 +1,27 @@
-import { WATCH_EDITIONS, EXPLODED_LAYERS, TECHNICAL_SPECIFICATIONS, COMPONENT_WEIGHTS, EDITORIAL_CARDS } from './data/watchSpecs.js';
+import {
+  WATCH_EDITIONS,
+  TECHNICAL_SPECIFICATIONS,
+  COMPONENT_WEIGHTS,
+  TOTAL_WEIGHT_GRAMS
+} from './data/watchSpecs.js';
 import { initWatchViewer } from './components/watchThreeViewer.js';
 import { initHoverEffects } from './components/hoverEffects.js';
 import { soundEngine } from './components/soundEngine.js';
 import confetti from 'canvas-confetti';
+
+// Exact choreography scroll progress coordinates for each narrative chapter
+const CHAPTER_PROGRESS_TARGETS = [
+  0.00,  // 00: WATCH (Launch)
+  0.11,  // 01: FINISHES (Case & Satin)
+  0.20,  // 02: DIAL (Quad Complications & Tourbillon)
+  0.28,  // 03: CASEBACK (Flat Engraved Steel)
+  0.375, // 04: EXPLODED (Deconstructed Calibre)
+  0.45,  // 05: HEART (Isolated Mechanical Heart)
+  0.535, // 06: MOVEMENT (Automatic Calibre Kinetic)
+  0.62,  // 07: CONTOURS (Macro Dial & Bevels)
+  0.70,  // 08: PROFILE (Slim 90° Silhouette)
+  0.82   // 09: STUDIO (Interactive 3D Atelier)
+];
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Digital Chronometer Countdown Loader (23:59 -> 00:00)
@@ -10,25 +29,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const stopwatchMain = document.getElementById('stopwatch-main');
   const stopwatchMs = document.getElementById('stopwatch-ms');
 
-  const COUNTDOWN_DURATION = 1250; // smooth continuous 1.25s countdown
+  const COUNTDOWN_DURATION = 1150;
   const startTime = performance.now();
-  const startSec = 23 * 60 + 59; // 1439 total units
+  const startSec = 23 * 60 + 59;
 
   function updateStopwatch(now) {
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / COUNTDOWN_DURATION, 1);
 
-    // Strictly linear progression: zero stalls or hesitation in the middle
     const current = Math.max(0, (1 - progress) * startSec);
     const m = Math.floor(current / 60);
     const s = Math.floor(current % 60);
     const ms = progress >= 1 ? 0 : Math.floor((1 - (progress * 24) % 1) * 99);
 
-    const timeStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    const msStr = `:${String(ms).padStart(2, '0')}`;
-
-    if (stopwatchMain) stopwatchMain.textContent = timeStr;
-    if (stopwatchMs) stopwatchMs.textContent = msStr;
+    if (stopwatchMain) stopwatchMain.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (stopwatchMs) stopwatchMs.textContent = `:${String(ms).padStart(2, '0')}`;
 
     if (progress < 1) {
       requestAnimationFrame(updateStopwatch);
@@ -36,9 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         if (loader) loader.classList.add('is--hidden');
         document.body.classList.add('hero-revealed');
-        // Trigger initial hero counters
         document.querySelectorAll('.hero-metrics-ribbon .counter-number').forEach(el => animateNumber(el));
-      }, 100);
+      }, 90);
     }
   }
   requestAnimationFrame(updateStopwatch);
@@ -51,25 +65,28 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Three.js Watch Viewer failed to initialize:', err);
   }
 
-  // 3. Connect Sound Toggle (Synthesized 28,800 A/h Escapement)
+  // 3. Connect Sound Toggle (Synthesized 28,800 vph Swiss Lever Escapement)
   const navSoundBtn = document.getElementById('nav-sound-btn');
   const soundIcon = document.getElementById('sound-icon');
   const soundLabel = document.getElementById('sound-label');
-  if (navSoundBtn) {
-    navSoundBtn.addEventListener('click', () => {
-      const isSoundOn = soundEngine.toggleMute();
-      navSoundBtn.classList.toggle('is--active', isSoundOn);
-      if (soundIcon) soundIcon.textContent = isSoundOn ? '🔊' : '🔇';
-      if (soundLabel) soundLabel.textContent = isSoundOn ? 'Escapement ON' : 'Sound OFF';
-    });
+
+  function toggleSound() {
+    const isSoundOn = soundEngine.toggleMute();
+    if (navSoundBtn) navSoundBtn.classList.toggle('is--active', isSoundOn);
+    if (soundIcon) soundIcon.textContent = isSoundOn ? '🔊' : '🔇';
+    if (soundLabel) soundLabel.textContent = isSoundOn ? 'Escapement ON' : 'Sound OFF';
   }
+  navSoundBtn?.addEventListener('click', toggleSound);
 
   // 4. Render Floating HUD Edition Buttons
   let activeEdition = WATCH_EDITIONS[0];
+  let activeStrapType = 'metal';
+  let activeTimeSpeed = 1;
+
   const hudEditionsContainer = document.getElementById('hud-editions-container');
   if (hudEditionsContainer) {
     hudEditionsContainer.innerHTML = WATCH_EDITIONS.map((ed, idx) => `
-      <button class="hud-edition-pill ${idx === 0 ? 'is--active' : ''}" data-edition-id="${ed.id}">
+      <button class="hud-edition-pill ${idx === 0 ? 'is--active' : ''}" data-edition-id="${ed.id}" title="${ed.name} (${ed.price})">
         <span class="edition-swatch" style="background-color: ${ed.dialColor}; border-color: ${ed.caseColor}"></span>
         <span>${ed.id.toUpperCase()}</span>
       </button>
@@ -78,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hudEditionsContainer.querySelectorAll('.hud-edition-pill').forEach(btn => {
       const id = btn.getAttribute('data-edition-id');
       btn.addEventListener('click', () => {
+        soundEngine.playRatchet();
         selectEdition(id);
       });
       btn.addEventListener('mouseenter', () => {
@@ -89,24 +107,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Connect Exploded View Toggle & Layer Shelf
+  // 5. Connect Exploded View Toggle
   const explodeBtn = document.getElementById('hud-explode-btn');
   const explodeBtnText = document.getElementById('explode-btn-text');
-  const dossierCard = document.getElementById('layer-dossier-card');
 
-  if (explodeBtn && viewer) {
-    explodeBtn.addEventListener('click', () => {
-      const isExploded = viewer.toggleExploded();
-      explodeBtn.classList.toggle('is--active', isExploded);
-      document.body.classList.toggle('is--exploded', isExploded);
-      if (explodeBtnText) {
-        explodeBtnText.textContent = isExploded ? 'Assemble Watch' : 'Explode Calibre';
-      }
-      if (!isExploded && dossierCard) {
-        dossierCard.classList.remove('is--visible');
-      }
-    });
+  function toggleExplode() {
+    if (!viewer) return;
+    const isExploded = viewer.toggleExploded();
+    soundEngine.playRatchet();
+    explodeBtn?.classList.toggle('is--active', isExploded);
+    document.body.classList.toggle('is--exploded', isExploded);
+    if (explodeBtnText) {
+      explodeBtnText.textContent = isExploded ? 'Assemble Watch' : 'Explode Calibre';
+    }
   }
+  explodeBtn?.addEventListener('click', toggleExplode);
 
   // 5B. Exploded Labels Bar interactions
   document.querySelectorAll('.exploded-label-item').forEach(item => {
@@ -119,35 +134,107 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-
-  // 6. Connect Night / Super-LumiNova Lume Toggle
+  // 6. Connect Night / Super-LumiNova® Grade X1 Toggle
   const hudLumeBtn = document.getElementById('hud-lume-btn');
   const navLumeBtn = document.getElementById('nav-lume-btn');
 
   function toggleLume() {
     if (!viewer) return;
     const isNight = viewer.toggleNightLume();
+    soundEngine.playClick(isNight ? 420 : 680, 0.035);
     document.body.classList.toggle('is--night-mode', isNight);
     if (hudLumeBtn) hudLumeBtn.classList.toggle('is--active', isNight);
     if (navLumeBtn) {
       navLumeBtn.classList.toggle('is--active', isNight);
-      navLumeBtn.querySelector('.lume-label').textContent = isNight ? 'Studio Mode' : 'Lume Mode';
+      const lbl = navLumeBtn.querySelector('.lume-label');
+      if (lbl) lbl.textContent = isNight ? 'Studio Mode' : 'Lume Mode';
     }
   }
-
   hudLumeBtn?.addEventListener('click', toggleLume);
   navLumeBtn?.addEventListener('click', toggleLume);
 
+  // 6B. Connect Live Strap Switcher (316L Cold-Forged Steel Bracelet ↔ Hand-Stitched Artisanal Leather)
+  const hudStrapBtn = document.getElementById('hud-strap-btn');
+  const strapBtnText = document.getElementById('strap-btn-text');
+  const telemetryStrapVal = document.getElementById('telemetry-strap-val');
+
+  function toggleStrap() {
+    if (!viewer) return;
+    activeStrapType = activeStrapType === 'metal' ? 'leather' : 'metal';
+    viewer.setStrapType(activeStrapType);
+    hudStrapBtn?.classList.toggle('is--active', activeStrapType === 'leather');
+    if (strapBtnText) {
+      strapBtnText.textContent = activeStrapType === 'metal' ? '316L Bracelet' : 'French Leather';
+    }
+    if (telemetryStrapVal) {
+      telemetryStrapVal.textContent = activeStrapType === 'metal' ? '316L Steel' : 'Calfskin';
+    }
+  }
+  hudStrapBtn?.addEventListener('click', toggleStrap);
+
+  // 6C. Connect Horological Time-Warp Speed Controls (1x Live / 60x Demo / 3600x Astro)
+  const telemetryFreqVal = document.getElementById('telemetry-freq-val');
+  document.querySelectorAll('.hud-speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const speed = parseInt(btn.getAttribute('data-speed') || '1', 10);
+      activeTimeSpeed = speed;
+      document.querySelectorAll('.hud-speed-btn').forEach(b => b.classList.remove('is--active'));
+      btn.classList.add('is--active');
+      soundEngine.playClick(speed === 1 ? 520 : (speed === 60 ? 740 : 960), 0.03);
+      if (viewer && viewer.setTimeSpeed) {
+        viewer.setTimeSpeed(speed);
+      }
+      if (telemetryFreqVal) {
+        telemetryFreqVal.textContent = speed === 1 ? '28,800 vph' : (speed === 60 ? '60× DEMO' : '3600× ASTRO');
+      }
+    });
+  });
+
+  // 6D. Live 3D Caseback Laser Engraving (Two-way sync between Studio HUD & Reserve Form)
+  const hudEngravingInput = document.getElementById('hud-engraving-input');
+  const reserveEngravingInput = document.getElementById('caseback-engraving');
+
+  function syncEngraving(value, source) {
+    const clean = (value || '').slice(0, 18);
+    if (source !== 'hud' && hudEngravingInput && hudEngravingInput.value !== clean) {
+      hudEngravingInput.value = clean;
+    }
+    if (source !== 'reserve' && reserveEngravingInput && reserveEngravingInput.value !== clean) {
+      reserveEngravingInput.value = clean;
+    }
+    if (viewer && viewer.setCustomEngraving) {
+      viewer.setCustomEngraving(clean);
+    }
+    soundEngine.playLaserEtch();
+  }
+
+  hudEngravingInput?.addEventListener('focus', () => {
+    // Flip watch smoothly to flat engraved caseback so user watches their initials etch live!
+    if (viewer && viewer.setPresetView) {
+      viewer.setPresetView('back');
+      document.querySelectorAll('.hud-angle-btn').forEach(b => {
+        b.classList.toggle('is--active', b.getAttribute('data-angle') === 'back');
+      });
+    }
+  });
+  hudEngravingInput?.addEventListener('input', (e) => syncEngraving(e.target.value, 'hud'));
+  reserveEngravingInput?.addEventListener('input', (e) => syncEngraving(e.target.value, 'reserve'));
+
   // 7. Connect Camera Preset Angle Buttons
+  function setCameraPreset(angle) {
+    document.querySelectorAll('.hud-angle-btn').forEach(b => {
+      b.classList.toggle('is--active', b.getAttribute('data-angle') === angle);
+    });
+    soundEngine.playClick(620, 0.03);
+    if (viewer && viewer.setPresetView) {
+      viewer.setPresetView(angle);
+    }
+  }
+
   document.querySelectorAll('.hud-angle-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.hud-angle-btn').forEach(b => b.classList.remove('is--active'));
-      btn.classList.add('is--active');
-      soundEngine?.playClick(620, 0.03);
       const angle = btn.getAttribute('data-angle');
-      if (viewer && viewer.setPresetView) {
-        viewer.setPresetView(angle);
-      }
+      if (angle) setCameraPreset(angle);
     });
   });
 
@@ -155,114 +242,129 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.hud-angle-btn').forEach(b => b.classList.remove('is--active'));
   });
 
-  // 8. Render Component Weights Matrix (Model 146GR Architecture)
-  const weightsMatrix = document.getElementById('weights-rows-matrix');
-  if (weightsMatrix) {
-    weightsMatrix.innerHTML = COMPONENT_WEIGHTS.map(item => `
-      <div class="weight-row-item" data-component-id="${item.id}">
-        <div class="wr-left">
-          <span class="wr-plus">+</span>
-          <span class="wr-name">${item.name}</span>
+  // 8. Populate Dossier Section 04: Four Distinct Metallurgy Editions (#editions-cards-container)
+  const editionsCardsContainer = document.getElementById('editions-cards-container');
+  if (editionsCardsContainer) {
+    editionsCardsContainer.innerHTML = WATCH_EDITIONS.map((ed, idx) => `
+      <article class="edition-card ${idx === 0 ? 'is--selected' : ''} scroll-reveal stagger-${idx + 1}" data-edition-id="${ed.id}">
+        <div>
+          <div class="edition-badge-bar">
+            <span class="mono-key">REF. A3016-0${idx + 1}</span>
+            <div class="edition-swatch-cluster">
+              <span class="edition-color-pip" style="background: ${ed.caseColor};" title="Case Alloy"></span>
+              <span class="edition-color-pip" style="background: ${ed.dialColor}; border-color: ${ed.accentColor};" title="Dial Finish"></span>
+            </div>
+          </div>
+          <h3 class="edition-title">${ed.name.replace(/^\d+\.\s*/, '')}</h3>
+          <p class="edition-subtitle">${ed.subtitle}</p>
+          <p class="edition-desc">${ed.description}</p>
         </div>
-        <div class="wr-mid">
-          <span class="wr-index">${item.index}</span>
-          <span class="wr-cat">${item.category}</span>
-        </div>
-        <div class="wr-right">
-          <span class="wr-weight">${item.weight} gr</span>
-        </div>
-      </div>
-    `).join('');
-
-    weightsMatrix.querySelectorAll('.weight-row-item').forEach(row => {
-      const compId = row.getAttribute('data-component-id');
-      row.addEventListener('click', () => {
-        weightsMatrix.querySelectorAll('.weight-row-item').forEach(r => r.classList.remove('is--active'));
-        row.classList.add('is--active');
-        soundEngine.playClick(650, 0.03);
-        if (viewer && viewer.focusComponent) {
-          viewer.focusComponent(compId);
-        }
-      });
-      row.addEventListener('mouseenter', () => {
-        if (viewer && viewer.focusComponent) {
-          viewer.focusComponent(compId);
-        }
-      });
-    });
-  }
-
-  // 9. Render Model 146GR Swatches Bar
-  const m146SwatchesBar = document.getElementById('m146-swatches-bar');
-  const m146ActiveColor = document.getElementById('m146-active-color');
-  if (m146SwatchesBar) {
-    m146SwatchesBar.innerHTML = WATCH_EDITIONS.map((ed, idx) => `
-      <button class="m146-swatch-btn ${idx === 0 ? 'is--active' : ''}" data-edition-id="${ed.id}" title="${ed.name}">
-        <span class="m146-pip" style="background: ${ed.caseColor}; border-color: ${ed.bezelColor};"></span>
-      </button>
-    `).join('');
-
-    m146SwatchesBar.querySelectorAll('.m146-swatch-btn').forEach(btn => {
-      const id = btn.getAttribute('data-edition-id');
-      btn.addEventListener('click', () => {
-        m146SwatchesBar.querySelectorAll('.m146-swatch-btn').forEach(b => b.classList.remove('is--active'));
-        btn.classList.add('is--active');
-        selectEdition(id);
-        if (m146ActiveColor) {
-          m146ActiveColor.textContent = activeEdition.name.replace(/^\d+\.\s*/, '');
-        }
-      });
-    });
-  }
-
-  // 10. Render Four-Model Lineup Row ("FS-60P")
-  const lineupRow = document.getElementById('lineup-watches-row');
-  if (lineupRow) {
-    lineupRow.innerHTML = WATCH_EDITIONS.map((ed, idx) => `
-      <div class="lineup-watch-card ${idx === 0 ? 'is--selected' : ''}" data-lineup-edition="${ed.id}">
-        <div class="lw-thumb-stage" style="background: radial-gradient(circle, ${ed.caseColor}26 0%, transparent 70%);">
-          <div class="lw-mini-watch-render" style="border-color: ${ed.caseColor};">
-            <div class="lw-mini-dial" style="background: ${ed.dialColor};">
-              <div class="lw-mini-tourbillon" style="border-color: ${ed.accentColor};"></div>
+        <div>
+          <div class="edition-meta-strip">
+            <span>DIAL: ${ed.dialName}</span>
+            <span>LUME: GRADE X1</span>
+          </div>
+          <div class="edition-price-row">
+            <span class="edition-price">${ed.price}</span>
+            <div class="edition-card-actions">
+              <button type="button" class="btn-inspect-3d" data-inspect-edition="${ed.id}">Inspect 3D</button>
+              <button type="button" class="btn-select-edition">${idx === 0 ? 'Selected' : 'Select'}</button>
             </div>
           </div>
         </div>
-        <div class="lw-meta">
-          <span class="lw-badge">0${idx + 1} / METALLURGY</span>
-          <h4 class="lw-title">${ed.name.replace(/^\d+\.\s*/, '')}</h4>
-          <span class="lw-price">${ed.price}</span>
-        </div>
-        <button class="lw-select-btn">${idx === 0 ? 'Active Model' : 'Select'}</button>
-      </div>
+      </article>
     `).join('');
 
-    lineupRow.querySelectorAll('.lineup-watch-card').forEach(card => {
-      const id = card.getAttribute('data-lineup-edition');
-      card.addEventListener('click', () => {
-        lineupRow.querySelectorAll('.lineup-watch-card').forEach(c => {
-          c.classList.remove('is--selected');
-          const b = c.querySelector('.lw-select-btn');
-          if (b) b.textContent = 'Select';
-        });
-        card.classList.add('is--selected');
-        const b = card.querySelector('.lw-select-btn');
-        if (b) b.textContent = 'Active Model';
-
-        soundEngine.playClick(580, 0.04);
+    editionsCardsContainer.querySelectorAll('.edition-card').forEach(card => {
+      const id = card.getAttribute('data-edition-id');
+      card.addEventListener('click', (e) => {
+        const isInspect = e.target.closest('[data-inspect-edition]');
+        soundEngine.playRatchet();
         selectEdition(id);
+        if (isInspect && viewer) {
+          viewer.scrollToProgress(0.82);
+        }
+      });
+      card.addEventListener('mouseenter', () => {
+        if (viewer) viewer.previewEdition(id);
+      });
+      card.addEventListener('mouseleave', () => {
+        if (viewer) viewer.restoreEdition();
       });
     });
   }
 
-  const lineupSelectBtn = document.getElementById('lineup-select-btn');
-  if (lineupSelectBtn) {
-    lineupSelectBtn.addEventListener('click', () => {
-      const reserveEl = document.getElementById('reserve');
-      if (reserveEl) reserveEl.scrollIntoView({ behavior: 'smooth' });
+  // 9. Populate Dossier Section 06: Complete Technical Specifications Table (#specs-table-container)
+  const specsTableContainer = document.getElementById('specs-table-container');
+  if (specsTableContainer) {
+    specsTableContainer.innerHTML = TECHNICAL_SPECIFICATIONS.map((spec) => `
+      <div class="specs-row">
+        <span class="specs-label">${spec.label}</span>
+        <span class="specs-value">${spec.value}</span>
+      </div>
+    `).join('');
+  }
+
+  // 10. Populate Interactive 146g Calibre Mass Architecture (#mass-breakdown-container)
+  const massContainer = document.getElementById('mass-breakdown-container');
+  if (massContainer) {
+    const maxWeight = Math.max(...COMPONENT_WEIGHTS.map(c => c.weight));
+    massContainer.innerHTML = COMPONENT_WEIGHTS.map((comp) => {
+      const pctOfMax = Math.round((comp.weight / maxWeight) * 100);
+      const pctOfTotal = ((comp.weight / TOTAL_WEIGHT_GRAMS) * 100).toFixed(1);
+      return `
+        <button type="button" class="mass-row-btn" data-component-id="${comp.id}" title="Click to inspect ${comp.name} in 3D Studio">
+          <div class="mass-row-top">
+            <div class="mass-row-title-wrap">
+              <span class="mass-row-idx">${comp.index}</span>
+              <span class="mass-row-name">${comp.name}</span>
+              <span class="mass-row-cat">${comp.category}</span>
+            </div>
+            <div class="mass-row-weight-wrap">
+              <span class="mass-row-pct">${pctOfTotal}%</span>
+              <span class="mass-row-grams">${comp.weight}g</span>
+            </div>
+          </div>
+          <div class="mass-bar-track">
+            <span class="mass-bar-fill" style="width: ${pctOfMax}%"></span>
+          </div>
+          <p class="mass-row-desc">${comp.desc}</p>
+        </button>
+      `;
+    }).join('');
+
+    const componentFocusMap = {
+      dial: 'dial',
+      hands: 'hands',
+      crystal: 'crystal',
+      bezel: 'bezel',
+      lugs: 'case',
+      strap: 'strap',
+      buckle: 'clasp',
+      crown: 'crown',
+      caseback: 'clasp',
+      movement: 'movement'
+    };
+
+    massContainer.querySelectorAll('.mass-row-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const compId = btn.getAttribute('data-component-id');
+        soundEngine.playClick(640, 0.03);
+        if (viewer) {
+          viewer.scrollToProgress(0.82);
+          setTimeout(() => {
+            if (compId === 'caseback') {
+              viewer.setPresetView('back');
+            } else {
+              viewer.focusComponent(componentFocusMap[compId] || compId);
+            }
+          }, 420);
+        }
+      });
     });
   }
 
-  // 11. Helper: Synchronize Edition Selection Across UI & 3D Model
+  // 11. Helper: Synchronize Edition Selection Across HUD, Dossier Cards, Header & Reserve Form
   function selectEdition(editionId) {
     const found = WATCH_EDITIONS.find(e => e.id === editionId);
     if (!found) return;
@@ -275,10 +377,13 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.classList.toggle('is--active', btn.getAttribute('data-edition-id') === editionId);
     });
 
-    // Update Model 146 color tag
-    if (m146ActiveColor) {
-      m146ActiveColor.textContent = found.name.replace(/^\d+\.\s*/, '');
-    }
+    // Update Dossier Edition Cards
+    document.querySelectorAll('.edition-card').forEach(card => {
+      const isMatch = card.getAttribute('data-edition-id') === editionId;
+      card.classList.toggle('is--selected', isMatch);
+      const selectBtn = card.querySelector('.btn-select-edition');
+      if (selectBtn) selectBtn.textContent = isMatch ? 'Selected' : 'Select';
+    });
 
     // Update Header & Reserve Drawer Price / Names
     const headerPrice = document.getElementById('header-price');
@@ -301,28 +406,31 @@ document.addEventListener('DOMContentLoaded', () => {
   if (reserveForm) {
     reserveForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const engravingInput = document.getElementById('caseback-engraving');
-      const engravingVal = engravingInput?.value.trim() || 'NONE';
+      const engravingVal = reserveEngravingInput?.value.trim() || 'STANDARD';
+      const wristVal = document.getElementById('wrist-size')?.value || '175';
+      const strapLabel = activeStrapType === 'metal' ? '316L Surgical Bracelet' : 'French-Stitched Artisanal Leather';
 
-      const randomSerial = `SN-60P-${Math.floor(1000 + Math.random() * 9000)}`;
+      const randomSerial = `SN-A3016-NP-${Math.floor(1000 + Math.random() * 9000)}`;
       if (modalSerialCode) modalSerialCode.textContent = randomSerial;
       if (modalSummaryText) {
         modalSummaryText.innerHTML = `
-          Your commission for <strong>${activeEdition.name}</strong> (${activeEdition.price}) has been prioritized in atelier queue. 
+          Your commission for <strong>FLUIDIC A3016 — ${activeEdition.name.replace(/^\d+\.\s*/, '')}</strong> (${activeEdition.price})
+          with <strong>${strapLabel}</strong> (${wristVal} mm fit) has been prioritized in our atelier log.
           Caseback Engraving: <em>"${engravingVal}"</em>.
         `;
       }
 
       if (orderModal) orderModal.classList.add('is--open');
+      soundEngine.playRatchet();
 
       try {
         confetti({
-          particleCount: 60,
-          spread: 70,
+          particleCount: 65,
+          spread: 72,
           origin: { y: 0.6 },
-          colors: ['#0A0A0C', '#0284C7', '#E2E8F0', '#38BDF8']
+          colors: ['#0A0A0C', '#0284C7', '#E2E8F0', '#38BDF8', '#D4AF37']
         });
-      } catch { }
+      } catch {}
     });
   }
 
@@ -332,48 +440,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
   modalClose?.addEventListener('click', closeModal);
   modalDismissBtn?.addEventListener('click', closeModal);
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && orderModal?.classList.contains('is--open')) {
-      closeModal();
-    }
+  orderModal?.addEventListener('click', (e) => {
+    if (e.target === orderModal) closeModal();
   });
 
-  // 13. Connect Timeline Step Navigation (10 Stages ending in Interactive Studio)
-  const targetIds = [
-    'story-launch',
-    'story-identity',
-    'story-dial',
-    'story-movement',
-    'story-exploded',
-    'story-heart',
-    'story-kinetic',
-    'story-contours',
-    'story-slim',
-    'story-studio'
-  ];
+  // 13. Synchronized Navigation: Top Navbar, Footer Chapters, and Vertical Timeline Tracker
+  document.querySelectorAll('[data-scroll-target]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const targetProgress = parseFloat(link.getAttribute('data-scroll-target'));
+      if (!Number.isNaN(targetProgress) && viewer) {
+        e.preventDefault();
+        soundEngine.playClick(560, 0.025);
+        viewer.scrollToProgress(targetProgress);
+      }
+    });
+  });
 
   document.querySelectorAll('.timeline-step').forEach(step => {
     step.style.pointerEvents = 'auto';
     step.style.cursor = 'pointer';
     step.addEventListener('click', () => {
       const stepIdx = parseInt(step.getAttribute('data-step') || '0', 10);
-      const targetId = targetIds[stepIdx];
-      const el = document.getElementById(targetId);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      const targetProgress = CHAPTER_PROGRESS_TARGETS[stepIdx];
+      if (typeof targetProgress === 'number' && viewer) {
+        soundEngine.playClick(580 + stepIdx * 24, 0.025);
+        viewer.scrollToProgress(targetProgress);
+      }
     });
   });
 
-  // 14. Intersection Observer for Scroll Reveals & Counters
+  // 14. Studio Keyboard Shortcuts (Ignored while typing in inputs)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && orderModal?.classList.contains('is--open')) {
+      closeModal();
+      return;
+    }
+
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    const key = e.key.toLowerCase();
+    if (key === 'e') {
+      toggleExplode();
+    } else if (key === 'l') {
+      toggleLume();
+    } else if (key === 'b') {
+      toggleStrap();
+    } else if (key === 's') {
+      toggleSound();
+    } else if (key === 'r') {
+      setCameraPreset('angle');
+    } else if (key >= '1' && key <= '4') {
+      const ed = WATCH_EDITIONS[parseInt(key, 10) - 1];
+      if (ed) {
+        soundEngine.playRatchet();
+        selectEdition(ed.id);
+      }
+    }
+  });
+
+  // 15. Live Swiss Chronometer Beat Oscilloscope (28,800 vph / 4 Hz Acoustic Waveform)
+  initBeatOscilloscope(() => activeTimeSpeed);
+
+  // 16. Intersection Observer for Scroll Reveals & Counters
   initScrollAnimations();
 
-  // 15. Universal Hover Effects (Magnetic Buttons, Custom Cursor)
+  // 17. Universal Hover Effects (Magnetic Buttons, Custom Cursor)
   initHoverEffects();
 
-  // 16. Subtle Parallax for Hero Elements
+  // 18. Subtle Parallax for Hero Elements
   initHeroParallax();
 
-  // 17. Synchronize UI visibility with story completion
+  // 19. Synchronize UI visibility with story completion
   function handleScrollUI() {
     const narrativeEl = document.getElementById('scrolly-narrative');
     const containerHeight = narrativeEl ? narrativeEl.offsetHeight : document.documentElement.scrollHeight;
@@ -385,6 +523,75 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', handleScrollUI, { passive: true });
   handleScrollUI();
 });
+
+// Live 60fps Timegrapher Oscilloscope Canvas (Visualizes 4Hz / 8 Beats/Sec Escapement Impulses)
+function initBeatOscilloscope(getTimeSpeed) {
+  const canvas = document.getElementById('beat-oscilloscope');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const midY = h / 2;
+
+  function draw(now) {
+    requestAnimationFrame(draw);
+
+    // Only paint when Interactive Studio telemetry panel is actually visible (saves CPU/GPU during narrative)
+    if (!document.body.classList.contains('story-completed')) return;
+
+    const isNight = document.body.classList.contains('is--night-mode') || document.body.classList.contains('is--dark-void');
+    const speed = getTimeSpeed ? getTimeSpeed() : 1;
+    const beatHz = speed === 1 ? 8 : (speed <= 60 ? 16 : 24);
+    const tSec = now * 0.001;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle timegrapher baseline grid
+    ctx.strokeStyle = isNight ? 'rgba(56, 189, 248, 0.14)' : 'rgba(10, 10, 12, 0.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, midY);
+    ctx.lineTo(w, midY);
+    ctx.stroke();
+
+    // Flowing Swiss lever escapement impulse trace
+    ctx.beginPath();
+    ctx.strokeStyle = isNight ? '#38BDF8' : '#0284C7';
+    ctx.lineWidth = 1.5;
+
+    for (let x = 0; x < w; x++) {
+      const sampleTime = tSec - ((w - x) / w) * 0.65;
+      const cycle = ((sampleTime * beatHz) % 1 + 1) % 1;
+      let amp = 0;
+
+      // 3-transient Swiss lever impulse shape: unlock spike -> impulse strike -> damped pallet drop
+      if (cycle < 0.08) {
+        amp = Math.sin((cycle / 0.08) * Math.PI) * 0.42;
+      } else if (cycle < 0.22) {
+        const local = (cycle - 0.08) / 0.14;
+        amp = Math.sin(local * Math.PI * 3.5) * Math.exp(-local * 3.6) * 0.95;
+      } else if (cycle < 0.34) {
+        const local = (cycle - 0.22) / 0.12;
+        amp = -Math.sin(local * Math.PI * 2.0) * Math.exp(-local * 4.5) * 0.35;
+      }
+
+      const y = midY - amp * (h * 0.42);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Bright scanning head dot
+    ctx.fillStyle = isNight ? '#7DD3FC' : '#0284C7';
+    ctx.beginPath();
+    ctx.arc(w - 2, midY, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(draw);
+}
 
 // Scroll Reveal & Story Step Active State Engine
 function initScrollAnimations() {
@@ -411,7 +618,6 @@ function initScrollAnimations() {
 
   revealElements.forEach(el => observer.observe(el));
 
-  // Story step observer for individual directional animations
   const storyStepClasses = {
     'story-identity': 'step-identity-active',
     'story-dial':     'step-dial-active',
@@ -454,22 +660,17 @@ function animateNumber(el) {
   const target = parseFloat(el.dataset.target) || 0;
   const format = el.dataset.format;
   const suffix = el.dataset.suffix || '';
-  const duration = 1400; // ms
+  const duration = 1400;
   const startTime = performance.now();
 
   function updateCount(currentTime) {
     const elapsed = currentTime - startTime;
     const progress = Math.min(elapsed / duration, 1);
-
-    // Ease Out Cubic
     const ease = 1 - Math.pow(1 - progress, 3);
     const currentVal = Math.floor(target * ease);
 
     let displayStr = currentVal.toString();
-    if (format === 'comma') {
-      displayStr = currentVal.toLocaleString();
-    }
-
+    if (format === 'comma') displayStr = currentVal.toLocaleString();
     el.textContent = displayStr + suffix;
 
     if (progress < 1) {
@@ -500,7 +701,7 @@ function initHeroParallax() {
       editorial.style.transform = `translate3d(${normX * 6}px, ${normY * 4}px, 0)`;
     }
     if (hud) {
-      hud.style.transform = `translate3d(calc(-50% + ${normX * 8}px), ${normY * 5}px, 0)`;
+      hud.style.transform = `translate3d(calc(-50% + ${normX * 5}px), ${normY * 3}px, 0)`;
     }
     if (astrolabe) {
       astrolabe.style.transform = `translate3d(${normX * 14}px, ${normY * 10}px, 0) rotateX(${-normY * 4}deg) rotateY(${normX * 4}deg)`;

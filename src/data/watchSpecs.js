@@ -161,7 +161,7 @@ export const EDITORIAL_CARDS = [
 ];
 
 export const TECHNICAL_SPECIFICATIONS = [
-  { label: "Manufacture & Calibre", value: "ALUNA Calibre FS-60P / A3016 In-House Automatic" },
+  { label: "Manufacture & Calibre", value: "FLUIDIC Calibre FS-60P / A3016 In-House Automatic" },
   { label: "Origin", value: "Handcrafted & Regulated in Nepal" },
   { label: "Frequency", value: "28,800 A/h (4 Hz / 8 Beats per Second)" },
   { label: "Power Reserve", value: "48 Hours Extended Reserve" },

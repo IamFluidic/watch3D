@@ -5,5 +5,14 @@ export default defineConfig({
     port: 3000,
     open: false,
     host: true
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-three': ['three']
+        }
+      }
+    }
   }
 });

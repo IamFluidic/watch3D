@@ -169,22 +169,28 @@ export function create3DWatch(edition) {
       envMapIntensity: 2.0
     }),
     lume: new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: new THREE.Color(edition.lumeColor),
-      emissiveIntensity: 0.0, // Switched on in night mode
-      roughness: 0.4
+      color: 0xf8fafc,
+      emissive: new THREE.Color(edition.lumeColor || '#38BDF8'),
+      emissiveIntensity: 0.08, // Subtle daylight charge; erupts in Super-LumiNova Night Mode
+      roughness: 0.25,
+      metalness: 0.05
     }),
     sapphire: new THREE.MeshPhysicalMaterial({
-      color: 0xf0f6ff,
+      color: 0xeef5ff,
       transparent: true,
-      opacity: 0.12,
-      roughness: 0.015,
-      metalness: 0.05,
-      reflectivity: 0.95,
+      opacity: 0.14,
+      roughness: 0.012,
+      metalness: 0.04,
+      reflectivity: 1.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
+      clearcoatRoughness: 0.015,
+      iridescence: 0.45,
+      iridescenceIOR: 1.38,
+      iridescenceThicknessRange: [180, 380],
       ior: 1.77,
-      transmission: 0.92,
+      specularIntensity: 1.0,
+      specularColor: new THREE.Color(0xcce6ff),
+      envMapIntensity: 2.2,
       depthWrite: false, // Critical: never obscure hands or dial in depth buffer
       side: THREE.FrontSide
     }),
@@ -292,18 +298,44 @@ export function create3DWatch(edition) {
   };
 
   // -------------------------------------------------------------
-  // 1. SAPPHIRE CRYSTAL LAYER (Ultra-Clear Dual Domed Synthetic Sapphire)
+  // 1. SAPPHIRE CRYSTAL LAYER (Physically Lathed Dual-Domed Synthetic Sapphire)
+  // True spherical-cap dome with chamfered edge catches sweeping studio highlights & blue AR sheen
   // -------------------------------------------------------------
-  const sapphireGeom = new THREE.CircleGeometry(2.35, 64);
+  // Order points from outer gasket rim UP to apex so LatheGeometry front normals face outward (+Z)
+  const domePoints = [];
+  const domeRadius = 2.345;
+  const domeHeight = 0.165;
+  const domeSteps = 20;
+  domePoints.push(new THREE.Vector2(domeRadius, -0.012));
+  for (let i = domeSteps; i >= 0; i--) {
+    const t = i / domeSteps; // 1 = outer bevel rim, 0 = center apex
+    const r = t * domeRadius;
+    const y = domeHeight * Math.cos(t * Math.PI * 0.5) * (1 - 0.12 * Math.pow(t, 4));
+    domePoints.push(new THREE.Vector2(r, y));
+  }
+
+  const sapphireGeom = new THREE.LatheGeometry(domePoints, 72);
+  sapphireGeom.rotateX(Math.PI / 2); // Orient dome apex toward +Z (viewer)
   const sapphireMesh = new THREE.Mesh(sapphireGeom, materials.sapphire);
-  sapphireMesh.position.z = 0.28;
+  sapphireMesh.position.z = 0.27;
   layerSapphire.add(sapphireMesh);
 
-  // Subtle steel retention rim seated neatly on the sapphire edge (never colliding with bezel hole at r=2.36)
-  const rimGeom = new THREE.TorusGeometry(2.345, 0.010, 16, 64);
+  // Subtle steel retention rim & anti-reflective sapphire bevel glint ring
+  const rimGeom = new THREE.TorusGeometry(2.345, 0.012, 16, 72);
   const rimMesh = new THREE.Mesh(rimGeom, materials.case);
-  rimMesh.position.z = 0.28;
+  rimMesh.position.z = 0.27;
   layerSapphire.add(rimMesh);
+
+  const arEdgeMat = new THREE.MeshBasicMaterial({
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.16,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const arEdgeRing = new THREE.Mesh(new THREE.TorusGeometry(2.315, 0.008, 12, 72), arEdgeMat);
+  arEdgeRing.position.z = 0.282;
+  layerSapphire.add(arEdgeRing);
 
 
   // -------------------------------------------------------------
@@ -669,6 +701,26 @@ export function create3DWatch(edition) {
   lapisCapMesh.position.z = 0.024;
   lapisHandGroup.add(lapisCapMesh);
 
+  // Super-LumiNova® Grade X1 inlay strip along the Hour Hand
+  const hourLumeInlay = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.30, 0.006), materials.lume);
+  hourLumeInlay.position.set(0, 0.24, 0.024);
+  lapisHandGroup.add(hourLumeInlay);
+
+  // 12 Super-LumiNova® Hour Pips around the Lapis Subdial perimeter
+  for (let h = 0; h < 12; h++) {
+    const ha = (h * Math.PI * 2) / 12;
+    const isCardinal = (h % 3 === 0);
+    const pipGeom = isCardinal
+      ? new THREE.BoxGeometry(0.022, 0.068, 0.010)
+      : new THREE.CylinderGeometry(0.014, 0.014, 0.010, 10);
+    const pipMesh = new THREE.Mesh(pipGeom, materials.lume);
+    if (!isCardinal) pipMesh.rotation.x = Math.PI / 2;
+    else pipMesh.rotation.z = -ha;
+    const pipR = lapisR - 0.068;
+    pipMesh.position.set(Math.sin(ha) * pipR, Math.cos(ha) * pipR, 0.012);
+    lapisGroup.add(pipMesh);
+  }
+
   lapisGroup.add(lapisHandGroup);
   dialGroup.add(lapisGroup);
 
@@ -748,6 +800,17 @@ export function create3DWatch(edition) {
   }
   minuteRubyCarrier.add(rubyCabochonGroup);
   minuteGroup.add(minuteRubyCarrier);
+
+  // 12 Super-LumiNova® 5-Minute Index Dots along outer Minute Ring rim
+  for (let m = 0; m < 12; m++) {
+    const ma = (m * Math.PI * 2) / 12;
+    const isQuarter = (m % 3 === 0);
+    const dotGeom = new THREE.CylinderGeometry(isQuarter ? 0.020 : 0.012, isQuarter ? 0.020 : 0.012, 0.010, 12);
+    const dotMesh = new THREE.Mesh(dotGeom, materials.lume);
+    dotMesh.rotation.x = Math.PI / 2;
+    dotMesh.position.set(Math.sin(ma) * (minOuterR - 0.032), Math.cos(ma) * (minOuterR - 0.032), 0.014);
+    minuteGroup.add(dotMesh);
+  }
 
   dialGroup.add(minuteGroup);
 
@@ -984,6 +1047,19 @@ export function create3DWatch(edition) {
   secRubyMesh.rotation.x = Math.PI / 2;
   secRubyMesh.position.z = 0.016;
   tourbillonSecondsHand.add(secRubyMesh);
+
+  // Super-LumiNova® Grade X1 luminous tip on 60s Chronometer Needle & 4 cardinal tourbillon pips
+  const secLumeTip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.006), materials.lume);
+  secLumeTip.position.set(0, 0.61, 0.016);
+  tourbillonSecondsHand.add(secLumeTip);
+
+  for (let q = 0; q < 4; q++) {
+    const qa = (q * Math.PI) / 2;
+    const tPip = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.064, 0.010), materials.lume);
+    tPip.rotation.z = -qa;
+    tPip.position.set(Math.sin(qa) * 0.72, Math.cos(qa) * 0.72, 0.016);
+    tourbillonGroup.add(tPip);
+  }
 
   tourbillonGroup.add(tourbillonSecondsHand);
 
@@ -1626,11 +1702,11 @@ export function create3DWatch(edition) {
   layerCase.position.z = -0.05;
 
   // -------------------------------------------------------------
-  // 7. FLAT PLAIN CASEBACK (Engraved "ALUNA" in italic & "A3016")
+  // 7. FLAT PLAIN CASEBACK (Engraved "FLUIDIC" in italic & "A3016")
   // -------------------------------------------------------------
   const casebackGroup = new THREE.Group();
 
-  // Flat plane circular caseback disc with engraved ALUNA and A3016
+  // Flat plane circular caseback disc with engraved FLUIDIC and A3016
   const casebackDiscGeom = new THREE.CircleGeometry(2.35, 64);
   const casebackDiscMesh = new THREE.Mesh(casebackDiscGeom, materials.caseback);
   casebackDiscMesh.rotation.y = Math.PI; // Faces directly backward
@@ -1721,6 +1797,61 @@ export function create3DWatch(edition) {
     { obj: windingGroup,           offsetX:  1.0,  offsetY:  0.15, offsetZ: 0.45 }
   ];
 
+  // GPU Texture Cache per edition to prevent VRAM leaks and eliminate hover stutter
+  let activeEditionRef = edition;
+  let activeStrapType = edition.strapType || 'metal';
+  let currentEngravingText = '';
+  const editionTextureCache = new Map();
+
+  function getCachedEditionTextures(ed) {
+    const key = ed.id;
+    if (editionTextureCache.has(key)) {
+      return editionTextureCache.get(key);
+    }
+    const bundle = {
+      bezel: createBezelTexture(ed),
+      dial: createDialTexture(ed),
+      secondsRing: createSecondsRingTexture(ed),
+      leather: createLeatherTexture(ed)
+    };
+    editionTextureCache.set(key, bundle);
+    return bundle;
+  }
+
+  // Seed cache with initial textures already attached to materials
+  editionTextureCache.set(edition.id, {
+    bezel: materials.bezelInsert.map,
+    dial: materials.dial.map,
+    secondsRing: materials.secondsRing.map,
+    leather: materials.strap.map
+  });
+
+  function applyStrapMaterial(ed, strapType) {
+    activeStrapType = strapType;
+    if (strapType === 'metal') {
+      materials.strap.color.set(ed.caseColor || ed.strapColor);
+      materials.strap.bumpScale = 0.005;
+      materials.strap.metalness = ed.caseMetalness ?? 0.95;
+      materials.strap.roughness = ed.caseRoughness ?? 0.22;
+    } else {
+      // Rich artisanal calfskin leather tone harmonized per metallurgy edition
+      const leatherPalette = {
+        steel: '#1C2331',     // Midnight Admiralty Navy Leather
+        dlc: '#141519',       // Matte Obsidian Calfskin
+        champagne: '#3D2618', // Espresso Saddle Leather
+        rose: '#4A2419'       // Cognac Chestnut Leather
+      };
+      materials.strap.color.set(leatherPalette[ed.id] || '#1E222B');
+      materials.strap.bumpScale = 0.042;
+      materials.strap.metalness = 0.04;
+      materials.strap.roughness = 0.62;
+    }
+    materials.strap.needsUpdate = true;
+    if (braceletController) {
+      braceletController.update({ ...ed, strapType });
+    }
+  }
+
   // Public controllers & animation handles
   return {
     root: watchRoot,
@@ -1778,55 +1909,63 @@ export function create3DWatch(edition) {
     tourbillon: tourbillonCageGroup,
     rotor: layerRotor,
     updateEdition(newEdition) {
+      activeEditionRef = newEdition;
+      const tex = getCachedEditionTextures(newEdition);
+
       materials.case.color.set(newEdition.caseColor);
       materials.case.metalness = newEdition.caseMetalness;
       materials.case.roughness = newEdition.caseRoughness;
 
-      // Update outer bezel ring color to match edition
-      materials.bezelInsert.color.set(0xffffff);
-      materials.bezelInsert.map = createBezelTexture(newEdition);
-      materials.bezelInsert.map.needsUpdate = true;
-      materials.bezelInsert.roughness = newEdition.caseRoughness ?? 0.18;
-      materials.bezelInsert.metalness = newEdition.caseMetalness ?? 0.95;
+      // Preserve deep Damascus slate constellation readability across all editions
+      const bezelTint = newEdition.id === 'dlc' ? 0x1A1E26 : (newEdition.id === 'rose' ? 0x4A3A34 : (newEdition.id === 'champagne' ? 0x4A4434 : 0x2B3342));
+      materials.bezelInsert.color.setHex(bezelTint);
+      materials.bezelInsert.map = tex.bezel;
+      materials.bezelInsert.roughness = 0.46;
+      materials.bezelInsert.metalness = 0.48;
+      materials.bezelInsert.needsUpdate = true;
 
-      materials.caseback.map = createFlatCasebackTexture(newEdition);
-      materials.caseback.map.needsUpdate = true;
+      // Update caseback preserving user's live custom engraving
+      if (materials.caseback.map) materials.caseback.map.dispose();
+      materials.caseback.map = createFlatCasebackTexture(newEdition, currentEngravingText);
+      materials.caseback.metalness = newEdition.caseMetalness ?? 0.95;
+      materials.caseback.needsUpdate = true;
 
-      materials.dial.map = createDialTexture(newEdition);
-      materials.dial.map.needsUpdate = true;
+      materials.dial.map = tex.dial;
+      materials.dial.needsUpdate = true;
 
-      materials.secondsRing.map = createSecondsRingTexture(newEdition);
-      materials.secondsRing.map.needsUpdate = true;
+      materials.secondsRing.map = tex.secondsRing;
+      materials.secondsRing.needsUpdate = true;
 
       materials.hands.color.set(newEdition.handsColor);
       materials.secondsHand.color.set(newEdition.accentColor || '#38BDF8');
       materials.secondsHand.emissive.set(newEdition.accentColor || '#38BDF8');
       materials.lume.emissive.set(newEdition.lumeColor);
 
-      materials.strap.color.set(newEdition.strapColor);
-      materials.strap.map = createLeatherTexture(newEdition);
-      materials.strap.map.needsUpdate = true;
-      if (newEdition.strapType === 'metal') {
-        materials.strap.bumpScale = 0.005;
-        materials.strap.metalness = newEdition.caseMetalness ?? 0.95;
-        materials.strap.roughness = newEdition.caseRoughness ?? 0.22;
-      } else {
-        materials.strap.bumpScale = 0.035;
-        materials.strap.metalness = 0.03;
-        materials.strap.roughness = 0.65;
-      }
+      materials.strap.map = tex.leather;
+      applyStrapMaterial(newEdition, activeStrapType);
 
       if (materials.stitch) {
         materials.stitch.color.set(newEdition.stitchColor || '#FAF5EE');
       }
-
-      if (braceletController) {
-        braceletController.update(newEdition);
-      }
+    },
+    setStrapType(strapType) {
+      applyStrapMaterial(activeEditionRef, strapType);
+      return activeStrapType;
+    },
+    getStrapType() {
+      return activeStrapType;
+    },
+    setCustomEngraving(text) {
+      currentEngravingText = (text || '').trim().slice(0, 18);
+      if (materials.caseback.map) materials.caseback.map.dispose();
+      materials.caseback.map = createFlatCasebackTexture(activeEditionRef, currentEngravingText);
+      materials.caseback.needsUpdate = true;
     },
     setNightLume(enabled) {
-      materials.lume.emissiveIntensity = enabled ? 2.5 : 0.0;
-      materials.secondsHand.emissiveIntensity = enabled ? 1.8 : 0.1;
+      materials.lume.emissiveIntensity = enabled ? 3.8 : 0.08;
+      materials.secondsHand.emissiveIntensity = enabled ? 2.2 : 0.15;
+      materials.rubyGem.emissiveIntensity = enabled ? 1.45 : 0.45;
+      arEdgeMat.opacity = enabled ? 0.34 : 0.16;
     }
   };
 }
@@ -1951,7 +2090,7 @@ function buildBracelet(parentGroup, materials, edition) {
   claspMedallion.position.set(0, 0, -0.15);
   claspGroup.add(claspMedallion);
 
-  // Embossed ALUNA Signature Inscription Plaque on Clasp
+  // Embossed FLUIDIC Signature Inscription Plaque on Clasp
   const claspBrandGeom = new THREE.BoxGeometry(0.85, 0.22, 0.03);
   const claspBrand = new THREE.Mesh(claspBrandGeom, materials.hands);
   claspBrand.position.set(0, 0, -0.18);

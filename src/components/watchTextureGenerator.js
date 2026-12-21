@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Photorealistic Luxury Dial Texture Generator — ALUNA A3016 Nepal
+ * Photorealistic Luxury Dial Texture Generator — FLUIDIC A3016 Nepal
  * - Anthracite/deep charcoal guilloché sunburst dial with radial engraved lines
  * - Hour numerals seated comfortably inside the circle
  * - 12 o'clock: Moonphase complication subdial with silver rim, 60/40/20 markings & moon/stars disc
@@ -421,7 +421,7 @@ export function createDialTexture(edition) {
   ctx.fill();
   ctx.restore();
 
-  // 8. 9 O'CLOCK SUBDIAL & "ALUNA A3016" BRAND EMBLEM
+  // 8. 9 O'CLOCK SUBDIAL & "FLUIDIC A3016" BRAND EMBLEM
   const nineX = cx - 250;
   const nineY = cy;
 
@@ -449,17 +449,17 @@ export function createDialTexture(edition) {
 
   ctx.font = '600 11px "Space Mono", monospace';
   ctx.fillStyle = (edition?.id === 'rose') ? 'rgba(46, 26, 18, 0.7)' : 'rgba(255, 255, 255, 0.7)';
-  ctx.fillText('ALUNA • NEPAL', nineX + 30, nineY + 14);
+  ctx.fillText('FLUIDIC • NEPAL', nineX + 30, nineY + 14);
   ctx.restore();
 
-  // ALUNA Brand Inscription above Moonphase at 12 o'clock
+  // FLUIDIC Brand Inscription above Moonphase at 12 o'clock
   ctx.save();
   ctx.fillStyle = textColor;
   ctx.font = 'italic 700 28px "Cormorant Garamond", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.shadowColor = (edition?.id === 'rose') ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.85)';
   ctx.shadowBlur = 8;
-  ctx.fillText('ALUNA', moonX, moonY - moonR - 16);
+  ctx.fillText('FLUIDIC', moonX, moonY - moonR - 16);
   ctx.restore();
 
   // 9. NEPAL MADE LABEL AT BOTTOM
@@ -478,9 +478,10 @@ export function createDialTexture(edition) {
 
 /**
  * Flat Plain Caseback Texture
- * Requirement: Flat and plane with NO design, just engrave "ALUNA" in italic font and "A3016"
+ * Requirement: Flat and plane with NO design, just engrave "FLUIDIC" in italic font and "A3016"
+ * Supports optional real-time custom laser engraving (e.g. initials / date).
  */
-export function createFlatCasebackTexture(edition) {
+export function createFlatCasebackTexture(edition, customEngraving = '') {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 1024;
@@ -491,31 +492,32 @@ export function createFlatCasebackTexture(edition) {
   const radius = 512;
 
   // 1. Clean satin-brushed surgical steel base
-  let baseColor = edition?.id === 'dlc' ? '#12151B' : (edition?.id === 'rose' ? '#453830' : (edition?.id === 'gold' ? '#4A422D' : '#8E98A6'));
-  let lightColor = edition?.id === 'dlc' ? '#252B35' : (edition?.id === 'rose' ? '#7A6456' : (edition?.id === 'gold' ? '#8C7C58' : '#C4CDD8'));
-  let darkColor = edition?.id === 'dlc' ? '#090B0E' : (edition?.id === 'rose' ? '#2A201A' : (edition?.id === 'gold' ? '#2E2718' : '#606976'));
+  let baseColor = edition?.id === 'dlc' ? '#12151B' : (edition?.id === 'rose' ? '#5A453A' : (edition?.id === 'champagne' || edition?.id === 'gold' ? '#6B5C3B' : '#8E98A6'));
+  let lightColor = edition?.id === 'dlc' ? '#282F3B' : (edition?.id === 'rose' ? '#8F7060' : (edition?.id === 'champagne' || edition?.id === 'gold' ? '#A89462' : '#CBD5E1'));
+  let darkColor = edition?.id === 'dlc' ? '#080A0D' : (edition?.id === 'rose' ? '#33261F' : (edition?.id === 'champagne' || edition?.id === 'gold' ? '#3B321E' : '#5E6875'));
 
   // Solid background fill across entire canvas — prevents transparent margin sampling and edge flicker
   ctx.fillStyle = darkColor;
   ctx.fillRect(0, 0, 1024, 1024);
 
   // Subtle radial gradient across flat disc
-  const grad = ctx.createRadialGradient(cx - 100, cy - 100, 50, cx, cy, radius);
+  const grad = ctx.createRadialGradient(cx - 110, cy - 110, 40, cx, cy, radius);
   grad.addColorStop(0, lightColor);
-  grad.addColorStop(0.5, baseColor);
+  grad.addColorStop(0.52, baseColor);
   grad.addColorStop(1, darkColor);
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Micro-fine circular satin-brushing grain
+  // 2. Micro-fine circular satin-brushing grain (deterministic seed-like pattern for crispness)
   ctx.save();
   ctx.translate(cx, cy);
-  for (let r = 40; r < radius; r += 2) {
-    const alpha = 0.05 + Math.random() * 0.10;
-    const isBright = Math.random() > 0.45;
-    ctx.strokeStyle = isBright ? `rgba(255, 255, 255, ${alpha})` : `rgba(0, 0, 0, ${alpha * 1.5})`;
+  for (let r = 36; r < radius; r += 2) {
+    const wave = Math.sin(r * 0.73) * 0.5 + 0.5;
+    const alpha = 0.04 + wave * 0.08;
+    const isBright = (r % 4 === 0);
+    ctx.strokeStyle = isBright ? `rgba(255, 255, 255, ${alpha})` : `rgba(0, 0, 0, ${alpha * 1.45})`;
     ctx.lineWidth = 1.0;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -524,38 +526,42 @@ export function createFlatCasebackTexture(edition) {
   ctx.restore();
 
   // Outer bevel ring groove
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius - 25, 0, Math.PI * 2);
+  ctx.arc(cx, cy, radius - 26, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius - 23, 0, Math.PI * 2);
+  ctx.arc(cx, cy, radius - 24, 0, Math.PI * 2);
   ctx.stroke();
 
-  // 3. Laser-Engraved "ALUNA" in Italic Font (Center)
+  const grooveColor = edition?.id === 'dlc' ? '#040507' : '#262C35';
+  const bevelHighlight = edition?.id === 'dlc' ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.40)';
+  const cleanCustom = (customEngraving || '').trim().slice(0, 18);
+  const brandY = cleanCustom ? cy - 54 : cy - 26;
+  const modelY = cleanCustom ? cy + 12 : cy + 42;
+
+  // 3. Laser-Engraved "FLUIDIC" in Italic Font (Center)
   ctx.save();
-  // Engraving drop-shadow (inward recessed groove)
   ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
   ctx.shadowBlur = 4;
   ctx.shadowOffsetX = 1;
   ctx.shadowOffsetY = 2;
 
-  // Dark engraved groove fill
-  ctx.fillStyle = edition?.id === 'dlc' ? '#07090C' : '#333A44';
-  ctx.font = 'italic 700 78px "Cormorant Garamond", "Playfair Display", Georgia, serif';
+  ctx.fillStyle = grooveColor;
+  ctx.font = 'italic 700 76px "Cormorant Garamond", "Playfair Display", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ALUNA', cx, cy - 26);
+  ctx.fillText('FLUIDIC', cx, brandY);
 
   // Subtle engraved bevel highlight
   ctx.shadowColor = 'transparent';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.strokeStyle = bevelHighlight;
   ctx.lineWidth = 1;
-  ctx.strokeText('ALUNA', cx - 0.5, cy - 27);
+  ctx.strokeText('FLUIDIC', cx - 0.5, brandY - 1);
   ctx.restore();
 
   // 4. Laser-Engraved "A3016" Underneath
@@ -565,15 +571,43 @@ export function createFlatCasebackTexture(edition) {
   ctx.shadowOffsetX = 1;
   ctx.shadowOffsetY = 1.5;
 
-  ctx.fillStyle = edition?.id === 'dlc' ? '#07090C' : '#333A44';
+  ctx.fillStyle = grooveColor;
   ctx.font = '600 32px "Space Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('A3016', cx, cy + 42);
+  ctx.fillText('A3016', cx, modelY);
+
+  // 5. Optional Live Bespoke Personal Engraving
+  if (cleanCustom) {
+    ctx.save();
+    // Delicate laser-etched hairline divider
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = edition?.id === 'dlc' ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.30)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 120, cy + 56);
+    ctx.lineTo(cx + 120, cy + 56);
+    ctx.stroke();
+
+    // Bespoke inscription in fine italic serif
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 1.5;
+    ctx.fillStyle = grooveColor;
+    ctx.font = 'italic 600 36px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(cleanCustom, cx, cy + 102);
+
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = bevelHighlight;
+    ctx.lineWidth = 0.8;
+    ctx.strokeText(cleanCustom, cx - 0.5, cy + 101);
+    ctx.restore();
+  }
 
   // Clean micro specification along bottom arc
   ctx.font = '500 13px "Space Mono", monospace';
-  ctx.fillStyle = edition?.id === 'dlc' ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.55)';
+  ctx.fillStyle = edition?.id === 'dlc' ? 'rgba(255,255,255,0.42)' : 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 0;
   ctx.fillText('ALL STAINLESS STEEL  •  NEPAL AUTOMATIC  •  100M WATER RESISTANT', cx, cy + radius - 70);
   ctx.restore();
