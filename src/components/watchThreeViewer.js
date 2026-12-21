@@ -397,8 +397,6 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
       }
 
-      rotorVelocity += (Math.abs(dx) + Math.abs(dy)) * 0.045;
-
       prevX = e.clientX;
       prevY = e.clientY;
     }
@@ -434,8 +432,6 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         activeCameraPreset = null;
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
       }
-
-      rotorVelocity += (Math.abs(dx) + Math.abs(dy)) * 0.04;
 
       prevX = e.touches[0].clientX;
       prevY = e.touches[0].clientY;
@@ -936,8 +932,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       }
     }
 
-    // 3. Dynamic Oscillating Rotor inertia
-    rotorVelocity *= 0.94;
+    // 3. Oscillating Rotor (held at clean display orientation — no runaway scroll spinning)
+    rotorVelocity *= 0.90;
     rotorAngle += rotorVelocity;
     watchInstance.rotor.rotation.z = rotorAngle;
 
@@ -991,7 +987,6 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         targetRotY = 0.04 * (1 - p) + Math.PI * p; // Full 180° rotation
         targetZoom = 6.6 * (1 - p) + 7.6 * p;
         targetPosX = window.innerWidth > 900 ? 1.3 : 0;
-        rotorVelocity += 0.02;
         if (!manualExplode) explodedController.setExploded(false);
       } else if (scrollProgress >= 0.32 && scrollProgress < 0.40) {
         // Step 4: Deconstructed Calibre Layers (Horizontal Exploded View)
@@ -1078,8 +1073,6 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       const coastDecay = Math.exp(-3.4 * delta);
       coastVelY *= coastDecay;
       coastVelX *= coastDecay;
-      // Couple rotational deceleration torque back into internal automatic winding rotor!
-      rotorVelocity += (Math.abs(coastVelY) + Math.abs(coastVelX)) * 0.012;
     }
 
     // Responsive 3D tilt parallax when moving mouse across the watch (makes depth & shadows immediately tangible!)

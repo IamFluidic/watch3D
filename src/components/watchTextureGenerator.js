@@ -3822,3 +3822,284 @@ export function createRedReversingWheelTexture() {
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Exhibition Sapphire Caseback Outer Engraved Ring PBR Maps (Albedo + Deep CNC Engraving Bump)
+ * Matches luxury open-worked Daytona exhibition back:
+ *  - Circular satin-brushed metallic outer ring
+ *  - Deeply chiseled perimeter text: FLUIDIC A3016 (or live custom engraving) ★ LIMITED EDITION ★ COSMOGRAPH ★ 01/50
+ */
+export function createExhibitionCasebackRingMaps(edition, customEngraving = '') {
+  const size = 2048;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  const colCanvas = document.createElement('canvas');
+  colCanvas.width = size;
+  colCanvas.height = size;
+  const cCtx = colCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  const isDlc = edition && edition.id === 'dlc';
+  const isRose = edition && edition.id === 'rose';
+  const isGold = edition && edition.id === 'champagne';
+
+  const baseHex = isDlc ? '#22262E' : (isRose ? '#C9A292' : (isGold ? '#D6BD8A' : '#CFD6DF'));
+  const grooveHex = isDlc ? '#090B0E' : '#1B222E';
+  const rimHighlight = isDlc ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.34)';
+
+  // Base metallic surface
+  cCtx.fillStyle = baseHex;
+  cCtx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = '#909090';
+  bCtx.fillRect(0, 0, size, size);
+
+  // Fine circular concentric lathe-turned satin micro-brushing
+  const rand = seededRand(8842);
+  for (let r = 740; r < 1018; r += 2) {
+    const shade = (rand() - 0.5) * 18;
+    cCtx.strokeStyle = shade > 0 ? `rgba(255,255,255,${(shade / 255).toFixed(3)})` : `rgba(0,0,0,${(-shade / 255).toFixed(3)})`;
+    cCtx.lineWidth = 1.6;
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    cCtx.stroke();
+
+    const bVal = Math.floor(142 + (rand() - 0.5) * 16);
+    bCtx.strokeStyle = `rgb(${bVal},${bVal},${bVal})`;
+    bCtx.lineWidth = 1.4;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    bCtx.stroke();
+  }
+
+  // Crisp machined outer & inner chamfer groove lines framing the engraving track
+  [815, 996].forEach((ringR) => {
+    cCtx.strokeStyle = 'rgba(0,0,0,0.42)';
+    cCtx.lineWidth = 6;
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
+    cCtx.stroke();
+
+    cCtx.strokeStyle = rimHighlight;
+    cCtx.lineWidth = 2.5;
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, ringR + 4, 0, Math.PI * 2);
+    cCtx.stroke();
+
+    bCtx.strokeStyle = '#383838';
+    bCtx.lineWidth = 7;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
+    bCtx.stroke();
+  });
+
+  // Helper: Draw deeply CNC-engraved arc text along radius R
+  function drawEngravedArcText(text, centerAngleRad, radius, fontPx, reverseBottom = false) {
+    const chars = text.split('');
+    const charStep = (fontPx * 0.72) / radius;
+    const totalSpan = (chars.length - 1) * charStep;
+    const startAngle = reverseBottom
+      ? centerAngleRad + totalSpan / 2
+      : centerAngleRad - totalSpan / 2;
+
+    cCtx.textAlign = 'center';
+    cCtx.textBaseline = 'middle';
+    bCtx.textAlign = 'center';
+    bCtx.textBaseline = 'middle';
+
+    const fontStr = `800 ${fontPx}px "Inter", "Segoe UI", sans-serif`;
+    cCtx.font = fontStr;
+    bCtx.font = fontStr;
+
+    chars.forEach((ch, idx) => {
+      const a = reverseBottom ? startAngle - idx * charStep : startAngle + idx * charStep;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius;
+      const rot = reverseBottom ? a - Math.PI / 2 : a + Math.PI / 2;
+
+      // Color map: 3-pass chiseled bevel (bright edge glint + dark recessed core)
+      cCtx.save();
+      cCtx.translate(x, y);
+      cCtx.rotate(rot);
+      cCtx.fillStyle = rimHighlight;
+      cCtx.fillText(ch, 2, 2.5);
+      cCtx.fillStyle = 'rgba(0,0,0,0.72)';
+      cCtx.fillText(ch, -1.5, -1.5);
+      cCtx.fillStyle = grooveHex;
+      cCtx.fillText(ch, 0, 0);
+      cCtx.restore();
+
+      // Bump map: deep dark carved trench with crisp bright lip
+      bCtx.save();
+      bCtx.translate(x, y);
+      bCtx.rotate(rot);
+      bCtx.lineWidth = 6;
+      bCtx.strokeStyle = '#C8C8C8';
+      bCtx.strokeText(ch, 0, 0);
+      bCtx.fillStyle = '#080808';
+      bCtx.fillText(ch, 0, 0);
+      bCtx.restore();
+    });
+  }
+
+  // Helper: Engraved 5-point horological star separator
+  function drawEngravedStar(angleRad, radius, outerR) {
+    const x = cx + Math.cos(angleRad) * radius;
+    const y = cy + Math.sin(angleRad) * radius;
+    const drawStarPath = (ctx) => {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rr = i % 2 === 0 ? outerR : outerR * 0.42;
+        const aa = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+        else ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+      }
+      ctx.closePath();
+    };
+
+    cCtx.save();
+    cCtx.translate(x, y);
+    cCtx.rotate(angleRad + Math.PI / 2);
+    drawStarPath(cCtx);
+    cCtx.fillStyle = grooveHex;
+    cCtx.fill();
+    cCtx.strokeStyle = rimHighlight;
+    cCtx.lineWidth = 2;
+    cCtx.stroke();
+    cCtx.restore();
+
+    bCtx.save();
+    bCtx.translate(x, y);
+    bCtx.rotate(angleRad + Math.PI / 2);
+    drawStarPath(bCtx);
+    bCtx.fillStyle = '#0A0A0A';
+    bCtx.fill();
+    bCtx.restore();
+  }
+
+  const textR = 908;
+  const topLabel = (customEngraving && customEngraving.trim().length > 0)
+    ? customEngraving.trim().toUpperCase()
+    : 'FLUIDIC A3016';
+
+  // Exact 4-quadrant layout inspired by Artisans de Genève exhibition caseback photo!
+  drawEngravedArcText(topLabel, -Math.PI * 0.66, textR, 58, false);
+  drawEngravedArcText('LIMITED EDITION', -Math.PI * 0.24, textR, 54, false);
+  drawEngravedArcText('COSMOGRAPH SKELETON', Math.PI * 0.56, textR, 52, true);
+  drawEngravedArcText('01/50', Math.PI * 0.96, textR, 50, true);
+  drawEngravedArcText('2000375', Math.PI * 0.14, textR, 48, true);
+
+  // 4 Engraved Stars framing the inscriptions
+  drawEngravedStar(-Math.PI * 0.45, textR, 26);
+  drawEngravedStar(Math.PI * 0.01, textR, 24);
+  drawEngravedStar(Math.PI * 0.30, textR, 24);
+  drawEngravedStar(-Math.PI * 0.89, textR, 24);
+
+  const map = new THREE.CanvasTexture(colCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 16;
+  map.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.anisotropy = 16;
+  bumpMap.needsUpdate = true;
+
+  return { map, bumpMap };
+}
+
+/**
+ * Open-Worked 22K Oscillating Rotor Rear Face Texture (Engraved Peripheral Mass & Bearing Collar)
+ * Renders crisp radial-brushed metal + engraved "22K GOLD · LIMITED EDITION · SWISS MADE" on the crescent!
+ */
+export function createExhibitionRotorFaceMaps(edition) {
+  const size = 1024;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  const colCanvas = document.createElement('canvas');
+  colCanvas.width = size;
+  colCanvas.height = size;
+  const cCtx = colCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  const isDlc = edition && edition.id === 'dlc';
+  const baseHex = isDlc ? '#A89166' : '#D9BC7A'; // Authentic 22K brushed gold rotor mass!
+
+  cCtx.fillStyle = baseHex;
+  cCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#909090';
+  bCtx.fillRect(0, 0, size, size);
+
+  // Fine circular brushed rotor grain
+  const rand = seededRand(2241);
+  for (let r = 80; r < 510; r += 2) {
+    const s = (rand() - 0.5) * 20;
+    cCtx.strokeStyle = s > 0 ? `rgba(255,250,230,${(s / 255).toFixed(3)})` : `rgba(30,20,5,${(-s / 255).toFixed(3)})`;
+    cCtx.lineWidth = 1.5;
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    cCtx.stroke();
+  }
+
+  function drawRotorArc(text, centerAngle, radius, fontPx) {
+    const chars = text.split('');
+    const step = (fontPx * 0.72) / radius;
+    const start = centerAngle - ((chars.length - 1) * step) / 2;
+    const fontStr = `800 ${fontPx}px "Inter", sans-serif`;
+    cCtx.font = fontStr;
+    bCtx.font = fontStr;
+    cCtx.textAlign = 'center';
+    cCtx.textBaseline = 'middle';
+    bCtx.textAlign = 'center';
+    bCtx.textBaseline = 'middle';
+
+    chars.forEach((ch, idx) => {
+      const a = start + idx * step;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius;
+
+      cCtx.save();
+      cCtx.translate(x, y);
+      cCtx.rotate(a + Math.PI / 2);
+      cCtx.fillStyle = 'rgba(255,250,220,0.45)';
+      cCtx.fillText(ch, 1.5, 1.5);
+      cCtx.fillStyle = '#2B200B';
+      cCtx.fillText(ch, 0, 0);
+      cCtx.restore();
+
+      bCtx.save();
+      bCtx.translate(x, y);
+      bCtx.rotate(a + Math.PI / 2);
+      bCtx.fillStyle = '#121212';
+      bCtx.fillText(ch, 0, 0);
+      bCtx.restore();
+    });
+  }
+
+  // Engraved rotor inscriptions along the heavy outer crescent (mapped with planar UVs where r=1.64 -> 512px)
+  drawRotorArc('22K GOLD', -Math.PI * 0.85, 444, 34);
+  drawRotorArc('LIMITED EDITION', -Math.PI * 0.50, 444, 32);
+  drawRotorArc('SWISS MADE', -Math.PI * 0.15, 444, 34);
+  // Subtle inner bearing collar engraving
+  drawRotorArc('FLUIDIC  A3016', -Math.PI * 0.50, 146, 20);
+
+  const map = new THREE.CanvasTexture(colCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 16;
+  map.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.anisotropy = 16;
+  bumpMap.needsUpdate = true;
+
+  return { map, bumpMap };
+}
