@@ -17,14 +17,14 @@ import confetti from 'canvas-confetti';
 // Exact choreography scroll progress coordinates for each narrative chapter
 const CHAPTER_PROGRESS_TARGETS = [
   0.00,  // 00: WATCH (Launch)
-  0.11,  // 01: FINISHES (Case & Satin)
-  0.20,  // 02: DIAL (Quad Complications & Tourbillon)
-  0.28,  // 03: CASEBACK (Flat Engraved Steel)
-  0.375, // 04: EXPLODED (Deconstructed Calibre)
-  0.45,  // 05: HEART (Isolated Mechanical Heart)
-  0.535, // 06: MOVEMENT (Automatic Calibre Kinetic)
-  0.62,  // 07: CONTOURS (Macro Dial & Bevels)
-  0.70,  // 08: PROFILE (Slim 90° Silhouette)
+  0.185, // 01: FINISHES (Matte Ceramic Monobloc)
+  0.265, // 02: DIAL (Open-Worked Calibre 4130)
+  0.342, // 03: CASEBACK (Sapphire Exhibition & 22K Rotor)
+  0.405, // 04: EXPLODED (Deconstructed Calibre)
+  0.476, // 05: HEART (Mechanical Heart)
+  0.556, // 06: MOVEMENT (72-Hour Precision)
+  0.640, // 07: CONTOURS (Zero-Glare Contours)
+  0.716, // 08: PROFILE (10.8 mm Silhouette)
   0.82   // 09: STUDIO (Interactive 3D Atelier)
 ];
 

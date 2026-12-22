@@ -434,24 +434,28 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     isDragging = false;
   });
 
-  // Global Scroll Listener for Choreography
-  // NOTE: HTML id is 'scrolly-narrative' (not 'scrolly-narrative-container')
+  // Global Scroll Listener — captures raw target scroll cleanly with ZERO layout thrash!
+  // All 3D camera curves, exploded choreography, curtain wipe & floating typography are
+  // driven inside animate() by an exponentially-damped 120fps `smoothProgress` interpolator.
   const narrativeContainer = document.getElementById('scrolly-narrative');
-  function onScroll() {
+  let rawScrollProgress = 0;
+
+  function sampleRawScroll() {
     const containerHeight = narrativeContainer ? narrativeContainer.offsetHeight : document.documentElement.scrollHeight;
     const maxScroll = Math.max(containerHeight - window.innerHeight, 1);
-    scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    rawScrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+  }
 
-    // Active narrative steps for 60fps luxury narrative with dedicated title showcase space
-    const isLaunch = scrollProgress < 0.04;
-    const isTitlePhase = scrollProgress >= 0.04 && scrollProgress < 0.12;
-    const isIdentity = scrollProgress >= 0.12 && scrollProgress < 0.24;
-    const isDial = scrollProgress >= 0.24 && scrollProgress < 0.36;
-    const isMovement = scrollProgress >= 0.36 && scrollProgress < 0.48;
-    const isExploded = scrollProgress >= 0.32 && scrollProgress < 0.44;
-    const isEngine = scrollProgress >= 0.44 && scrollProgress < 0.58;
-    const isBracelet = scrollProgress >= 0.58 && scrollProgress < 0.74;
-    const isCompleted = scrollProgress >= 0.74;
+  function applyScrollChoreography(p) {
+    const isLaunch = p < 0.04;
+    const isTitlePhase = p >= 0.04 && p < 0.12;
+    const isIdentity = p >= 0.12 && p < 0.24;
+    const isDial = p >= 0.24 && p < 0.36;
+    const isMovement = p >= 0.36 && p < 0.48;
+    const isExploded = p >= 0.32 && p < 0.44;
+    const isEngine = p >= 0.44 && p < 0.58;
+    const isBracelet = p >= 0.58 && p < 0.74;
+    const isCompleted = p >= 0.74;
 
     document.getElementById('story-launch')?.classList.toggle('is--active', isLaunch);
     document.getElementById('story-title')?.classList.toggle('is--active', isTitlePhase);
@@ -463,9 +467,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.getElementById('story-rotor')?.classList.toggle('is--active', isBracelet);
     document.getElementById('story-studio')?.classList.toggle('is--active', isCompleted);
 
-    document.body.classList.toggle('is--hero-obsidian', scrollProgress < 0.075);
-    document.body.classList.toggle('is--studio-obsidian', isCompleted && !document.body.classList.contains('dossier-revealed'));
+    // Unified obsidian cinema stage across entire 3D scrollytelling (zero jarring white/black flashes!)
+    const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
+    const narrativeBottom = narrativeOffsetTop + (narrativeContainer ? narrativeContainer.offsetHeight : 0);
+    const isDossierInView = window.scrollY + window.innerHeight >= narrativeBottom - 40;
 
+    document.body.classList.toggle('is--hero-obsidian', !isDossierInView);
+    document.body.classList.toggle('is--studio-obsidian', isCompleted && !isDossierInView);
+    document.body.classList.toggle('dossier-revealed', isDossierInView);
     document.body.classList.toggle('step-identity-active', isIdentity);
     document.body.classList.toggle('step-dial-active', isDial);
     document.body.classList.toggle('step-movement-active', isMovement);
@@ -474,215 +483,157 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.body.classList.toggle('step-bracelet-active', isBracelet);
     document.body.classList.toggle('story-completed', isCompleted);
 
-    if (scrollProgress < 0.70) {
+    if (p < 0.70) {
       hasUserRotatedInFinale = false;
       activeCameraPreset = null;
     }
 
-    // Background ghost text opacity (FLUIDIC / A3016 editorial outline text)
-    // Fades from solid → subtle as user begins scrolling, then dims further
-    let bgNameOpacity = 0.90;
+    const s = document.documentElement.style;
 
-    if (scrollProgress < 0.02) {
-      bgNameOpacity = 0.90;
-    } else if (scrollProgress >= 0.02 && scrollProgress < 0.05) {
-      const p = (scrollProgress - 0.02) / 0.03;
-      bgNameOpacity = 0.90 * (1 - p) + 0.10 * p;
-    } else if (scrollProgress >= 0.05 && scrollProgress < 0.16) {
-      bgNameOpacity = 0.10; // dim while curtain is covering the screen
-    } else {
-      bgNameOpacity = 0.08;
+    // Launch horizon caption fades out smoothly as soon as scroll starts
+    const launchCaptionOp = Math.max(0, 1 - p / 0.035);
+    s.setProperty('--launch-caption-opacity', launchCaptionOp.toFixed(3));
+
+    // Living chapter atmospheric aura color & horizontal drift (follows watch position smoothly!)
+    let auraColor = 'rgba(37, 99, 235, 0.34)';
+    let auraX = '50%';
+    if (p >= 0.08 && p < 0.24) {
+      auraColor = 'rgba(41, 151, 255, 0.28)';
+      auraX = '64%';
+    } else if (p >= 0.24 && p < 0.34) {
+      auraColor = 'rgba(197, 166, 105, 0.26)'; // Warm 22K gold aura for exhibition rotor back!
+      auraX = '64%';
+    } else if (p >= 0.34 && p < 0.56) {
+      auraColor = 'rgba(79, 70, 229, 0.30)';   // Deep cosmic indigo for exploded & mechanical heart
+      auraX = '50%';
+    } else if (p >= 0.56 && p < 0.74) {
+      auraColor = 'rgba(96, 165, 250, 0.26)';
+      auraX = '65%';
+    } else if (p >= 0.74) {
+      auraColor = 'rgba(37, 99, 235, 0.32)';
+      auraX = '50%';
     }
+    s.setProperty('--stage-aura-color', auraColor);
+    s.setProperty('--stage-aura-x', auraX);
 
-    document.documentElement.style.setProperty('--bg-name-opacity', `${bgNameOpacity.toFixed(3)}`);
-
-    // ─── CINEMATIC CURTAIN ─────────────────────────────────────────────────
-    // Phase A  0.04 → 0.07 : black panel sweeps IN from right (100% → 0%)
-    // Phase B  0.07 → 0.13 : curtain holds at 0% — title is white on black
-    // Phase C  0.13 → 0.16 : curtain sweeps OUT to left  (0% → -100%)
-    // Outside these ranges : curtain is fully off screen
-    let curtainX = 100; // default: off to the right
+    // ─── SILKY CINEMATIC CURTAIN (Driven by smoothProgress) ────────────────
+    let curtainX = 100;
     let isCurtainActive = false;
 
-    if (scrollProgress < 0.04) {
+    if (p < 0.035) {
       curtainX = 100;
-    } else if (scrollProgress >= 0.04 && scrollProgress < 0.07) {
-      const p = (scrollProgress - 0.04) / 0.03;
-      const ease = 1 - Math.pow(1 - p, 3); // ease-out cubic: fast then slows to a stop
+    } else if (p >= 0.035 && p < 0.072) {
+      const t = (p - 0.035) / 0.037;
+      const ease = t * t * (3 - 2 * t);
       curtainX = (1 - ease) * 100;
-      isCurtainActive = ease > 0.1;
-    } else if (scrollProgress >= 0.07 && scrollProgress < 0.13) {
-      curtainX = 0; // fully covering
+      isCurtainActive = ease > 0.12;
+    } else if (p >= 0.072 && p < 0.122) {
+      curtainX = 0;
       isCurtainActive = true;
-    } else if (scrollProgress >= 0.13 && scrollProgress < 0.16) {
-      const p = (scrollProgress - 0.13) / 0.03;
-      const ease = Math.pow(p, 2.2); // ease-in quad: starts slow then accelerates away
+    } else if (p >= 0.122 && p < 0.158) {
+      const t = (p - 0.122) / 0.036;
+      const ease = t * t * (3 - 2 * t);
       curtainX = -ease * 100;
-      isCurtainActive = p < 0.9;
+      isCurtainActive = t < 0.88;
     } else {
-      curtainX = -100; // off to the left, completely gone
+      curtainX = -100;
     }
 
-    document.documentElement.style.setProperty('--curtain-x', `${curtainX.toFixed(2)}%`);
+    s.setProperty('--curtain-x', `${curtainX.toFixed(2)}%`);
     document.body.classList.toggle('curtain--active', isCurtainActive);
-    // ──────────────────────────────────────────────────────────────────────
 
-    // Calculate scroll-driven vertical motion for each feature:
-    // Slowly comes from bottom (+28vh -> 0vh), rests comfortably at center (0vh), then slowly moves to top (0vh -> -28vh)
+    // ─── BORDERLESS KEYNOTE TYPOGRAPHY MOTION (Vertical glide + optical focus blur!) ─
     function calcFeatureMotion(progress, enterStart, enterEnd, exitStart, exitEnd) {
       if (progress < enterStart) {
-        return { y: 28, opacity: 0 };
+        return { y: 12, opacity: 0, blur: 8 };
       } else if (progress >= enterStart && progress < enterEnd) {
-        const p = (progress - enterStart) / (enterEnd - enterStart);
-        const ease = Math.sin(p * Math.PI * 0.5); // Smooth sine ease-in: slow and gentle entrance
-        return {
-          y: (1 - ease) * 28,
-          opacity: ease
-        };
+        const t = (progress - enterStart) / (enterEnd - enterStart);
+        const ease = t * t * (3 - 2 * t);
+        return { y: (1 - ease) * 12, opacity: ease, blur: (1 - ease) * 8 };
       } else if (progress >= enterEnd && progress < exitStart) {
-        return { y: 0, opacity: 1 };
+        return { y: 0, opacity: 1, blur: 0 };
       } else if (progress >= exitStart && progress < exitEnd) {
-        const p = (progress - exitStart) / (exitEnd - exitStart);
-        const ease = Math.sin(p * Math.PI * 0.5); // Smooth sine ease-out: slow and gentle exit
-        return {
-          y: -ease * 28,
-          opacity: Math.max(1 - ease, 0)
-        };
+        const t = (progress - exitStart) / (exitEnd - exitStart);
+        const ease = t * t * (3 - 2 * t);
+        return { y: -ease * 12, opacity: Math.max(1 - ease, 0), blur: ease * 8 };
       } else {
-        return { y: -28, opacity: 0 };
+        return { y: -12, opacity: 0, blur: 8 };
       }
     }
 
-    const feat1 = calcFeatureMotion(scrollProgress, 0.08, 0.10, 0.14, 0.16);
-    const feat2 = calcFeatureMotion(scrollProgress, 0.16, 0.18, 0.22, 0.24);
-    const feat3 = calcFeatureMotion(scrollProgress, 0.24, 0.26, 0.30, 0.32);
-    const feat4 = calcFeatureMotion(scrollProgress, 0.36, 0.375, 0.40, 0.42);
-    const featHeart = calcFeatureMotion(scrollProgress, 0.42, 0.44, 0.48, 0.50);
-    const featKinetic = calcFeatureMotion(scrollProgress, 0.50, 0.52, 0.56, 0.58);
-    const featContours = calcFeatureMotion(scrollProgress, 0.58, 0.60, 0.64, 0.66);
-    const featSlim = calcFeatureMotion(scrollProgress, 0.66, 0.68, 0.72, 0.74);
+    const feat1        = calcFeatureMotion(p, 0.135, 0.165, 0.205, 0.232);
+    const feat2        = calcFeatureMotion(p, 0.220, 0.248, 0.285, 0.312);
+    const feat3        = calcFeatureMotion(p, 0.300, 0.326, 0.358, 0.382);
+    const feat4        = calcFeatureMotion(p, 0.372, 0.392, 0.422, 0.442);
+    const featHeart    = calcFeatureMotion(p, 0.436, 0.460, 0.495, 0.518);
+    const featKinetic  = calcFeatureMotion(p, 0.512, 0.538, 0.578, 0.602);
+    const featContours = calcFeatureMotion(p, 0.596, 0.622, 0.660, 0.684);
+    const featSlim     = calcFeatureMotion(p, 0.678, 0.702, 0.734, 0.755);
 
-    const s = document.documentElement.style;
-    s.setProperty('--feat1-y', `${feat1.y.toFixed(2)}vh`);
-    s.setProperty('--feat1-opacity', `${feat1.opacity.toFixed(3)}`);
+    const setFeat = (prefix, m) => {
+      s.setProperty(`--${prefix}-y`, `${m.y.toFixed(2)}vh`);
+      s.setProperty(`--${prefix}-opacity`, m.opacity.toFixed(3));
+      s.setProperty(`--${prefix}-blur`, `${m.blur.toFixed(1)}px`);
+    };
 
-    s.setProperty('--feat2-y', `${feat2.y.toFixed(2)}vh`);
-    s.setProperty('--feat2-opacity', `${feat2.opacity.toFixed(3)}`);
+    setFeat('feat1', feat1);
+    setFeat('feat2', feat2);
+    setFeat('feat3', feat3);
+    setFeat('feat4', feat4);
+    setFeat('feat-heart', featHeart);
+    setFeat('feat-kinetic', featKinetic);
+    setFeat('feat-contours', featContours);
+    setFeat('feat-slim', featSlim);
 
-    s.setProperty('--feat3-y', `${feat3.y.toFixed(2)}vh`);
-    s.setProperty('--feat3-opacity', `${feat3.opacity.toFixed(3)}`);
-
-    s.setProperty('--feat4-y', `${feat4.y.toFixed(2)}vh`);
-    s.setProperty('--feat4-opacity', `${feat4.opacity.toFixed(3)}`);
-
-    s.setProperty('--feat-heart-y', `${featHeart.y.toFixed(2)}vh`);
-    s.setProperty('--feat-heart-opacity', `${featHeart.opacity.toFixed(3)}`);
-
-    s.setProperty('--feat-kinetic-y', `${featKinetic.y.toFixed(2)}vh`);
-    s.setProperty('--feat-kinetic-opacity', `${featKinetic.opacity.toFixed(3)}`);
-
-    s.setProperty('--feat-contours-y', `${featContours.y.toFixed(2)}vh`);
-    s.setProperty('--feat-contours-opacity', `${featContours.opacity.toFixed(3)}`);
-
-    s.setProperty('--feat-slim-y', `${featSlim.y.toFixed(2)}vh`);
-    s.setProperty('--feat-slim-opacity', `${featSlim.opacity.toFixed(3)}`);
-
-    // Dynamic Chapter Watermark Motion (Glides vertically past up like 60fps)
-    let currentChapter = null;
-    let chapterP = 0;
-
-    if (scrollProgress >= 0.12 && scrollProgress < 0.24) {
-      currentChapter = 'story-identity';
-      chapterP = (scrollProgress - 0.12) / 0.12;
-    } else if (scrollProgress >= 0.24 && scrollProgress < 0.36) {
-      currentChapter = 'story-dial';
-      chapterP = (scrollProgress - 0.24) / 0.12;
-    } else if (scrollProgress >= 0.36 && scrollProgress < 0.48) {
-      currentChapter = 'story-movement';
-      chapterP = (scrollProgress - 0.36) / 0.12;
-    } else if (scrollProgress >= 0.48 && scrollProgress < 0.60) {
-      currentChapter = 'story-exploded';
-      chapterP = (scrollProgress - 0.48) / 0.12;
-    } else if (scrollProgress >= 0.60 && scrollProgress < 0.74) {
-      currentChapter = 'story-engine';
-      chapterP = (scrollProgress - 0.60) / 0.14;
-    }
-
-    let watermarkX = 0;
-    let watermarkY = 0;
-    let watermarkOpacity = 0;
-
-    if (currentChapter) {
-      // Option 1: Dedicated Right Horizon
-      // Anchored permanently on the right flank (watermarkX = 0, no movement toward center).
-      // Glides gently vertically (+4vh -> 0vh -> -4vh) on the right side as user scrolls.
-      watermarkX = 0;
-      watermarkY = (0.5 - chapterP) * 8.0;
-
-      // Slow, luxurious fade in, wide plateau hold, slow fade out
-      if (chapterP < 0.20) {
-        // Smooth sine ease-in over first 20%
-        watermarkOpacity = Math.sin((chapterP / 0.20) * Math.PI * 0.5) * 0.95;
-      } else if (chapterP <= 0.75) {
-        // Generous plateau: stationary high visibility on right flank
-        watermarkOpacity = 0.95;
-      } else {
-        // Slow fade out over final 25% of chapter scroll
-        const fadeP = (chapterP - 0.75) / 0.25;
-        watermarkOpacity = 0.95 * Math.cos(fadeP * Math.PI * 0.5);
-      }
-
-      if (activeWatermarkChapter !== currentChapter) {
-        activeWatermarkChapter = currentChapter;
-        const meta = WATERMARK_CHAPTERS[currentChapter];
-        if (meta) {
-          const numEl = document.getElementById('kcb-ch-num');
-          const pillEl = document.getElementById('kcb-vert-pill');
-          const eyeEl = document.getElementById('kcb-eyebrow');
-          const titleEl = document.getElementById('kcb-title');
-          const subEl = document.getElementById('kcb-subtitle');
-          const coordEl = document.getElementById('kcb-vert-coord');
-          const telemEl = document.getElementById('kcb-telemetry');
-
-          if (numEl) numEl.textContent = meta.num;
-          if (pillEl) pillEl.textContent = `CH. ${meta.num}`;
-          if (eyeEl) eyeEl.textContent = meta.eyebrow;
-          if (titleEl) titleEl.textContent = meta.title;
-          if (subEl) subEl.textContent = meta.subtitle;
-          if (coordEl) coordEl.textContent = meta.telemetry.split(' • ')[0];
-          if (telemEl) {
-            telemEl.innerHTML = meta.telemetry.split(' • ').map(t => `<span class="kcb-coord">${t}</span>`).join('<span class="kcb-sep">•</span>');
-          }
-        }
-      }
-    }
-
-    document.documentElement.style.setProperty('--watermark-x', `${watermarkX.toFixed(2)}vw`);
-    document.documentElement.style.setProperty('--watermark-y', `${watermarkY.toFixed(2)}vh`);
-    document.documentElement.style.setProperty('--watermark-opacity', `${watermarkOpacity.toFixed(3)}`);
-
-    // Note: Do NOT override user's manual Super-LumiNova Night Mode during scroll!
-    // Dark void narrative stages use body.is--dark-void independently.
-
-    // Show hotspot pins ONLY in the free-rotate finale zone (>= 74% scroll)
-    // Hidden during the entire scrollytelling narrative
-    hotspotsManager.setVisible(isCompleted);
+    hotspotsManager.setVisible(isCompleted && !isDossierInView);
     document.body.classList.toggle('is--free-rotate', isCompleted);
 
-    // Reveal the Metallurgy / specs dossier ONLY when the user has physically
-    // scrolled past the narrative container — not while Features 4/5 or Free
-    // Orbit Studio are still on screen.
-    const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
-    const narrativeBottom = narrativeOffsetTop + (narrativeContainer ? narrativeContainer.offsetHeight : 0);
-    const isDossierInView = window.scrollY + window.innerHeight >= narrativeBottom - 40;
-    document.body.classList.toggle('dossier-revealed', isDossierInView);
-    document.body.classList.toggle('is--studio-obsidian', isCompleted && !isDossierInView);
-
-    // Update vertical timeline indicator in DOM
-    updateScrollTimeline(scrollProgress);
+    updateScrollTimeline(p);
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll(); // Apply initial pristine launch state on load
+
+  window.addEventListener('scroll', sampleRawScroll, { passive: true });
+  sampleRawScroll();
+  scrollProgress = rawScrollProgress;
+  applyScrollChoreography(scrollProgress);
+
+  // Continuous C1 Hermite Smoothstep Camera Keyframe Spline (Zero Jumps, Zero Corner Kinks!)
+  function sampleCinemaCamera(p) {
+    const isWide = window.innerWidth > 900;
+    const shift = isWide ? 1.48 : 0;
+    const keys = [
+      { at: 0.00, rotX: 0.24, rotY: -0.34,               zoom: 8.3,  posX: 0 },
+      { at: 0.07, rotX: 0.24, rotY: -0.34,               zoom: 8.3,  posX: 0 },
+      { at: 0.17, rotX: 0.20, rotY: -0.74,               zoom: 8.7,  posX: shift },
+      { at: 0.25, rotX: 0.03, rotY:  0.04,               zoom: 6.8,  posX: shift },
+      { at: 0.33, rotX: 0.04, rotY:  Math.PI,            zoom: 7.4,  posX: shift },
+      { at: 0.41, rotX: 0.27, rotY:  Math.PI * 2 - 0.54, zoom: 13.5, posX: 0 },
+      { at: 0.49, rotX: 0.20, rotY:  Math.PI * 2 + 0.44, zoom: 7.0,  posX: isWide ? 0.35 : 0 },
+      { at: 0.58, rotX: 0.08, rotY:  Math.PI * 2,        zoom: 8.5,  posX: 0 },
+      { at: 0.65, rotX: 0.14, rotY:  Math.PI * 2 + 0.26, zoom: 7.2,  posX: shift },
+      { at: 0.72, rotX: 0.00, rotY:  Math.PI * 2 - Math.PI / 2, zoom: 7.6, posX: shift * 0.92 },
+      { at: 0.80, rotX: 0.16, rotY:  Math.PI * 2 - 0.28, zoom: 8.5,  posX: 0 }
+    ];
+
+    if (p <= keys[0].at) return keys[0];
+    const lastKey = keys[keys.length - 1];
+    if (p >= lastKey.at) return lastKey;
+
+    for (let i = 0; i < keys.length - 1; i++) {
+      const k0 = keys[i];
+      const k1 = keys[i + 1];
+      if (p >= k0.at && p <= k1.at) {
+        const rawT = (p - k0.at) / (k1.at - k0.at);
+        const s = rawT * rawT * (3 - 2 * rawT); // Hermite smoothstep easing!
+        return {
+          rotX: k0.rotX + (k1.rotX - k0.rotX) * s,
+          rotY: k0.rotY + (k1.rotY - k0.rotY) * s,
+          zoom: k0.zoom + (k1.zoom - k0.zoom) * s,
+          posX: k0.posX + (k1.posX - k0.posX) * s
+        };
+      }
+    }
+    return lastKey;
+  }
 
   // Resize handler
   function onResize() {
@@ -704,6 +655,16 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
     const delta = Math.min(clock.getDelta(), 0.05);
     const realNow = Date.now();
+
+    // Silky 120fps Critically-Damped Virtual Scroll Smoothing (eliminates mouse-wheel notch stepping!)
+    const scrollDiff = rawScrollProgress - scrollProgress;
+    if (Math.abs(scrollDiff) > 0.00005) {
+      scrollProgress += scrollDiff * (1 - Math.exp(-7.2 * delta));
+      applyScrollChoreography(scrollProgress);
+    } else if (scrollProgress !== rawScrollProgress) {
+      scrollProgress = rawScrollProgress;
+      applyScrollChoreography(scrollProgress);
+    }
 
     // Advance virtual horological clock smoothly when Time-Warp is active (> 1x)
     if (timeSpeed > 1) {
@@ -949,90 +910,34 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
 
     if (!isDragging) {
-      if (scrollProgress < 0.08) {
-        // Step 0 & 0B: Sculptural 3/4 Macro Launch Angle (dramatic 3D case, bezel slope, rehaut depth & pushers!)
-        targetRotX = 0.24;
-        targetRotY = -0.34;
-        targetZoom = 8.4;
-        targetPosX = 0;
-        if (!manualExplode) explodedController.setExploded(false);
-      } else if (scrollProgress >= 0.08 && scrollProgress < 0.16) {
-        // Step 1: Sculpted Oyster Case, Lugs & Twin Screw-Down Pushers
-        const p = (scrollProgress - 0.08) / 0.08;
-        targetRotX = 0.24 * (1 - p) + 0.20 * p;
-        targetRotY = -0.34 * (1 - p) + (-0.72) * p;
-        targetZoom = 8.4 * (1 - p) + 9.2 * p;
-        targetPosX = window.innerWidth > 900 ? 1.3 : 0;
-        if (!manualExplode) explodedController.setExploded(false);
-      } else if (scrollProgress >= 0.16 && scrollProgress < 0.24) {
-        // Step 2: Refined Dial & Complications
-        const p = (scrollProgress - 0.16) / 0.08;
-        targetRotX = 0.18 * (1 - p) + 0.01 * p;
-        targetRotY = -0.65 * (1 - p) + 0.04 * p;
-        targetZoom = 10.0 * (1 - p) + 6.6 * p;
-        targetPosX = window.innerWidth > 900 ? 1.3 : 0;
-        if (!manualExplode) explodedController.setExploded(false);
-      } else if (scrollProgress >= 0.24 && scrollProgress < 0.32) {
-        // Step 3: Flat Plane Steel Caseback
-        const p = (scrollProgress - 0.24) / 0.08;
-        targetRotX = 0.01 * (1 - p) + 0.02 * p;
-        targetRotY = 0.04 * (1 - p) + Math.PI * p; // Full 180° rotation
-        targetZoom = 6.6 * (1 - p) + 7.6 * p;
-        targetPosX = window.innerWidth > 900 ? 1.3 : 0;
-        if (!manualExplode) explodedController.setExploded(false);
-      } else if (scrollProgress >= 0.32 && scrollProgress < 0.40) {
-        // Step 4: Deconstructed Calibre Layers (Horizontal Exploded View)
-        const p = (scrollProgress - 0.32) / 0.08;
-        targetRotX = 0.02 * (1 - p) + 0.28 * p;
-        targetRotY = Math.PI * (1 - p) + (Math.PI * 2 - 0.55) * p;
-        targetZoom = 7.6 * (1 - p) + 13.8 * p;
-        targetPosX = 0; // Centered to fit horizontal expansion
-        explodedController.targetProgress = Math.max(p, manualExplode ? 1 : 0);
-      } else if (scrollProgress >= 0.40 && scrollProgress < 0.48) {
-        // Step 5: Mechanical Heart (Calibre Isolation & Cosmic Particle Vortex)
-        const p = (scrollProgress - 0.40) / 0.08;
-        targetRotX = 0.28 * (1 - p) + 0.20 * p;
-        targetRotY = (Math.PI * 2 - 0.55) * (1 - p) + (Math.PI * 2 + 0.35 + p * 0.4) * p;
-        targetZoom = 13.8 * (1 - p) + 6.8 * p;
-        targetPosX = (window.innerWidth > 900 ? 0.35 : 0) * p;
-        explodedController.targetProgress = 0;
-        if (particleMat) particleMat.opacity = 0.85 * p;
-      } else if (scrollProgress >= 0.48 && scrollProgress < 0.58) {
-        // Step 6: The Highly Precise Automatic Movement & Staggered Sequential Assembly
-        const p = (scrollProgress - 0.48) / 0.10;
-        targetRotX = 0.20 * (1 - p) + 0.08 * p;
-        targetRotY = (Math.PI * 2 + 0.75) * (1 - p) + (Math.PI * 2) * p;
-        targetZoom = 6.8 * (1 - p) + 8.8 * p;
-        targetPosX = (window.innerWidth > 900 ? 0.35 : 0) * (1 - p); // smoothly returns to center stage
-        explodedController.targetProgress = 0;
-        if (particleMat) particleMat.opacity = 0.85 * (1 - p) + 0.40 * p;
-      } else if (scrollProgress >= 0.58 && scrollProgress < 0.66) {
-        // Step 7: Elegant Contours (Macro Dial & Bevels — continuous unwrapped angle, zero 360° snap!)
-        const p = (scrollProgress - 0.58) / 0.08;
-        targetRotX = 0.08 * (1 - p) + 0.14 * p;
-        targetRotY = Math.PI * 2 + 0.22 * p;
-        targetZoom = 8.8 * (1 - p) + 7.2 * p;
-        targetPosX = window.innerWidth > 900 ? 1.6 : 0; // watch pushed right to leave left flank completely open
-        explodedController.targetProgress = 0;
-        if (particleMat) particleMat.opacity = 0.25;
-      } else if (scrollProgress >= 0.66 && scrollProgress < 0.74) {
-        // Step 8: Slim Profile (Horizontal 90° Side Silhouette — continuous from 2π + 0.22)
-        const p = (scrollProgress - 0.66) / 0.08;
-        targetRotX = 0.14 * (1 - p) + 0.0 * p;
-        targetRotY = (Math.PI * 2 + 0.22) * (1 - p) + (Math.PI * 2 - Math.PI / 2) * p; // Exactly 90° profile
-        targetZoom = 7.2 * (1 - p) + 7.8 * p;
-        targetPosX = window.innerWidth > 900 ? 1.4 : 0; // watch pushed right so left flank is 100% open for SLIM PROFILE text
-        explodedController.targetProgress = 0;
-      } else {
-        // Step 9: Finale — Interactive 3D Studio & Lineup (continuous from 2π - π/2)
-        if (!hasUserRotatedInFinale) {
-          const p = Math.min((scrollProgress - 0.74) / 0.08, 1);
-          targetRotX = 0.0 * (1 - p) + 0.16 * p;
-          targetRotY = (Math.PI * 2 - Math.PI / 2) * (1 - p) + (Math.PI * 2 - 0.28) * p + Math.sin(realNow * 0.00075) * 0.08 * p;
-          targetZoom = 7.8 * (1 - p) + 8.6 * p;
-          targetPosX = (window.innerWidth > 900 ? 1.4 : 0) * (1 - p); // smoothly returns to center stage
-        }
+      if (scrollProgress < 0.74 || !hasUserRotatedInFinale) {
+        const camPose = sampleCinemaCamera(scrollProgress);
+        targetRotX = camPose.rotX;
+        targetRotY = camPose.rotY + (scrollProgress >= 0.78 ? Math.sin(realNow * 0.0007) * 0.06 : 0);
+        targetZoom = camPose.zoom;
+        targetPosX = camPose.posX;
+      }
+
+      if (scrollProgress >= 0.33 && scrollProgress < 0.43) {
+        const expT = Math.min(Math.max((scrollProgress - 0.33) / 0.08, 0), 1);
+        const expSmooth = expT * expT * (3 - 2 * expT);
+        explodedController.targetProgress = Math.max(expSmooth, manualExplode ? 1 : 0);
+      } else if (scrollProgress >= 0.74) {
         explodedController.targetProgress = manualExplode ? 1 : 0;
+      } else {
+        if (!manualExplode) explodedController.setExploded(false);
+        explodedController.targetProgress = 0;
+      }
+
+      // Smooth atmospheric stardust fade during Mechanical Heart chapter
+      if (particleMat) {
+        let pOp = 0;
+        if (scrollProgress >= 0.40 && scrollProgress < 0.48) {
+          pOp = ((scrollProgress - 0.40) / 0.08) * 0.85;
+        } else if (scrollProgress >= 0.48 && scrollProgress < 0.60) {
+          pOp = 0.85 * (1 - (scrollProgress - 0.48) / 0.12);
+        }
+        particleMat.opacity = pOp;
       }
     }
 
@@ -1127,14 +1032,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   function updateScrollTimeline(progress) {
     const chapters = document.querySelectorAll('.vertical-timeline-tracker .timeline-step');
     let activeIdx = 0;
-    if (progress < 0.08) activeIdx = 0;
-    else if (progress < 0.16) activeIdx = 1;
-    else if (progress < 0.24) activeIdx = 2;
-    else if (progress < 0.32) activeIdx = 3;
-    else if (progress < 0.42) activeIdx = 4;
-    else if (progress < 0.50) activeIdx = 5;
-    else if (progress < 0.58) activeIdx = 6;
-    else if (progress < 0.66) activeIdx = 7;
+    if (progress < 0.13) activeIdx = 0;
+    else if (progress < 0.22) activeIdx = 1;
+    else if (progress < 0.30) activeIdx = 2;
+    else if (progress < 0.37) activeIdx = 3;
+    else if (progress < 0.44) activeIdx = 4;
+    else if (progress < 0.51) activeIdx = 5;
+    else if (progress < 0.60) activeIdx = 6;
+    else if (progress < 0.68) activeIdx = 7;
     else if (progress < 0.74) activeIdx = 8;
     else activeIdx = 9;
 
@@ -1360,7 +1265,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     destroy() {
       running = false;
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', sampleRawScroll);
       studioEnvDay.dispose();
       studioEnvNight.dispose();
       renderer.dispose();
