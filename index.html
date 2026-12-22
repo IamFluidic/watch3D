@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css" />
 </head>
@@ -80,8 +80,11 @@
       <!-- STICKY 3D STAGE: Pinned across all story steps -->
       <div class="sticky-3d-stage" id="sticky-3d-stage">
         <!-- Blueprint Reticle Circle & Clear FLUIDIC A3016 Background -->
-        <!-- Astronomical Astrolabe Projection Reticle & Sapheira Sapphire Aura Backdrop -->
+        <!-- Astronomical Astrolabe Projection Reticle & Interactive Glyph Background -->
         <div class="blueprint-reticle-bg" id="blueprint-reticle-bg">
+          <!-- Animate UI-Inspired Interactive Monospace Glyph Background Canvas -->
+          <canvas class="glyph-bg-canvas" id="glyph-bg-canvas" aria-hidden="true"></canvas>
+
           <!-- Sapheira-Inspired Radiant Royal Sapphire Aura Behind 3D Timepiece -->
           <div class="sapheira-watch-glow" id="sapheira-watch-glow" aria-hidden="true"></div>
 
@@ -177,10 +180,7 @@
           <!-- Title rides the curtain: sweeps in from right, holds, exits left -->
           <div class="launch-hero-brand" id="launch-hero-brand">
             <div class="hero-brand-kicker">NEPAL AUTOMATIC TIMEPIECE</div>
-            <h1 class="hero-brand-name">
-              <span class="name-brand">FLUIDIC</span>
-              <span class="name-model">A3016</span>
-            </h1>
+            <h1 class="hero-brand-name hero-brand-pressure" id="hero-brand-pressure">FLUIDIC A3016</h1>
             <p class="hero-brand-sub">40.0 MM FLYING TOURBILLON • SCULPTED OCTAGONAL CALIBRE</p>
           </div>
         </div>

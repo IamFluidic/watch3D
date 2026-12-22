@@ -8,6 +8,8 @@ import { initWatchViewer } from './components/watchThreeViewer.js';
 import { initHoverEffects } from './components/hoverEffects.js';
 import { soundEngine } from './components/soundEngine.js';
 import { attachLiquidNavbar } from './components/liquidNavbar.js';
+import { initGlyphBackground } from './components/glyphBackground.js';
+import { initTextPressure } from './components/textPressure.js';
 import confetti from 'canvas-confetti';
 
 // Exact choreography scroll progress coordinates for each narrative chapter
@@ -66,6 +68,57 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Three.js Watch Viewer failed to initialize:', err);
   }
 
+  // 2B. Initialize Interactive Monospace Glyph Background (fontSize = 10, cursor trail + click ripples + drifting glows)
+  const EDITION_GLYPH_GLOW = {
+    'matte-black': '#3b9eff',
+    'rose-pink': '#fb7185',
+    'matte-blue': '#3b9eff',
+    'matte-olive': '#34d399'
+  };
+
+  const glyphBg = initGlyphBackground(document.getElementById('glyph-bg-canvas'), {
+    fontSize: 10,
+    interactive: true,
+    dark: true,
+    glowColor: '#3b9eff',
+    shapeColor: '#ffffff'
+  });
+
+  function syncGlyphBackgroundTheme() {
+    if (!glyphBg) return;
+    const cl = document.body.classList;
+    const isDarkStage = cl.contains('is--hero-obsidian') ||
+      cl.contains('is--studio-obsidian') ||
+      cl.contains('is--dark-void') ||
+      cl.contains('is--night-mode');
+    const editionGlow = EDITION_GLYPH_GLOW[activeEdition?.id] || '#3b9eff';
+    glyphBg.setTheme({
+      dark: isDarkStage,
+      glowColor: editionGlow,
+      shapeColor: isDarkStage ? '#ffffff' : '#1e3a8a'
+    });
+  }
+
+  // 2C. Initialize Variable-Font TextPressure Effect on Cinematic Curtain Title ("FLUIDIC A3016")
+  const heroPressure = initTextPressure(document.getElementById('hero-brand-pressure'), {
+    text: 'FLUIDIC A3016',
+    flex: true,
+    alpha: false,
+    stroke: false,
+    width: true,
+    weight: true,
+    italic: true,
+    radius: 0.5,
+    smoothing: 0.5,
+    idle: 'none',
+    idleSpeed: 1,
+    clickRipple: true,
+    strokeColor: '#ff0000',
+    strokeWidth: 3,
+    minFontSize: 36,
+    isActiveCheck: () => document.body.classList.contains('curtain--active')
+  });
+
   // 3. Connect Sound Toggle (Synthesized 28,800 vph Swiss Lever Escapement)
   const navSoundBtn = document.getElementById('nav-sound-btn');
   const soundIcon = document.getElementById('sound-icon');
@@ -122,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Re-measure unified liquid pill smoothly once the studio HUD reveals on scroll
+  // Re-measure unified liquid pill & sync Glyph background theme smoothly on stage transitions
   let lastStoryCompleted = document.body.classList.contains('story-completed');
   const hudBodyObserver = new MutationObserver(() => {
     const nowCompleted = document.body.classList.contains('story-completed');
@@ -132,8 +185,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 60);
     }
     lastStoryCompleted = nowCompleted;
+    syncGlyphBackgroundTheme();
+    if (document.body.classList.contains('curtain--active')) {
+      heroPressure?.refreshSize();
+    }
   });
   hudBodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  syncGlyphBackgroundTheme();
 
   // 5. Connect Exploded View Toggle
   const explodeBtn = document.getElementById('hud-explode-btn');
@@ -405,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeEdition = found;
 
     if (viewer) viewer.setEdition(editionId);
+    syncGlyphBackgroundTheme();
 
     // Update HUD Pills & Glide Unified Liquid Bar Water Drop
     document.querySelectorAll('.hud-edition-pill').forEach((btn) => {

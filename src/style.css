@@ -5270,6 +5270,82 @@ body.is--dark-void .editorial-feature-headline .serif-ital {
   color: rgba(255, 255, 255, 0.48);
 }
 
+/* Animate UI-Inspired Interactive Glyph Canvas Background */
+.glyph-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* ============================================================================
+   REACT BITS · TEXT PRESSURE (Compressa VF + Roboto Flex Variable Fallback)
+   Applied to the Cinematic Curtain Reveal ("FLUIDIC A3016")
+   ============================================================================ */
+@font-face {
+  font-family: 'Compressa VF';
+  src: url('https://res.cloudinary.com/dr6lvwubh/raw/upload/v1529908256/CompressaPRO-GX.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.hero-brand-pressure.text-pressure-root {
+  font-family: 'Compressa VF', 'Roboto Flex', sans-serif !important;
+  position: relative;
+  width: 100%;
+  min-height: clamp(110px, 22vh, 250px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1;
+  color: #FFFFFF;
+  text-shadow: 0 0 64px rgba(255, 255, 255, 0.22);
+  user-select: none;
+  margin: 0;
+}
+
+.hero-brand-pressure.text-pressure-root.is--flex {
+  justify-content: space-between;
+}
+
+.hero-brand-pressure .tp-char {
+  display: inline-block;
+  line-height: 0.92;
+  will-change: font-variation-settings;
+  color: #FFFFFF;
+}
+
+.hero-brand-pressure .tp-model-char {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hero-brand-pressure .tp-space {
+  width: clamp(48px, 9vw, 150px);
+  flex: none;
+}
+
+.hero-brand-pressure.is--stroke .tp-char {
+  position: relative;
+  color: #FFFFFF;
+}
+
+.hero-brand-pressure.is--stroke .tp-char::after {
+  content: attr(data-char);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: transparent;
+  z-index: -1;
+  -webkit-text-stroke-width: var(--tp-stroke-width, 3px);
+  -webkit-text-stroke-color: var(--tp-stroke-color, #ff0000);
+}
+
 /* ============================================================================
    NIMBUS UI · LIQUID NAVBAR ("WATERLINE") — STUDIO HUD GLASS WATER PILLS
    Real-time WebGL water drop stretching, splitting droplets & cursor meniscus
