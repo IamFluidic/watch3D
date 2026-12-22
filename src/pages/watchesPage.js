@@ -292,6 +292,27 @@ document.addEventListener('DOMContentLoaded', () => {
     io.observe(stage);
   }
 
+  // Smooth staggered scroll-reveal for the #commission configurator section below the 3D stage
+  const wsRevealTargets = document.querySelectorAll('.ws-comm-header, .ws-comm-visual-card, .ws-atelier-stats, .ws-step-block');
+  if (wsRevealTargets.length && !reduce && 'IntersectionObserver' in window) {
+    wsRevealTargets.forEach((el, idx) => {
+      el.classList.add('ws-reveal');
+      el.style.setProperty('--ws-delay', `${Math.min(idx % 4, 3) * 65}ms`);
+    });
+    const revealIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is--visible');
+            revealIO.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -28px 0px' }
+    );
+    wsRevealTargets.forEach((el) => revealIO.observe(el));
+  }
+
   window.addEventListener('resize', resize3D);
 
   /* ---------------- 3. Giant Letter-Masked Model Name ---------------- */

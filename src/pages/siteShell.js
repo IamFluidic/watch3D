@@ -51,9 +51,19 @@ export function initSubpageShell(activeKey, glyphOptions = {}) {
   // 4. Mount Interactive Habitat-Inspired FLUIDIC Footer (Shared across all 7 pages!)
   mountHabitatFooter(document.getElementById('sp-footer-slot'));
 
-  // 5. Smooth Scroll Reveal Observer
+  // 5. Smooth Page-Load Entrance
+  requestAnimationFrame(() => {
+    document.body.classList.add('sp-ready');
+  });
+
+  // 6. Smooth Staggered Scroll Reveal Observer
   const revealEls = document.querySelectorAll('.sp-reveal');
   if (revealEls.length) {
+    revealEls.forEach((el, i) => {
+      if (el.parentElement?.classList.contains('sp-bento')) {
+        el.style.setProperty('--sp-delay', `${(i % 4) * 70}ms`);
+      }
+    });
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -63,7 +73,7 @@ export function initSubpageShell(activeKey, glyphOptions = {}) {
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
     );
     revealEls.forEach((el) => io.observe(el));
   }

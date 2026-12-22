@@ -467,13 +467,58 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   // driven inside animate() by an exponentially-damped 120fps `smoothProgress` interpolator.
   const narrativeContainer = document.getElementById('scrolly-narrative');
   let rawScrollProgress = 0;
+  let isStageOffscreen = false;
+
+  // Dirty-check caches eliminate ~40 full-DOM style recalcs & classList writes per frame!
+  const lastCssVars = Object.create(null);
+  const lastBodyClasses = Object.create(null);
+  const rootStyle = document.documentElement.style;
+  const setCssVar = (name, val) => {
+    if (lastCssVars[name] === val) return;
+    lastCssVars[name] = val;
+    rootStyle.setProperty(name, val);
+  };
+  const setBodyClass = (name, active) => {
+    if (lastBodyClasses[name] === active) return;
+    lastBodyClasses[name] = active;
+    document.body.classList.toggle(name, active);
+  };
+  const setElActive = (el, active) => {
+    if (!el) return;
+    if (el.classList.contains('is--active') !== active) {
+      el.classList.toggle('is--active', active);
+    }
+  };
+
+  // Cache narrative chapter step nodes once (zero getElementById calls inside scroll rAF!)
+  const storyEls = {
+    launch: document.getElementById('story-launch'),
+    title: document.getElementById('story-title'),
+    identity: document.getElementById('story-identity'),
+    dial: document.getElementById('story-dial'),
+    movement: document.getElementById('story-movement'),
+    exploded: document.getElementById('story-exploded'),
+    engine: document.getElementById('story-engine'),
+    rotor: document.getElementById('story-rotor'),
+    studio: document.getElementById('story-studio')
+  };
+
+  let cachedNarrativeTop = 0;
+  let cachedNarrativeBottom = 0;
+  function measureNarrativeBounds() {
+    cachedNarrativeTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
+    const h = narrativeContainer ? narrativeContainer.offsetHeight : document.documentElement.scrollHeight;
+    cachedNarrativeBottom = cachedNarrativeTop + h;
+  }
+  measureNarrativeBounds();
+  window.addEventListener('resize', measureNarrativeBounds, { passive: true });
 
   function sampleRawScroll() {
-    const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
-    const containerHeight = narrativeContainer ? narrativeContainer.offsetHeight : document.documentElement.scrollHeight;
-    const maxScroll = Math.max(containerHeight - window.innerHeight, 1);
-    const localScrollY = window.scrollY - narrativeOffsetTop;
+    const h = Math.max(cachedNarrativeBottom - cachedNarrativeTop, window.innerHeight);
+    const maxScroll = Math.max(h - window.innerHeight, 1);
+    const localScrollY = window.scrollY - cachedNarrativeTop;
     rawScrollProgress = Math.min(Math.max(localScrollY / maxScroll, 0), 1);
+    isStageOffscreen = window.scrollY > cachedNarrativeBottom + 120;
   }
 
   function applyScrollChoreography(p) {
@@ -492,33 +537,31 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     const isBracelet = p >= 0.615 && p < 0.76;
     const isCompleted = p >= 0.76;
 
-    document.getElementById('story-launch')?.classList.toggle('is--active', isLaunch);
-    document.getElementById('story-title')?.classList.toggle('is--active', isTitlePhase);
-    document.getElementById('story-identity')?.classList.toggle('is--active', isIdentity);
-    document.getElementById('story-dial')?.classList.toggle('is--active', isDial);
-    document.getElementById('story-movement')?.classList.toggle('is--active', isMovement);
-    document.getElementById('story-exploded')?.classList.toggle('is--active', isExploded);
-    document.getElementById('story-engine')?.classList.toggle('is--active', isEngine);
-    document.getElementById('story-rotor')?.classList.toggle('is--active', isBracelet);
-    document.getElementById('story-studio')?.classList.toggle('is--active', isCompleted);
+    setElActive(storyEls.launch, isLaunch);
+    setElActive(storyEls.title, isTitlePhase);
+    setElActive(storyEls.identity, isIdentity);
+    setElActive(storyEls.dial, isDial);
+    setElActive(storyEls.movement, isMovement);
+    setElActive(storyEls.exploded, isExploded);
+    setElActive(storyEls.engine, isEngine);
+    setElActive(storyEls.rotor, isBracelet);
+    setElActive(storyEls.studio, isCompleted);
 
     // Unified White-Silver Platinum studio stage across entire 3D scrollytelling
-    const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
-    const narrativeBottom = narrativeOffsetTop + (narrativeContainer ? narrativeContainer.offsetHeight : 0);
-    const isDossierInView = window.scrollY + window.innerHeight >= narrativeBottom - 40;
+    const isDossierInView = window.scrollY + window.innerHeight >= cachedNarrativeBottom - 40;
 
-    document.body.classList.toggle('is--hero-obsidian', false);
-    document.body.classList.toggle('is--studio-obsidian', false);
-    document.body.classList.toggle('dossier-revealed', isDossierInView);
-    document.body.classList.toggle('hero-handoff-done', p >= 0.020);
-    document.body.classList.toggle('in-3d-stage', p >= 0.055 && !isDossierInView);
-    document.body.classList.toggle('step-identity-active', isIdentity);
-    document.body.classList.toggle('step-dial-active', isDial);
-    document.body.classList.toggle('step-movement-active', isMovement);
-    document.body.classList.toggle('step-exploded-active', isExploded);
-    document.body.classList.toggle('step-engine-active', isEngine);
-    document.body.classList.toggle('step-bracelet-active', isBracelet);
-    document.body.classList.toggle('story-completed', isCompleted);
+    setBodyClass('is--hero-obsidian', false);
+    setBodyClass('is--studio-obsidian', false);
+    setBodyClass('dossier-revealed', isDossierInView);
+    setBodyClass('hero-handoff-done', p >= 0.020);
+    setBodyClass('in-3d-stage', p >= 0.055 && !isDossierInView);
+    setBodyClass('step-identity-active', isIdentity);
+    setBodyClass('step-dial-active', isDial);
+    setBodyClass('step-movement-active', isMovement);
+    setBodyClass('step-exploded-active', isExploded);
+    setBodyClass('step-engine-active', isEngine);
+    setBodyClass('step-bracelet-active', isBracelet);
+    setBodyClass('story-completed', isCompleted);
 
     if (!isHeroFreeOrbit(p) && hasUserRotatedInHero) {
       // Shortest-path angle normalization so scrolling out of 00 WATCH never unwinds multiple turns
@@ -533,43 +576,29 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       activeCameraPreset = null;
     }
 
-    const s = document.documentElement.style;
-
     // ─── ACT 0 -> ACT 1: SEAMLESS MATCH-CUT WRIST DISSOLVE & 3D WATCH LIFT-OFF ───
-    // 1. Editorial text dissolves cleanly upward (0.000 -> 0.022)
     const uiFade = 1 - smoothstep(0.000, 0.022, p);
     const uiShiftY = (1 - uiFade) * -28;
-
-    // 2. Feathered radial white-silver hand-dissolve washes over fingers & ivory cuff (0.020 -> 0.056)
     const handVeil = smoothstep(0.020, 0.056, p);
-
-    // 3. 4K video wrist recedes slightly and dissolves into pure white-silver light (0.032 -> 0.064)
     const vidFadeOut = smoothstep(0.032, 0.064, p);
     const vidOpacity = 1 - vidFadeOut;
-    const vidBlur = smoothstep(0.024, 0.064, p) * 14;
     const vidScale = 1.0 - smoothstep(0.024, 0.064, p) * 0.065;
     const vidTx = -smoothstep(0.024, 0.064, p) * 2.2;
     const vidTy = smoothstep(0.024, 0.064, p) * 2.4;
-
-    // 4. Live 3D Watch cross-fades IN directly over the wrist watch (0.022 -> 0.050) & stays opaque
     const watch3dOp = smoothstep(0.022, 0.050, p);
-
-    // 5. HALO Architectural "A3016" Backdrop & 3-Column Lower Bar fade IN once watch lifts off (0.052 -> 0.074),
-    //    hold cleanly at 1.00 across 0.074 -> 0.106, then dissolve cleanly as curtain enters (0.106 -> 0.128)
     const haloIn = smoothstep(0.052, 0.074, p);
     const haloOut = 1 - smoothstep(0.106, 0.128, p);
     const launchCaptionOp = haloIn * haloOut;
 
-    s.setProperty('--fch-ui-opacity', uiFade.toFixed(3));
-    s.setProperty('--fch-ui-y', `${uiShiftY.toFixed(1)}px`);
-    s.setProperty('--fch-hand-veil', handVeil.toFixed(3));
-    s.setProperty('--fch-video-opacity', vidOpacity.toFixed(3));
-    s.setProperty('--fch-video-blur', `${vidBlur.toFixed(1)}px`);
-    s.setProperty('--fch-video-scale', vidScale.toFixed(4));
-    s.setProperty('--fch-video-tx', `${vidTx.toFixed(2)}%`);
-    s.setProperty('--fch-video-ty', `${vidTy.toFixed(2)}%`);
-    s.setProperty('--watch-3d-opacity', watch3dOp.toFixed(3));
-    s.setProperty('--launch-caption-opacity', launchCaptionOp.toFixed(3));
+    setCssVar('--fch-ui-opacity', uiFade.toFixed(3));
+    setCssVar('--fch-ui-y', `${uiShiftY.toFixed(1)}px`);
+    setCssVar('--fch-hand-veil', handVeil.toFixed(3));
+    setCssVar('--fch-video-opacity', vidOpacity.toFixed(3));
+    setCssVar('--fch-video-scale', vidScale.toFixed(4));
+    setCssVar('--fch-video-tx', `${vidTx.toFixed(2)}%`);
+    setCssVar('--fch-video-ty', `${vidTy.toFixed(2)}%`);
+    setCssVar('--watch-3d-opacity', watch3dOp.toFixed(3));
+    setCssVar('--launch-caption-opacity', launchCaptionOp.toFixed(3));
 
     // Living chapter studio softbox highlight & horizontal drift (follows watch smoothly!)
     let auraColor = isNightMode ? 'rgba(37, 99, 235, 0.34)' : 'rgba(148, 163, 184, 0.24)';
@@ -590,8 +619,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       auraColor = isNightMode ? 'rgba(37, 99, 235, 0.32)' : 'rgba(59, 130, 246, 0.14)';
       auraX = '50%';
     }
-    s.setProperty('--stage-aura-color', auraColor);
-    s.setProperty('--stage-aura-x', auraX);
+    setCssVar('--stage-aura-color', auraColor);
+    setCssVar('--stage-aura-x', auraX);
 
     // ─── SILKY CINEMATIC CURTAIN (Driven by smoothProgress) ────────────────
     let curtainX = 100;
@@ -614,60 +643,50 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       curtainX = -100;
     }
 
-    s.setProperty('--curtain-x', `${curtainX.toFixed(2)}%`);
-    document.body.classList.toggle('curtain--active', isCurtainActive);
+    setCssVar('--curtain-x', `${curtainX.toFixed(2)}%`);
+    setBodyClass('curtain--active', isCurtainActive);
 
-    // ─── BORDERLESS KEYNOTE TYPOGRAPHY MOTION (Vertical glide + optical focus blur!) ─
+    // ─── BORDERLESS KEYNOTE TYPOGRAPHY MOTION (Pure GPU transform + opacity!) ─
     function calcFeatureMotion(progress, enterStart, enterEnd, exitStart, exitEnd) {
       if (progress < enterStart) {
-        return { y: 12, opacity: 0, blur: 8 };
+        return { y: 10, opacity: 0 };
       } else if (progress >= enterStart && progress < enterEnd) {
         const ease = smoothstep(enterStart, enterEnd, progress);
-        return { y: (1 - ease) * 12, opacity: ease, blur: (1 - ease) * 8 };
+        return { y: (1 - ease) * 10, opacity: ease };
       } else if (progress >= enterEnd && progress < exitStart) {
-        return { y: 0, opacity: 1, blur: 0 };
+        return { y: 0, opacity: 1 };
       } else if (progress >= exitStart && progress < exitEnd) {
         const ease = smoothstep(exitStart, exitEnd, progress);
-        return { y: -ease * 12, opacity: Math.max(1 - ease, 0), blur: ease * 8 };
+        return { y: -ease * 10, opacity: Math.max(1 - ease, 0) };
       } else {
-        return { y: -12, opacity: 0, blur: 8 };
+        return { y: -10, opacity: 0 };
       }
     }
 
-    const feat1        = calcFeatureMotion(p, 0.198, 0.222, 0.256, 0.278);
-    const feat2        = calcFeatureMotion(p, 0.270, 0.294, 0.326, 0.348);
-    const feat3        = calcFeatureMotion(p, 0.340, 0.362, 0.394, 0.415);
-    const feat4        = calcFeatureMotion(p, 0.408, 0.428, 0.458, 0.478);
-    const featHeart    = calcFeatureMotion(p, 0.472, 0.494, 0.522, 0.542);
-    const featKinetic  = calcFeatureMotion(p, 0.536, 0.560, 0.594, 0.614);
-    const featContours = calcFeatureMotion(p, 0.608, 0.630, 0.664, 0.684);
-    const featSlim     = calcFeatureMotion(p, 0.678, 0.698, 0.728, 0.748);
-
     const setFeat = (prefix, m) => {
-      s.setProperty(`--${prefix}-y`, `${m.y.toFixed(2)}vh`);
-      s.setProperty(`--${prefix}-opacity`, m.opacity.toFixed(3));
-      s.setProperty(`--${prefix}-blur`, `${m.blur.toFixed(1)}px`);
+      setCssVar(`--${prefix}-y`, `${m.y.toFixed(2)}vh`);
+      setCssVar(`--${prefix}-opacity`, m.opacity.toFixed(3));
     };
 
-    setFeat('feat1', feat1);
-    setFeat('feat2', feat2);
-    setFeat('feat3', feat3);
-    setFeat('feat4', feat4);
-    setFeat('feat-heart', featHeart);
-    setFeat('feat-kinetic', featKinetic);
-    setFeat('feat-contours', featContours);
-    setFeat('feat-slim', featSlim);
+    setFeat('feat1', calcFeatureMotion(p, 0.198, 0.222, 0.256, 0.278));
+    setFeat('feat2', calcFeatureMotion(p, 0.270, 0.294, 0.326, 0.348));
+    setFeat('feat3', calcFeatureMotion(p, 0.340, 0.362, 0.394, 0.415));
+    setFeat('feat4', calcFeatureMotion(p, 0.408, 0.428, 0.458, 0.478));
+    setFeat('feat-heart', calcFeatureMotion(p, 0.472, 0.494, 0.522, 0.542));
+    setFeat('feat-kinetic', calcFeatureMotion(p, 0.536, 0.560, 0.594, 0.614));
+    setFeat('feat-contours', calcFeatureMotion(p, 0.608, 0.630, 0.664, 0.684));
+    setFeat('feat-slim', calcFeatureMotion(p, 0.678, 0.698, 0.728, 0.748));
 
     hotspotsManager.setVisible(isCompleted && !isDossierInView);
     const canOrbitNow = isFreeOrbitZone(p);
-    document.body.classList.toggle('is--free-rotate', canOrbitNow);
+    setBodyClass('is--free-rotate', canOrbitNow);
 
     if (!canOrbitNow) {
       isDragging = false;
       coastVelX = 0;
       coastVelY = 0;
-      container.style.cursor = 'default';
-    } else if (!isDragging) {
+      if (container.style.cursor !== 'default') container.style.cursor = 'default';
+    } else if (!isDragging && container.style.cursor !== 'grab') {
       container.style.cursor = 'grab';
     }
 
@@ -754,12 +773,17 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
     // Silky 120fps Critically-Damped Virtual Scroll Smoothing (eliminates mouse-wheel notch stepping!)
     const scrollDiff = rawScrollProgress - scrollProgress;
-    if (Math.abs(scrollDiff) > 0.00005) {
-      scrollProgress += scrollDiff * (1 - Math.exp(-7.2 * delta));
+    if (Math.abs(scrollDiff) > 0.00004) {
+      scrollProgress += scrollDiff * (1 - Math.exp(-6.6 * delta));
       applyScrollChoreography(scrollProgress);
     } else if (scrollProgress !== rawScrollProgress) {
       scrollProgress = rawScrollProgress;
       applyScrollChoreography(scrollProgress);
+    }
+
+    // Skip expensive 2048x2048 shadow map & 3D render when tab is hidden or scrolled completely below the 3D stage!
+    if (document.hidden || isStageOffscreen) {
+      return;
     }
 
     // Advance virtual horological clock smoothly when Time-Warp is active (> 1x)

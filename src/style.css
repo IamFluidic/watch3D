@@ -109,16 +109,14 @@ body.hero-revealed .anim-text-line {
 /* Scroll Reveal Elements */
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(28px);
-  filter: blur(4px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
-  will-change: opacity, transform, filter;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .scroll-reveal.is--revealed {
   opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Stagger delays for grid items */
@@ -309,11 +307,12 @@ body.hero-revealed .anim-text-line {
   align-items: center;
   justify-content: center;
   pointer-events: all;
-  transition: opacity 0.5s cubic-bezier(0.65, 0, 0.35, 1), visibility 0.5s;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
 }
 
 #loader.is--hidden {
   opacity: 0;
+  transform: scale(1.025);
   visibility: hidden;
   pointer-events: none;
 }
@@ -5736,45 +5735,38 @@ body.is--night-mode .home-launch-caption i {
   background: rgba(56, 189, 248, 0.55);
 }
 
-/* Borderless Keynote Chapter Panels (Smooth Focus Blur + Glide!) */
+/* Borderless Keynote Chapter Panels (Pure GPU Composited Glide!) */
 .feature-stage-item.feat--1 {
-  transform: translate3d(0, var(--feat1-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat1-y, 10vh), 0) !important;
   opacity: var(--feat1-opacity, 0) !important;
-  filter: blur(var(--feat1-blur, 0px));
 }
 .feature-stage-item.feat--2 {
-  transform: translate3d(0, var(--feat2-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat2-y, 10vh), 0) !important;
   opacity: var(--feat2-opacity, 0) !important;
-  filter: blur(var(--feat2-blur, 0px));
 }
 .feature-stage-item.feat--3 {
-  transform: translate3d(0, var(--feat3-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat3-y, 10vh), 0) !important;
   opacity: var(--feat3-opacity, 0) !important;
-  filter: blur(var(--feat3-blur, 0px));
 }
 .feature-stage-item.feat--4 {
-  transform: translate3d(0, var(--feat4-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat4-y, 10vh), 0) !important;
   opacity: var(--feat4-opacity, 0) !important;
 }
 .feature-stage-item.feat--heart {
-  transform: translate3d(0, var(--feat-heart-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat-heart-y, 10vh), 0) !important;
   opacity: var(--feat-heart-opacity, 0) !important;
-  filter: blur(var(--feat-heart-blur, 0px));
 }
 .feature-stage-item.feat--kinetic {
-  transform: translate3d(0, var(--feat-kinetic-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat-kinetic-y, 10vh), 0) !important;
   opacity: var(--feat-kinetic-opacity, 0) !important;
-  filter: blur(var(--feat-kinetic-blur, 0px));
 }
 .feature-stage-item.feat--contours {
-  transform: translate3d(0, var(--feat-contours-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat-contours-y, 10vh), 0) !important;
   opacity: var(--feat-contours-opacity, 0) !important;
-  filter: blur(var(--feat-contours-blur, 0px));
 }
 .feature-stage-item.feat--slim {
-  transform: translate3d(0, var(--feat-slim-y, 12vh), 0) !important;
+  transform: translate3d(0, var(--feat-slim-y, 10vh), 0) !important;
   opacity: var(--feat-slim-opacity, 0) !important;
-  filter: blur(var(--feat-slim-blur, 0px));
 }
 
 .keynote-story-panel {
@@ -6083,9 +6075,8 @@ body.hero-handoff-done .flagship-campaign-hero {
   height: 104%;
   z-index: 1;
   opacity: var(--fch-video-opacity, 1);
-  filter: blur(var(--fch-video-blur, 0px));
   transform: translate3d(var(--fch-video-tx, 0%), var(--fch-video-ty, 0%), 0) scale(calc(var(--fch-video-scale, 1) * 1.02));
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 /* Feathered radial white-silver mist mask: washes over fingers & ivory cuff first so the watch visibly detaches off the wrist! */

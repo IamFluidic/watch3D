@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stopwatchMain = document.getElementById('stopwatch-main');
   const stopwatchMs = document.getElementById('stopwatch-ms');
 
-  const COUNTDOWN_DURATION = 1150;
+  const COUNTDOWN_DURATION = 720;
   const startTime = performance.now();
   const startSec = 23 * 60 + 59;
 
