@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact &amp; Salons — FLUIDIC Horology</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22none%22 stroke=%22%232997ff%22 stroke-width=%228%22/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/pages/subpages.css" />
+</head>
+<body class="subpage-body">
+  <div id="sp-header-slot"></div>
+
+  <!-- Clean Architectural Contact Masthead -->
+  <header class="sp-masthead">
+    <canvas class="sp-hero-glyph" id="sp-hero-glyph" aria-hidden="true"></canvas>
+    <div class="sp-wrap sp-masthead-row">
+      <div style="max-width:680px;">
+        <h1 class="sp-masthead-h1">Visit our salons or speak with a watchmaker.</h1>
+        <p class="sp-body" style="margin-top:12px;">Schedule a private viewing in Kathmandu or Geneva, discuss bespoke caseback engraving, or arrange movement servicing.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="sp-band sp-band--black" style="padding-top:52px;">
+    <div class="sp-wrap">
+      <!-- Featured Architectural Salon Bento Photo -->
+      <div class="sp-bento" style="margin-bottom:36px;">
+        <div class="sp-bento-card sp-bento-card--wide">
+          <div class="sp-bento-media">
+            <img src="./images/atelier-salon.jpg" alt="FLUIDIC Private Collector Salon in Kathmandu" />
+          </div>
+          <div class="sp-bento-body" style="gap:22px;" id="contact-salons-list"></div>
+        </div>
+      </div>
+
+      <!-- Concierge Inquiry Form -->
+      <div class="sp-bento">
+        <div class="sp-bento-card sp-bento-card--wide" style="grid-template-columns:0.85fr 1.15fr;align-items:start;">
+          <div class="sp-bento-body">
+            <h2 class="sp-h2 sp-h2--serif">Direct concierge</h2>
+            <p class="sp-body">Every inquiry goes directly to our horology desk. Expect a personal reply within one business day.</p>
+            <div style="margin-top:18px;display:grid;gap:8px;">
+              <div class="sp-meta">atelier@fluidichorology.com</div>
+              <div class="sp-meta">+977 1 597 3016 · +41 22 819 3016</div>
+            </div>
+          </div>
+
+          <form class="sp-bento-body" id="contact-inquiry-form" style="gap:16px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+              <div>
+                <label for="c-name" class="sp-meta" style="display:block;margin-bottom:8px;">Full name</label>
+                <input id="c-name" class="sp-input" type="text" required placeholder="Your name" />
+              </div>
+              <div>
+                <label for="c-email" class="sp-meta" style="display:block;margin-bottom:8px;">Email</label>
+                <input id="c-email" class="sp-input" type="email" required placeholder="you@domain.com" />
+              </div>
+            </div>
+
+            <div>
+              <label for="c-topic" class="sp-meta" style="display:block;margin-bottom:8px;">Topic</label>
+              <select id="c-topic" class="sp-select">
+                <option value="Private viewing appointment">Private viewing appointment</option>
+                <option value="Bespoke commission and engraving">Bespoke commission and engraving</option>
+                <option value="Watch servicing and regulation">Watch servicing and regulation</option>
+                <option value="Press and collector events">Press and collector events</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="c-message" class="sp-meta" style="display:block;margin-bottom:8px;">Message</label>
+              <textarea id="c-message" class="sp-textarea" rows="4" required placeholder="Share your preferred model, finish, or salon date..."></textarea>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px;">
+              <button type="submit" class="sp-cta-gold" style="padding:14px 32px;">Send inquiry</button>
+              <span class="sp-meta">Replies within 24 hours</span>
+            </div>
+
+            <div id="contact-success-banner" style="display:none;padding:14px 18px;border-radius:14px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;font-size:var(--t-sm);"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Alabaster Clean Accordion FAQ -->
+  <section class="sp-band sp-band--alabaster" id="faq">
+    <div class="sp-wrap" style="max-width:860px;">
+      <h2 class="sp-h2 sp-h2--serif" style="margin-bottom:28px;">Common questions</h2>
+      <div id="contact-faq-list"></div>
+    </div>
+  </section>
+
+  <div id="sp-footer-slot"></div>
+  <script type="module" src="./src/pages/contactPage.js"></script>
+</body>
+</html>

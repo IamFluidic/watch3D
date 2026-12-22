@@ -1,0 +1,260 @@
+/* ============================================================================
+   FLUIDIC INTERACTIVE HABITAT-INSPIRED MONUMENTAL FOOTER
+   - Clean editorial top strip (tagline left, page links right)
+   - Wall-to-wall giant condensed "F L U I D I C" letters
+   - Hovering any letter smoothly reveals a springing horological studio photo
+     card directly over that letter, with a silky lingering trail on fast sweeps
+   - Clean lower finish/social strip + crisp fine-print legal baseline
+   ============================================================================ */
+
+.fh-footer {
+  position: relative;
+  background: #070b16;
+  color: #dce8ff;
+  border-top: 1px solid rgba(220, 232, 255, 0.1);
+  padding: clamp(28px, 4vw, 44px) clamp(18px, 3vw, 40px) clamp(22px, 3vw, 32px);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.fh-inner {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.6vw, 30px);
+}
+
+/* Row 1: Top Editorial Tagline + Single-Line Page Links */
+.fh-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.fh-tagline {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+  font-weight: 400;
+  color: rgba(220, 232, 255, 0.88);
+  letter-spacing: -0.01em;
+}
+
+.fh-top-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.fh-top-links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(220, 232, 255, 0.78);
+  text-decoration: none;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.fh-top-links a:hover {
+  color: #ffffff;
+}
+
+/* Row 2: Giant Wall-to-Wall Interactive F-L-U-I-D-I-C Letter Stage */
+.fh-word-stage {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(4px, 0.8vw, 14px);
+  padding-block: clamp(10px, 1.8vw, 24px);
+  width: 100%;
+}
+
+.fh-letter-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 0.74 / 1;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.fh-glyph {
+  font-family: "Inter", "Bebas Neue", sans-serif;
+  font-weight: 900;
+  font-size: clamp(4.2rem, 17.8vw, 20rem);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  color: #cfe0ff;
+  transform: scaleX(0.86) scaleY(1.06);
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Popping Portrait Studio Photo Card Revealed On Hover */
+.fh-photo-card {
+  position: absolute;
+  inset: -4% -6%;
+  border-radius: clamp(8px, 1.1vw, 16px);
+  overflow: hidden;
+  background: #02050c;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(41, 151, 255, 0.18);
+  opacity: 0;
+  transform: scale(0.18) rotate(var(--fh-tilt, 0deg));
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fh-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fh-photo-caption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(2, 6, 16, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease 0.1s, transform 0.25s ease 0.1s;
+}
+
+/* Active Hover / Lingering Trail State (Matches Habitat Video Frame-for-Frame!) */
+.fh-letter-slot.is--active .fh-glyph {
+  opacity: 0.08;
+  transform: scaleX(0.72) scaleY(0.92);
+}
+
+.fh-letter-slot.is--active .fh-photo-card {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  z-index: 12;
+}
+
+.fh-letter-slot.is--active .fh-photo-card img {
+  transform: scale(1.0);
+}
+
+.fh-letter-slot.is--active .fh-photo-caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle mid-shrink trail state when sweeping fast across letters */
+.fh-letter-slot.is--trail .fh-glyph {
+  opacity: 0.45;
+}
+
+.fh-letter-slot.is--trail .fh-photo-card {
+  opacity: 0.92;
+  transform: scale(0.56) rotate(var(--fh-tilt, 0deg));
+  z-index: 8;
+}
+
+/* Row 3: Middle Links Row (Matte Finishes Left, Channels Right) */
+.fh-mid-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  padding-top: 8px;
+}
+
+.fh-mid-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(14px, 2.2vw, 32px);
+}
+
+.fh-mid-group a {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(220, 232, 255, 0.72);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.fh-mid-group a:hover {
+  color: #ffffff;
+}
+
+/* Row 4: Fine Legal Baseline */
+.fh-legal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(220, 232, 255, 0.08);
+  font-size: 0.78rem;
+  color: rgba(220, 232, 255, 0.48);
+}
+
+.fh-legal-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.fh-legal-links a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.fh-legal-links a:hover {
+  color: rgba(220, 232, 255, 0.9);
+}
+
+@media (max-width: 720px) {
+  .fh-photo-caption {
+    display: none;
+  }
+  .fh-word-stage {
+    gap: 2px;
+  }
+  .fh-glyph {
+    font-size: clamp(3rem, 15.5vw, 5.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fh-glyph,
+  .fh-photo-card,
+  .fh-photo-card img,
+  .fh-photo-caption {
+    transition: none;
+  }
+}

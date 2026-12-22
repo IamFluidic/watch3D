@@ -10,6 +10,8 @@ import { soundEngine } from './components/soundEngine.js';
 import { attachLiquidNavbar } from './components/liquidNavbar.js';
 import { initGlyphBackground } from './components/glyphBackground.js';
 import { initTextPressure } from './components/textPressure.js';
+import { initRotaryMenu } from './components/rotaryMenu.js';
+import { mountHabitatFooter } from './components/habitatFooter.js';
 import confetti from 'canvas-confetti';
 
 // Exact choreography scroll progress coordinates for each narrative chapter
@@ -118,6 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
     minFontSize: 36,
     isActiveCheck: () => document.body.classList.contains('curtain--active')
   });
+
+  // 2D. Initialize Right-Edge Horological Rotary Dial Navigation Menu & Interactive FLUIDIC Footer
+  initRotaryMenu('home');
+  mountHabitatFooter(document.getElementById('home-footer-slot'));
 
   // 3. Connect Sound Toggle (Synthesized 28,800 vph Swiss Lever Escapement)
   const navSoundBtn = document.getElementById('nav-sound-btn');

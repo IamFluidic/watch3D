@@ -47,16 +47,14 @@
         </a>
 
         <nav class="watch-nav">
-          <a href="#story-launch" class="watch-nav-link is--active" data-scroll-target="0.00">A3016</a>
-          <a href="#story-identity" class="watch-nav-link" data-scroll-target="0.11">Finishes</a>
-          <a href="#story-dial" class="watch-nav-link" data-scroll-target="0.20">Dial</a>
-          <a href="#story-movement" class="watch-nav-link" data-scroll-target="0.28">Caseback</a>
-          <a href="#story-exploded" class="watch-nav-link" data-scroll-target="0.375">Exploded</a>
-          <a href="#story-heart" class="watch-nav-link" data-scroll-target="0.45">Heart</a>
-          <a href="#story-contours" class="watch-nav-link" data-scroll-target="0.62">Contours</a>
-          <a href="#story-slim" class="watch-nav-link" data-scroll-target="0.70">Profile</a>
+          <a href="#story-launch" class="watch-nav-link is--active" data-scroll-target="0.00">A3016 3D</a>
+          <a href="./watches.html" class="watch-nav-link">Watches</a>
+          <a href="./explore.html" class="watch-nav-link">Explore</a>
+          <a href="./buy.html" class="watch-nav-link">Buy</a>
+          <a href="./about.html" class="watch-nav-link">About</a>
+          <a href="./news.html" class="watch-nav-link">News</a>
+          <a href="./contact.html" class="watch-nav-link">Contact</a>
           <a href="#story-studio" class="watch-nav-link" data-scroll-target="0.82">Studio</a>
-          <a href="#specs-dossier" class="watch-nav-link">Dossier</a>
         </nav>
 
         <div class="watch-header-actions">
@@ -68,8 +66,8 @@
             <span class="lume-icon">☾</span>
             <span class="lume-label">Lume Mode</span>
           </button>
-          <a href="#reserve" class="btn-swiss-primary">
-            Reserve • <span id="header-price">$2,450</span>
+          <a href="./buy.html" class="btn-swiss-primary">
+            Buy • <span id="header-price">$2,950</span>
           </a>
         </div>
       </div>
@@ -596,24 +594,6 @@
     <!-- ================= FINALE: ONLY WHEN EVERYTHING IS FINISHED THEN SHOW FULL SPECS ================= -->
     <div class="finale-dossier-wrapper" id="specs-dossier">
 
-      <!-- SECTION: 4 LUXURY METALLURGY EDITIONS (Sapheira Obsidian Jewel Showcase) -->
-      <section id="editions" class="watch-section is--obsidian-showcase">
-        <div class="u-container">
-          <div class="section-meta-header scroll-reveal">
-            <span class="mono-step">04 / METALLURGY</span>
-            <h2 class="section-heading">Four Distinct Editions</h2>
-            <p class="section-summary">
-              Hover over any edition card to trigger 3D perspective tilt and preview the timepiece materials in
-              real-time.
-            </p>
-          </div>
-
-          <div class="editions-showcase-grid" id="editions-cards-container">
-            <!-- Populated via JS -->
-          </div>
-        </div>
-      </section>
-
       <!-- SECTION: MOVEMENT DETAILS MATRIX -->
       <section id="movement-details" class="watch-section is--tinted">
         <div class="u-container">
@@ -710,110 +690,8 @@
         </div>
       </section>
 
-      <!-- SECTION: BESPOKE COMMISSION / RESERVE -->
-      <section id="reserve" class="watch-section reserve-section is--tinted">
-        <div class="u-container">
-          <div class="reserve-card scroll-reveal">
-            <div class="reserve-left">
-              <span class="mono-badge">LIMITED ALLOCATION</span>
-              <h2 class="reserve-title">Commission Your FLUIDIC A3016</h2>
-              <p class="reserve-subtitle">
-                Each timepiece is hand-assembled, individually calibrated, and certified in our atelier. Complimentary
-                worldwide insured courier delivery with a 5-year international warranty.
-              </p>
-
-              <div class="reserve-edition-preview">
-                <span class="preview-label">Selected Edition:</span>
-                <strong id="reserve-active-edition" class="preview-edition-name">01. Steel Classic (Cobalt
-                  Sunray)</strong>
-              </div>
-
-              <div class="reserve-features-list">
-                <div class="reserve-feature">✓ Bespoke sapphire caseback personalized engraving</div>
-                <div class="reserve-feature">✓ Includes both 316L solid link bracelet & Italian calfskin strap</div>
-                <div class="reserve-feature">✓ Individual Flying Tourbillon Certificate & wooden presentation vault
-                </div>
-              </div>
-              <div class="sapheira-editorial-rule" aria-hidden="true"></div>
-            </div>
-
-            <div class="reserve-right">
-              <div class="reserve-price-box">
-                <span class="price-currency">MSRP</span>
-                <span id="reserve-price-display" class="price-value">$2,450</span>
-                <span class="price-tax">Taxes & Insured Express Shipping Included</span>
-              </div>
-
-              <form id="reserve-form" class="reserve-form" onsubmit="return false;">
-                <div class="form-group">
-                  <label for="wrist-size" class="form-label">Wrist Circumference</label>
-                  <select id="wrist-size" class="form-select">
-                    <option value="160">160 mm / 6.3 in (Small)</option>
-                    <option value="175" selected>175 mm / 6.9 in (Standard)</option>
-                    <option value="190">190 mm / 7.5 in (Large)</option>
-                    <option value="205">205 mm / 8.1 in (Extra Large)</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label for="caseback-engraving" class="form-label">Optional Caseback Initials / Date</label>
-                  <input type="text" id="caseback-engraving" class="form-input" placeholder="e.g. A.G. 2026"
-                    maxlength="12" />
-                </div>
-
-                <button type="submit" id="reserve-submit-btn" class="btn-swiss-primary is--block">
-                  Authorize Commission Allocation →
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= FOOTER ================= -->
-      <footer class="watch-footer">
-        <div class="u-container">
-          <div class="footer-inner">
-            <div class="footer-col">
-              <span class="footer-logo">FLUIDIC / A3016</span>
-              <p class="footer-desc">
-                Experimental real-time WebGL horology. Designed with devotion to micro-mechanical engineering and
-                digital craft in Nepal.
-              </p>
-            </div>
-
-            <div class="footer-col">
-              <span class="footer-col-title">SCROLLYTELLING CHAPTERS</span>
-              <a href="#story-launch" data-scroll-target="0.00">00. Pure Watch</a>
-              <a href="#story-identity" data-scroll-target="0.11">01. Case &amp; Finishes</a>
-              <a href="#story-dial" data-scroll-target="0.20">02. Dial &amp; Tourbillon</a>
-              <a href="#story-movement" data-scroll-target="0.28">03. Flat Caseback</a>
-              <a href="#story-exploded" data-scroll-target="0.375">04. Deconstructed Calibre</a>
-              <a href="#story-studio" data-scroll-target="0.82">09. Interactive 3D Studio</a>
-            </div>
-
-            <div class="footer-col">
-              <span class="footer-col-title">DOSSIER</span>
-              <a href="#editions">Metallurgy Editions</a>
-              <a href="#movement-details">Calibre Mechanics</a>
-              <a href="#specs">Technical Dossier</a>
-              <a href="#reserve">Commission</a>
-            </div>
-
-            <div class="footer-col">
-              <span class="footer-col-title">CERTIFICATION</span>
-              <span>Nepal Observatory Flying Tourbillon Standard</span>
-              <span>ISO 6425 Diver Standard</span>
-              <span>RoHS & REACH Compliant Alloys</span>
-            </div>
-          </div>
-
-          <div class="footer-bottom">
-            <span>© 2026 FLUIDIC Horology. All rights reserved.</span>
-            <span class="footer-homage">Calibre FS-60P · Real-Time WebGL Atelier</span>
-          </div>
-        </div>
-      </footer>
+      <!-- ================= INTERACTIVE FLUIDIC HABITAT FOOTER ================= -->
+      <div id="home-footer-slot"></div>
     </div>
   </div>
 

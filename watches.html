@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watches — FLUIDIC Horology</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22none%22 stroke=%22%232997ff%22 stroke-width=%228%22/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/pages/subpages.css" />
+</head>
+<body class="subpage-body">
+  <div id="sp-header-slot"></div>
+
+  <!-- Keynote Full-Bleed Hero -->
+  <section class="sp-keynote-hero">
+    <canvas class="sp-hero-glyph" id="sp-hero-glyph" aria-hidden="true"></canvas>
+    <div class="sp-keynote-copy">
+      <h1 class="sp-hero-h1">Six ways to measure time.</h1>
+      <p class="sp-hero-sub">Zero-glare sintered matte ceramics paired with open-worked mechanical calibres, individually regulated across six positions.</p>
+      <a href="./index.html" class="sp-cta-primary">Inspect A3016 in 3D</a>
+    </div>
+    <div class="sp-keynote-media">
+      <img src="./images/watch-matte-black.jpg" alt="FLUIDIC A3016 Cosmograph Skeleton in Matte Black ceramic" />
+    </div>
+  </section>
+
+  <!-- Asymmetric Bento Watch Gallery -->
+  <main class="sp-band sp-band--elevated">
+    <div class="sp-wrap">
+      <div class="sp-sec-header">
+        <h2 class="sp-h2">The 2026 Collection</h2>
+        <div class="sp-segmented" id="watches-filter-tabs" role="tablist" aria-label="Filter watches by type">
+          <button type="button" role="tab" aria-selected="true" data-cat="all">All</button>
+          <button type="button" role="tab" aria-selected="false" data-cat="skeleton">Skeleton</button>
+          <button type="button" role="tab" aria-selected="false" data-cat="chronograph">Chronograph</button>
+          <button type="button" role="tab" aria-selected="false" data-cat="diver">Diver</button>
+          <button type="button" role="tab" aria-selected="false" data-cat="dress">Dress</button>
+        </div>
+      </div>
+
+      <div class="sp-bento" id="watches-collection-grid"></div>
+    </div>
+  </main>
+
+  <!-- Alabaster Studio Assurance Section -->
+  <section class="sp-band sp-band--alabaster">
+    <div class="sp-wrap">
+      <div class="sp-sec-header sp-reveal">
+        <div style="max-width:600px;">
+          <h2 class="sp-h2 sp-h2--serif">Tailored before it leaves the bench.</h2>
+          <p class="sp-body" style="margin-top:16px;">Choose your matte ceramic finish, customize laser caseback engraving, and size your bracelet to the millimeter before 15-day observatory regulation begins.</p>
+        </div>
+        <a href="./buy.html" class="sp-cta-gold">Configure your watch</a>
+      </div>
+
+      <div class="sp-bento sp-reveal">
+        <div class="sp-bento-card sp-bento-card--third sp-bento-card--light">
+          <div class="sp-bento-body">
+            <div class="sp-h2" style="color:#1d1d1f;">1,450 HV</div>
+            <h3 class="sp-h3">Scratch-immune matte ceramic</h3>
+            <p class="sp-meta">Pigment sintered through the entire monobloc body rather than coated on the surface.</p>
+          </div>
+        </div>
+        <div class="sp-bento-card sp-bento-card--third sp-bento-card--light">
+          <div class="sp-bento-body">
+            <div class="sp-h2" style="color:#1d1d1f;">-2 / +2 s</div>
+            <h3 class="sp-h3">Six-position daily precision</h3>
+            <p class="sp-meta">Tested across thermal and acoustic cycles over fifteen days prior to dispatch.</p>
+          </div>
+        </div>
+        <div class="sp-bento-card sp-bento-card--third sp-bento-card--light">
+          <div class="sp-bento-body">
+            <div class="sp-h2" style="color:#1d1d1f;">5 years</div>
+            <h3 class="sp-h3">International atelier coverage</h3>
+            <p class="sp-meta">Includes regulation checks, waterproof gasket servicing, and ultrasonic bracelet care.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="sp-footer-slot"></div>
+  <script type="module" src="./src/pages/watchesPage.js"></script>
+</body>
+</html>

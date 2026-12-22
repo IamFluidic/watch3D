@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newsroom — FLUIDIC Horology</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22none%22 stroke=%22%232997ff%22 stroke-width=%228%22/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/pages/subpages.css" />
+</head>
+<body class="subpage-body">
+  <div id="sp-header-slot"></div>
+
+  <!-- Apple Newsroom Masthead — Opens Directly Into Live Editorial Stories -->
+  <header class="sp-masthead">
+    <canvas class="sp-hero-glyph" id="sp-hero-glyph" aria-hidden="true"></canvas>
+    <div class="sp-wrap sp-masthead-row">
+      <div>
+        <h1 class="sp-masthead-h1">Newsroom</h1>
+        <p class="sp-body" style="margin-top:8px;">Product releases, ceramic research notes, and dispatches from our Kathmandu and Geneva benches.</p>
+      </div>
+
+      <div class="sp-segmented" id="news-filter-tabs" role="tablist" aria-label="Filter stories by topic">
+        <button type="button" role="tab" aria-selected="true" data-cat="All">All</button>
+        <button type="button" role="tab" aria-selected="false" data-cat="Releases">Releases</button>
+        <button type="button" role="tab" aria-selected="false" data-cat="Engineering">Engineering</button>
+        <button type="button" role="tab" aria-selected="false" data-cat="Atelier">Atelier</button>
+        <button type="button" role="tab" aria-selected="false" data-cat="Events">Events</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sp-band sp-band--elevated" style="padding-top:48px;">
+    <div class="sp-wrap">
+      <div class="sp-bento" id="news-articles-grid"></div>
+    </div>
+  </main>
+
+  <!-- Full-Screen Editorial Article Reader Modal -->
+  <div class="sp-modal-backdrop" id="news-reader-modal">
+    <article class="sp-modal-box">
+      <button type="button" class="sp-modal-close" id="news-modal-close" aria-label="Close article">×</button>
+      <div class="sp-meta" id="reader-meta" style="color:#2997ff;margin-bottom:12px;"></div>
+      <h2 id="reader-title" class="sp-h2 sp-h2--serif" style="margin-bottom:20px;"></h2>
+      <div style="border-radius:18px;overflow:hidden;margin-bottom:24px;background:#000;">
+        <img id="reader-img" src="" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
+      </div>
+      <div id="reader-body" style="display:grid;gap:16px;"></div>
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--hairline-dark);">
+        <a href="./watches.html" class="sp-cta-primary">Explore collection</a>
+      </div>
+    </article>
+  </div>
+
+  <div id="sp-footer-slot"></div>
+  <script type="module" src="./src/pages/newsPage.js"></script>
+</body>
+</html>
