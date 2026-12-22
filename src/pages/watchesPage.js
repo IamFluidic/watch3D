@@ -21,60 +21,102 @@ function buildWatchMedallionUrl(item) {
   const cBridge = '#' + ((ed.bridgeHex ?? 0x3b4454).toString(16).padStart(6, '0'));
 
   let ticks = '';
-  for (let i = 0; i < 24; i++) {
-    const a = (i * 15 * Math.PI) / 180;
-    const major = i % 2 === 0;
-    const r1 = major ? 69 : 71;
-    const r2 = 75;
+  for (let i = 0; i < 60; i++) {
+    const a = (i * 6 * Math.PI) / 180;
+    const isMajor = i % 5 === 0;
+    const r1 = isMajor ? 65.5 : 68;
+    const r2 = 71;
     const x1 = (110 + Math.cos(a) * r1).toFixed(1);
     const y1 = (110 + Math.sin(a) * r1).toFixed(1);
     const x2 = (110 + Math.cos(a) * r2).toFixed(1);
     const y2 = (110 + Math.sin(a) * r2).toFixed(1);
-    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cTxt}" stroke-width="${major ? 2.1 : 1.1}" stroke-linecap="round" opacity="${major ? 0.92 : 0.6}"/>`;
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cTxt}" stroke-width="${isMajor ? 1.4 : 0.65}" stroke-linecap="round" opacity="${isMajor ? 0.85 : 0.38}"/>`;
   }
 
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
       <defs>
-        <linearGradient id="strap" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${cCase}"/>
-          <stop offset="50%" stop-color="${cBezel}"/>
-          <stop offset="100%" stop-color="${cCase}"/>
+        <linearGradient id="caseGrad" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+          <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.34"/>
         </linearGradient>
-        <radialGradient id="glass" cx="35%" cy="28%" r="70%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
-          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.03"/>
-          <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+        <linearGradient id="strapGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${cRim}"/>
+          <stop offset="28%" stop-color="${cCase}"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.16"/>
+          <stop offset="72%" stop-color="${cCase}"/>
+          <stop offset="100%" stop-color="${cRim}"/>
+        </linearGradient>
+        <radialGradient id="bezelShade" cx="35%" cy="25%" r="80%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+          <stop offset="60%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.4"/>
         </radialGradient>
+        <radialGradient id="dialDepth" cx="50%" cy="42%" r="65%">
+          <stop offset="0%" stop-color="${cBridge}" stop-opacity="0.55"/>
+          <stop offset="70%" stop-color="${cDial}" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.92"/>
+        </radialGradient>
+        <linearGradient id="sapphireSheen" x1="0.1" y1="0" x2="0.8" y2="0.9">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+          <stop offset="38%" stop-color="#ffffff" stop-opacity="0.03"/>
+          <stop offset="40%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+        </linearGradient>
       </defs>
-      <!-- Top & Bottom Oyster Ceramic Bracelet -->
-      <rect x="76" y="8" width="68" height="44" rx="8" fill="url(#strap)" stroke="${cRim}" stroke-width="2"/>
-      <line x1="97" y1="10" x2="97" y2="50" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
-      <line x1="123" y1="10" x2="123" y2="50" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
-      <rect x="76" y="168" width="68" height="44" rx="8" fill="url(#strap)" stroke="${cRim}" stroke-width="2"/>
-      <line x1="97" y1="170" x2="97" y2="210" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
-      <line x1="123" y1="170" x2="123" y2="210" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
-      <!-- Crown & Twin Pushers -->
-      <rect x="184" y="99" width="13" height="22" rx="4" fill="${cCase}" stroke="${cRim}" stroke-width="2"/>
-      <rect x="176" y="65" width="12" height="14" rx="3" transform="rotate(-26 182 72)" fill="${cCase}" stroke="${cRim}" stroke-width="1.8"/>
-      <rect x="176" y="141" width="12" height="14" rx="3" transform="rotate(26 182 148)" fill="${cCase}" stroke="${cRim}" stroke-width="1.8"/>
-      <!-- CNC Monobloc Ceramic Case & Bezel -->
-      <circle cx="110" cy="110" r="82" fill="${cCase}" stroke="${cRim}" stroke-width="3"/>
-      <circle cx="110" cy="110" r="76" fill="${cBezel}" stroke="${cRim}" stroke-width="2"/>
+      <!-- Tapered Brushed Ceramic Oyster Links -->
+      <path d="M80 14 L140 14 L144 50 L76 50 Z" fill="${cCase}"/>
+      <path d="M80 14 L140 14 L144 50 L76 50 Z" fill="url(#strapGrad)" opacity="0.72"/>
+      <line x1="78" y1="30" x2="142" y2="30" stroke="${cRim}" stroke-width="0.9" opacity="0.55"/>
+      <line x1="99" y1="14" x2="98" y2="50" stroke="${cRim}" stroke-width="0.8" opacity="0.45"/>
+      <line x1="121" y1="14" x2="122" y2="50" stroke="${cRim}" stroke-width="0.8" opacity="0.45"/>
+
+      <path d="M76 170 L144 170 L140 206 L80 206 Z" fill="${cCase}"/>
+      <path d="M76 170 L144 170 L140 206 L80 206 Z" fill="url(#strapGrad)" opacity="0.72"/>
+      <line x1="78" y1="190" x2="142" y2="190" stroke="${cRim}" stroke-width="0.9" opacity="0.55"/>
+      <line x1="98" y1="170" x2="99" y2="206" stroke="${cRim}" stroke-width="0.8" opacity="0.45"/>
+      <line x1="122" y1="170" x2="121" y2="206" stroke="${cRim}" stroke-width="0.8" opacity="0.45"/>
+
+      <!-- Precision Fluted Crown & Screw-Down Chronograph Pushers -->
+      <rect x="186" y="100" width="9" height="20" rx="2.5" fill="${cCase}"/>
+      <rect x="186" y="100" width="9" height="20" rx="2.5" fill="url(#caseGrad)"/>
+      <line x1="191" y1="100" x2="191" y2="120" stroke="${cRim}" stroke-width="0.8" opacity="0.5"/>
+      <rect x="176" y="66" width="11" height="10" rx="2" transform="rotate(-28 181 71)" fill="${cCase}"/>
+      <rect x="176" y="144" width="11" height="10" rx="2" transform="rotate(28 181 149)" fill="${cCase}"/>
+
+      <!-- CNC-Chamfered Monobloc Case & Sintered Ceramic Tachymeter Bezel -->
+      <circle cx="110" cy="110" r="80" fill="${cCase}"/>
+      <circle cx="110" cy="110" r="80" fill="url(#caseGrad)"/>
+      <circle cx="110" cy="110" r="79.2" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.9"/>
+      <circle cx="110" cy="110" r="74" fill="${cBezel}"/>
+      <circle cx="110" cy="110" r="74" fill="url(#bezelShade)"/>
+      <circle cx="110" cy="110" r="73.5" fill="none" stroke="${cRim}" stroke-width="1"/>
       ${ticks}
-      <!-- Open-Worked Skeleton Dial & Tri-Compax Subdials -->
-      <circle cx="110" cy="110" r="61" fill="${cDial}" stroke="${cRim}" stroke-width="2"/>
-      <path d="M62 96 L158 96 M74 128 L146 128 M110 56 L110 162" stroke="${cBridge}" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
-      <circle cx="110" cy="77" r="13" fill="none" stroke="#c89e4b" stroke-width="3" stroke-dasharray="4 3" opacity="0.85"/>
-      <circle cx="83" cy="112" r="14" fill="${cDial}" stroke="#d9b44a" stroke-width="2.4"/>
-      <circle cx="137" cy="112" r="14" fill="${cDial}" stroke="#38bdf8" stroke-width="2.4"/>
-      <circle cx="110" cy="139" r="14" fill="${cDial}" stroke="#ef4444" stroke-width="2.4"/>
-      <!-- Faceted Luminous Hands + Crimson Sweep -->
-      <line x1="110" y1="110" x2="86" y2="88" stroke="${cHands}" stroke-width="5.2" stroke-linecap="round"/>
-      <line x1="110" y1="110" x2="144" y2="82" stroke="${cHands}" stroke-width="4" stroke-linecap="round"/>
-      <line x1="110" y1="126" x2="110" y2="57" stroke="${cAccent}" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="110" cy="110" r="5" fill="${cHands}" stroke="${cDial}" stroke-width="1.5"/>
-      <circle cx="110" cy="110" r="61" fill="url(#glass)"/>
+
+      <!-- Deep Open-Worked Skeleton Dial & Tone-on-Tone Chronograph Registers -->
+      <circle cx="110" cy="110" r="61" fill="url(#dialDepth)"/>
+      <circle cx="110" cy="110" r="60.4" fill="none" stroke="${cTxt}" stroke-opacity="0.28" stroke-width="0.8"/>
+
+      <!-- Brushed Skeleton Bridges -->
+      <path d="M64 100 L156 100 M68 124 L152 124" stroke="${cBridge}" stroke-width="3.5" stroke-opacity="0.45"/>
+      <path d="M110 56 L110 162" stroke="${cBridge}" stroke-width="2.5" stroke-opacity="0.4"/>
+
+      <!-- Refined Minimal Subdials (Zero Cartoon Rings) -->
+      <circle cx="110" cy="76" r="10.5" fill="none" stroke="${cHands}" stroke-width="1.1" stroke-dasharray="2.5 2" opacity="0.5"/>
+      <circle cx="84" cy="112" r="13.5" fill="#000000" fill-opacity="0.38" stroke="${cHands}" stroke-width="1" stroke-opacity="0.45"/>
+      <circle cx="136" cy="112" r="13.5" fill="#000000" fill-opacity="0.38" stroke="${cHands}" stroke-width="1" stroke-opacity="0.45"/>
+      <circle cx="110" cy="138" r="13.5" fill="#000000" fill-opacity="0.38" stroke="${cHands}" stroke-width="1" stroke-opacity="0.45"/>
+      <line x1="84" y1="112" x2="84" y2="103" stroke="${cHands}" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+      <line x1="136" y1="112" x2="143" y2="107" stroke="${cHands}" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+      <line x1="110" y1="138" x2="110" y2="129" stroke="${cAccent}" stroke-width="1" stroke-linecap="round" opacity="0.9"/>
+
+      <!-- Faceted Baton Hour & Minute Hands + Slender Chronograph Sweep -->
+      <line x1="110" y1="110" x2="88" y2="90" stroke="${cHands}" stroke-width="3.4" stroke-linecap="round"/>
+      <line x1="110" y1="110" x2="144" y2="82" stroke="${cHands}" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="110" y1="126" x2="110" y2="56" stroke="${cAccent}" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="110" cy="110" r="3.4" fill="${cHands}" stroke="${cDial}" stroke-width="1"/>
+      <circle cx="110" cy="110" r="61" fill="url(#sapphireSheen)"/>
     </svg>
   `.trim().replace(/\s+/g, ' ');
 
@@ -352,10 +394,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  function setAvatar(i) {
-    const av = $('avatar');
-    if (!av) return;
-    av.innerHTML = `<img src="${thumbUrls[i]}" alt="${WATCH_SHOWCASE_ITEMS[i].modelName}" />`;
+  function setAvatar() {
+    // Top-left identity now uses the refined FLUIDIC star emblem permanently
   }
 
   /* ---------------- 4. Unified Buy & Commission Configurator Sync ---------------- */
@@ -478,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!item) return;
 
     if ($('bagPrice')) $('bagPrice').textContent = item.price;
-    if ($('refBadge')) $('refBadge').textContent = item.ref.replace('REF. ', '');
+    if ($('refBadge')) $('refBadge').textContent = item.ref;
     document.title = `${item.modelName} — FLUIDIC Watches`;
 
     const descEl = $('desc');
@@ -693,9 +733,9 @@ document.addEventListener('DOMContentLoaded', () => {
     else wishlist.add(key);
     localStorage.setItem('fluidic_wishlist', JSON.stringify([...wishlist]));
     syncWishlistUI();
-    $('wishBtn')?.querySelector('.key')?.animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }],
-      { duration: 380, easing: softOut }
+    $('wishBtn')?.querySelector('.ws-act-ico')?.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }],
+      { duration: 360, easing: softOut }
     );
   }
   $('wishBtn')?.addEventListener('click', toggleWishlist);
@@ -764,13 +804,13 @@ document.addEventListener('DOMContentLoaded', () => {
     bagCount++;
     const badge = $('badge');
     badge.textContent = bagCount;
-    $('bagKey').animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.28,.8)' }, { transform: 'scale(.9,1.1)' }, { transform: 'scale(1)' }],
-      { duration: 480, easing: 'ease-out' }
+    $('bagBtn')?.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+      { duration: 380, easing: softOut }
     );
     badge.animate(
-      [{ transform: 'scale(0)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
-      { duration: 440, easing: softOut, fill: 'forwards' }
+      [{ transform: 'scale(0)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }],
+      { duration: 400, easing: softOut, fill: 'forwards' }
     );
 
     const before = bagTotal;
@@ -785,7 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })(t0);
 
     if (bagTotal >= 3500 && $('freeTxt')) {
-      $('freeTxt').textContent = 'complimentary vault courier unlocked';
+      $('freeTxt').textContent = 'Complimentary courier unlocked';
     }
   }
 
@@ -986,7 +1026,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [...document.querySelectorAll('.row')].forEach((r, k) => fade(r, 440 + k * 65, 12));
     fade(document.querySelector('.desc'), 620);
     fade(document.querySelector('.ship'), 680);
-    [...document.querySelectorAll('.act')].forEach((r, k) => fade(r, 720 + k * 55, 10));
+    fade(document.querySelector('.acts'), 720, 10);
 
     const onY = smallMQ.matches ? -17 : -31;
     [$('prev'), ...thumbs, $('next')].forEach((t, k) => {

@@ -12,87 +12,78 @@
   <link rel="stylesheet" href="./src/pages/watchesShowcase.css" />
 </head>
 <body class="watches-showcase-body">
-  <!-- Shared Hexagon SVG Symbol -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="hexS" viewBox="0 0 100 112">
-        <path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="#162036" stroke-width="8" stroke-linejoin="round" />
-      </symbol>
-    </defs>
-  </svg>
-
   <!-- ================= FULL-VIEWPORT INTERACTIVE COLOURWAY STAGE ================= -->
   <main class="ws-stage pre" id="stage">
-    <!-- Top-Left Atelier Identity & Active Watch Hexagon Badge -->
+    <!-- Top-Left Minimalist Atelier Identity -->
     <a href="./index.html" class="acct tl px" data-d="8" aria-label="Return to FLUIDIC 3D Home">
-      <span class="hex">
-        <svg class="hx"><use href="#hexS" /></svg>
-        <span class="av" id="avatar"></span>
+      <span class="ws-brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1l3 5-3 5-3-5zM12 13l3 5-3 5-3-5zM1 12l5-3 5 3-5 3zM13 12l5-3 5 3-5 3z" />
+        </svg>
       </span>
-      <div>
-        <div class="lbl">FLUIDIC Atelier</div>
-        <div class="num">A3016</div>
-      </div>
-      <span class="gold" id="refBadge">4130</span>
+      <span class="ws-brand-stack">
+        <span class="lbl">FLUIDIC Atelier</span>
+        <span class="num">A3016</span>
+      </span>
+      <span class="ws-brand-sep" aria-hidden="true"></span>
+      <span class="gold" id="refBadge">REF. A3016-GL</span>
     </a>
 
-    <!-- Top-Right Timepiece Category & Hexagon Specification Stack -->
-    <div class="prod tr px" data-d="8">
+    <!-- Top-Right Architectural Horology Specification Ledger -->
+    <aside class="prod tr px" data-d="8" aria-label="Selected timepiece specifications">
       <div class="cat">TIMEPIECES</div>
       <div class="plist">
         <div class="row head">
-          <span class="hex">
-            <svg class="hx"><use href="#hexS" /></svg>
-            <b class="sw"><span id="modelNum">05</span></b>
-          </span>
-          <div>
+          <div class="ws-row-copy">
             <div class="t"><span class="sw"><span id="modelName">Glacier Silver</span></span></div>
             <div class="s">CERAMIC · <span class="sw"><span id="cwName">PLATINUM MIST</span></span></div>
           </div>
+          <span class="ws-index-badge"><span class="sw"><span id="modelNum">05</span></span><span class="ws-index-tot">/09</span></span>
         </div>
 
         <div class="row f">
-          <span class="hex">
-            <svg class="hx"><use href="#hexS" /></svg>
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-          </span>
-          <div>
+          <div class="ws-row-copy">
             <div class="t"><span class="sw"><span id="spec1Title">40.0 mm Monobloc</span></span></div>
             <div class="s"><span class="sw"><span id="spec1Sub">PLATINUM MATTE</span></span></div>
           </div>
+          <span class="ws-spec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <circle cx="12" cy="12" r="5" stroke-opacity="0.45" />
+              <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2" />
+            </svg>
+          </span>
         </div>
 
         <div class="row f">
-          <span class="hex">
-            <svg class="hx"><use href="#hexS" /></svg>
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
-            </svg>
-          </span>
-          <div>
+          <div class="ws-row-copy">
             <div class="t"><span class="sw"><span id="spec2Title">Calibre 4130</span></span></div>
             <div class="s"><span class="sw"><span id="spec2Sub">28,800 VPH</span></span></div>
           </div>
+          <span class="ws-spec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="7.5" />
+              <circle cx="12" cy="12" r="1.8" />
+              <path d="M12 4.5v5.7M12 13.8v5.7M4.5 12h5.7M13.8 12h5.7" />
+            </svg>
+          </span>
         </div>
 
         <div class="row f">
-          <span class="hex">
-            <svg class="hx"><use href="#hexS" /></svg>
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" />
-            </svg>
-          </span>
-          <div>
+          <div class="ws-row-copy">
             <div class="t"><span class="sw"><span id="spec3Title">Sapphire Back</span></span></div>
             <div class="s"><span class="sw"><span id="spec3Sub">22K ROTOR</span></span></div>
           </div>
+          <span class="ws-spec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 7.5 12 12l8-4.5L12 3z" />
+              <path d="M4 12l8 4.5 8-4.5" stroke-opacity="0.7" />
+              <path d="M4 16.5L12 21l8-4.5" stroke-opacity="0.45" />
+            </svg>
+          </span>
         </div>
       </div>
-    </div>
+    </aside>
 
     <!-- Centerpiece: Giant Letter-Masked Model Name + Floating Transparent 3D Watch -->
     <div class="hero">
@@ -110,7 +101,7 @@
     <!-- Bottom Floating Circular Colourway Selector Rail + Elevated White Capsule Pill -->
     <div class="sel c px" data-d="5" role="group" aria-label="Watch colourways">
       <button class="arrow" id="prev" type="button" aria-label="Previous colourway">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 5l-7 7 7 7" />
         </svg>
       </button>
@@ -123,57 +114,64 @@
         </div>
       </div>
       <button class="arrow" id="next" type="button" aria-label="Next colourway">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 5l7 7-7 7" />
         </svg>
       </button>
     </div>
 
-    <!-- Bottom-Left Curated Description -->
-    <p class="desc bl px" id="desc" data-d="6">
-      Bead-blasted matte platinum-silver ceramic with razor 45° CNC chamfers and zero glare.<br />
-      Contrasted by royal sapphire engraved numerals and our 120-flute exhibition caseback.
-    </p>
+    <!-- Unified Luxury Bottom Dock (Zero Overlap, Architectural Hairline Controls) -->
+    <footer class="ws-bottom-dock" aria-label="Timepiece details and actions">
+      <!-- Left: Curated Description -->
+      <p class="desc px" id="desc" data-d="6">
+        Bead-blasted matte platinum-silver ceramic with razor 45° CNC chamfers and zero glare.<br />
+        Contrasted by royal sapphire engraved numerals and our 120-flute exhibition caseback.
+      </p>
 
-    <!-- Bottom-Center Insured Vault Courier Progress Bar -->
-    <div class="ship bc px" data-d="6">
-      <span class="hex cube">
-        <svg class="hx" viewBox="0 0 100 112" style="filter:none">
-          <path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round" />
-        </svg>
-        <svg viewBox="0 0 24 24" style="width:56%;height:56%">
-          <path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z" fill="#3A1D0E" />
-          <path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.2" stroke="#F6A35C" stroke-width="1.3" fill="none" />
-          <path d="M8 5.2l8.3 4.6" stroke="#fff" stroke-width="1.2" />
-        </svg>
-      </span>
-      <div class="bar" id="bar">
-        <div class="fill" id="fill"></div>
-        <span class="amt"><span id="sub">$2,950</span> / <em>$3,500</em></span>
+      <!-- Center: Minimalist Insured Vault Courier Meter -->
+      <div class="ship px" data-d="6">
+        <div class="ws-ship-meta">
+          <span class="ws-ship-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.5l8 3.2v5.8c0 4.8-3.4 8.9-8 10-4.6-1.1-8-5.2-8-10V5.7l8-3.2z" />
+              <path d="M8.8 12.2l2.2 2.2 4.4-4.6" />
+            </svg>
+            <span id="freeTxt">Insured vault delivery</span>
+          </span>
+          <span class="ws-ship-amt"><strong id="sub">$2,950</strong> / $3,500</span>
+        </div>
+        <div class="ws-ship-track" id="bar">
+          <div class="ws-ship-fill" id="fill"></div>
+        </div>
       </div>
-      <span class="free">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 6h11v9H2zM13 9h4l3 3v3h-7" />
-          <circle cx="6" cy="17" r="1.8" fill="#fff" />
-          <circle cx="16.5" cy="17" r="1.8" fill="#fff" />
-        </svg>
-        <span id="freeTxt">insured vault delivery</span>
-      </span>
-    </div>
 
-    <!-- Bottom Keycap Actions (X: Size Guide, Y: Wishlist, B: Buy & Commission) -->
-    <div class="acts">
-      <button class="act a-size bl px" id="sizeBtn" type="button" data-d="6">
-        <span class="key">X</span>Size guide
-      </button>
-      <button class="act a-wish bc px" id="wishBtn" type="button" data-d="6">
-        <span class="key">Y</span><span id="wishTxt">Wishlist</span>
-      </button>
-      <button class="act a-bag br px" id="bagBtn" type="button" data-d="6">
-        <span class="key" id="bagKey">B<span class="badge" id="badge">0</span></span>
-        <span>Commission&nbsp;&nbsp;<strong id="bagPrice">$3,250</strong></span>
-      </button>
-    </div>
+      <!-- Right: Refined Editorial Actions -->
+      <div class="acts px" data-d="6">
+        <button class="act a-size" id="sizeBtn" type="button" title="Size guide (X)">
+          <svg class="ws-act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="8" width="18" height="8" rx="1.5" />
+            <path d="M7 8v3M10.5 8v2M14 8v3M17.5 8v2" />
+          </svg>
+          <span>Size guide</span>
+        </button>
+
+        <button class="act a-wish" id="wishBtn" type="button" title="Save to wishlist (Y)">
+          <svg class="ws-act-ico ws-heart-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.2s-7.4-4.7-9.2-9.1C1.5 7.9 3.6 4.5 7.2 4.5c2 0 3.7 1.1 4.8 2.8 1.1-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.4 4.4 6.6-1.8 4.4-9.2 9.1-9.2 9.1z" />
+          </svg>
+          <span id="wishTxt">Wishlist</span>
+        </button>
+
+        <button class="act a-bag ws-act-primary" id="bagBtn" type="button" title="Commission selected edition (B)">
+          <span id="bagKey" class="ws-bag-anchor">
+            <span>Commission</span>
+            <span class="badge" id="badge">0</span>
+          </span>
+          <span class="ws-bag-sep" aria-hidden="true"></span>
+          <strong id="bagPrice">$3,250</strong>
+        </button>
+      </div>
+    </footer>
   </main>
 
   <!-- ================= UNIFIED APPLE-INSPIRED BUY & COMMISSION CONFIGURATOR ================= -->
