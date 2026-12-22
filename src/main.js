@@ -122,24 +122,47 @@ document.addEventListener('DOMContentLoaded', () => {
   initRotaryMenu('home');
   mountHabitatFooter(document.getElementById('home-footer-slot'));
 
-  // 2E. Unified 4K Wrist Campaign Hero + Smooth Scroll Match-Frame Seeking & GPU Auto-Pause
+  // 2E. Unified 4K Wrist Campaign Hero (Plays once to exact match-cut frame, holds cleanly, then dissolves into 3D!)
   const fchSlides = [...document.querySelectorAll('#fch-media-stage .fch-slide')];
   const fchTabs = [...document.querySelectorAll('.fch-reel-btn')];
-  const fchStage = document.getElementById('fch-media-stage');
   const heroVideo = document.getElementById('fch-hero-video');
   const videoToggleBtn = document.getElementById('fch-video-toggle');
   const prefersReducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let activeCampaignSlide = 0;
   let userPausedVideo = prefersReducedMotion;
+  let hasReachedMatchFrame = prefersReducedMotion;
   let lastVideoScrollP = 0;
   let lastSeekStamp = 0;
 
+  function getMatchFrameTime() {
+    if (!heroVideo) return 5.45;
+    const dur = Number.isFinite(heroVideo.duration) && heroVideo.duration > 1 ? heroVideo.duration : 6.0;
+    return Math.min(5.45, Math.max(0, dur - 0.14));
+  }
+
   function updateToggleButtonUI() {
     if (!videoToggleBtn) return;
-    videoToggleBtn.textContent = userPausedVideo ? 'Play' : 'Pause';
-    videoToggleBtn.setAttribute('aria-pressed', userPausedVideo ? 'true' : 'false');
-    videoToggleBtn.setAttribute('aria-label', userPausedVideo ? 'Play campaign film' : 'Pause campaign film');
+    if (hasReachedMatchFrame) {
+      videoToggleBtn.textContent = 'Replay';
+      videoToggleBtn.setAttribute('aria-pressed', 'false');
+      videoToggleBtn.setAttribute('aria-label', 'Replay campaign film');
+    } else {
+      videoToggleBtn.textContent = userPausedVideo ? 'Play' : 'Pause';
+      videoToggleBtn.setAttribute('aria-pressed', userPausedVideo ? 'true' : 'false');
+      videoToggleBtn.setAttribute('aria-label', userPausedVideo ? 'Play campaign film' : 'Pause campaign film');
+    }
     videoToggleBtn.style.display = activeCampaignSlide === 0 ? '' : 'none';
+  }
+
+  function lockVideoAtMatchFrame() {
+    if (!heroVideo) return;
+    const matchT = getMatchFrameTime();
+    if (!heroVideo.paused) heroVideo.pause();
+    if (heroVideo.readyState >= 2 && Math.abs((heroVideo.currentTime || 0) - matchT) > 0.03) {
+      heroVideo.currentTime = matchT;
+    }
+    hasReachedMatchFrame = true;
+    updateToggleButtonUI();
   }
 
   function syncHeroVideoAtProgress(p, delta) {
@@ -152,9 +175,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 2. Resting at top hero (p < 0.004) -> normal fluid 4K looping campaign video
+    // 2. Resting at top hero (p < 0.004) -> play once smoothly until exact match-cut frame, then freeze cleanly there!
     if (p < 0.004) {
+      if (hasReachedMatchFrame) {
+        if (!heroVideo.paused) heroVideo.pause();
+        return;
+      }
       if (!userPausedVideo) {
+        const matchT = getMatchFrameTime();
+        if (heroVideo.readyState >= 2 && (heroVideo.currentTime || 0) >= matchT - 0.04) {
+          lockVideoAtMatchFrame();
+          return;
+        }
         if (heroVideo.paused) {
           const playPromise = heroVideo.play();
           if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
@@ -165,17 +197,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 3. During scroll match-cut (0.004 <= p < 0.068) -> smoothly ease video to its centered macro match frame (~5.45s)
-    //    so the watch on the wrist aligns directly underneath the lifting 3D watch!
+    // 3. During scroll match-cut (0.004 <= p < 0.068) -> if user scrolled early, smoothly ease straight to exact match frame
     if (!heroVideo.paused) heroVideo.pause();
-    const dur = Number.isFinite(heroVideo.duration) && heroVideo.duration > 1 ? heroVideo.duration : 6.0;
-    const matchTargetTime = Math.min(5.45, Math.max(0, dur - 0.18));
+    const matchT = getMatchFrameTime();
     const curT = heroVideo.currentTime || 0;
-    const diff = matchTargetTime - curT;
+    const diff = matchT - curT;
     const now = performance.now();
-    if (Math.abs(diff) > 0.04 && now - lastSeekStamp > 42 && heroVideo.readyState >= 2) {
+    if (Math.abs(diff) <= 0.05) {
+      if (!hasReachedMatchFrame) lockVideoAtMatchFrame();
+    } else if (now - lastSeekStamp > 42 && heroVideo.readyState >= 2) {
       const step = diff * Math.min(1, (delta || 0.016) * 14);
-      heroVideo.currentTime = Math.max(0, Math.min(dur - 0.05, curT + step));
+      heroVideo.currentTime = Math.max(0, Math.min(matchT, curT + step));
       lastSeekStamp = now;
     }
   }
@@ -203,13 +235,36 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   videoToggleBtn?.addEventListener('click', () => {
-    userPausedVideo = !userPausedVideo;
+    if (hasReachedMatchFrame && heroVideo) {
+      hasReachedMatchFrame = false;
+      userPausedVideo = false;
+      heroVideo.currentTime = 0;
+      const playPromise = heroVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+    } else {
+      userPausedVideo = !userPausedVideo;
+    }
     updateToggleButtonUI();
     syncHeroVideoAtProgress(lastVideoScrollP, 0.016);
   });
 
   if (heroVideo) {
-    if (prefersReducedMotion) heroVideo.pause();
+    heroVideo.addEventListener('loadedmetadata', () => {
+      if (prefersReducedMotion) {
+        lockVideoAtMatchFrame();
+      }
+    });
+    heroVideo.addEventListener('timeupdate', () => {
+      if (!hasReachedMatchFrame && heroVideo.readyState >= 2) {
+        const matchT = getMatchFrameTime();
+        if (heroVideo.currentTime >= matchT - 0.04) {
+          lockVideoAtMatchFrame();
+        }
+      }
+    });
+    heroVideo.addEventListener('ended', () => {
+      lockVideoAtMatchFrame();
+    });
     document.addEventListener('visibilitychange', () => syncHeroVideoAtProgress(lastVideoScrollP, 0.016));
     updateToggleButtonUI();
     syncHeroVideoAtProgress(0, 0.016);
