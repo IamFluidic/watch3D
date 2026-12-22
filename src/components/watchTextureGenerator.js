@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Photorealistic Luxury Dial Texture Generator — ALUNA A3016 Nepal
+ * Photorealistic Luxury Dial Texture Generator — FLUIDIC A3016 Nepal
  * - Anthracite/deep charcoal guilloché sunburst dial with radial engraved lines
  * - Hour numerals seated comfortably inside the circle
  * - 12 o'clock: Moonphase complication subdial with silver rim, 60/40/20 markings & moon/stars disc
@@ -421,7 +421,7 @@ export function createDialTexture(edition) {
   ctx.fill();
   ctx.restore();
 
-  // 8. 9 O'CLOCK SUBDIAL & "ALUNA A3016" BRAND EMBLEM
+  // 8. 9 O'CLOCK SUBDIAL & "FLUIDIC A3016" BRAND EMBLEM
   const nineX = cx - 250;
   const nineY = cy;
 
@@ -449,17 +449,17 @@ export function createDialTexture(edition) {
 
   ctx.font = '600 11px "Space Mono", monospace';
   ctx.fillStyle = (edition?.id === 'rose') ? 'rgba(46, 26, 18, 0.7)' : 'rgba(255, 255, 255, 0.7)';
-  ctx.fillText('ALUNA • NEPAL', nineX + 30, nineY + 14);
+  ctx.fillText('FLUIDIC • NEPAL', nineX + 30, nineY + 14);
   ctx.restore();
 
-  // ALUNA Brand Inscription above Moonphase at 12 o'clock
+  // FLUIDIC Brand Inscription above Moonphase at 12 o'clock
   ctx.save();
   ctx.fillStyle = textColor;
   ctx.font = 'italic 700 28px "Cormorant Garamond", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.shadowColor = (edition?.id === 'rose') ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.85)';
   ctx.shadowBlur = 8;
-  ctx.fillText('ALUNA', moonX, moonY - moonR - 16);
+  ctx.fillText('FLUIDIC', moonX, moonY - moonR - 16);
   ctx.restore();
 
   // 9. NEPAL MADE LABEL AT BOTTOM
@@ -478,7 +478,7 @@ export function createDialTexture(edition) {
 
 /**
  * Flat Plain Caseback Texture
- * Requirement: Flat and plane with NO design, just engrave "ALUNA" in italic font and "A3016"
+ * Requirement: Flat and plane with NO design, just engrave "FLUIDIC" in italic font and "A3016"
  */
 export function createFlatCasebackTexture(edition) {
   const canvas = document.createElement('canvas');
@@ -536,7 +536,7 @@ export function createFlatCasebackTexture(edition) {
   ctx.arc(cx, cy, radius - 23, 0, Math.PI * 2);
   ctx.stroke();
 
-  // 3. Laser-Engraved "ALUNA" in Italic Font (Center)
+  // 3. Laser-Engraved "FLUIDIC" in Italic Font (Center)
   ctx.save();
   // Engraving drop-shadow (inward recessed groove)
   ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
@@ -549,13 +549,13 @@ export function createFlatCasebackTexture(edition) {
   ctx.font = 'italic 700 78px "Cormorant Garamond", "Playfair Display", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ALUNA', cx, cy - 26);
+  ctx.fillText('FLUIDIC', cx, cy - 26);
 
   // Subtle engraved bevel highlight
   ctx.shadowColor = 'transparent';
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
   ctx.lineWidth = 1;
-  ctx.strokeText('ALUNA', cx - 0.5, cy - 27);
+  ctx.strokeText('FLUIDIC', cx - 0.5, cy - 27);
   ctx.restore();
 
   // 4. Laser-Engraved "A3016" Underneath

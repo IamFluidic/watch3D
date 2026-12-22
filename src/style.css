@@ -1029,7 +1029,7 @@ body.curtain--active .hero-brand-kicker {
 }
 
 /* =====================================================================
-   EDITORIAL BRAND TYPOGRAPHY — Left: ALUNA column, Right: A3016 serif
+   EDITORIAL BRAND TYPOGRAPHY — Left: FLUIDIC column, Right: A3016 serif
    ===================================================================== */
 
 .giant-bg-text-brand,
@@ -1048,7 +1048,7 @@ body.curtain--active .hero-brand-kicker {
   gap: 0;
 }
 
-/* ---- LEFT COLUMN: ALUNA ---- */
+/* ---- LEFT COLUMN: FLUIDIC ---- */
 .giant-bg-text-brand {
   left: 2.2vw;
   max-width: calc(50vw - 350px);

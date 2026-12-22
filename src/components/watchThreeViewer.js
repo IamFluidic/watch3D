@@ -400,7 +400,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       activeCameraPreset = null;
     }
 
-    // Background ghost text opacity (ALUNA / A3016 editorial outline text)
+    // Background ghost text opacity (FLUIDIC / A3016 editorial outline text)
     // Fades from solid → subtle as user begins scrolling, then dims further
     let bgNameOpacity = 0.90;
 
