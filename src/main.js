@@ -36,18 +36,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const stopwatchMain = document.getElementById('stopwatch-main');
   const stopwatchMs = document.getElementById('stopwatch-ms');
 
-  const COUNTDOWN_DURATION = 720;
-  const startTime = performance.now();
+  const COUNTDOWN_DURATION = 1100;
+  let startTime = null;
   const startSec = 23 * 60 + 59;
 
   function updateStopwatch(now) {
-    const elapsed = now - startTime;
+    // Capture startTime on the FIRST rendered frame (after Three.js & textures finish compiling!)
+    // so the countdown ticks smoothly from 23:59 -> 00:00 instead of jumping straight to 00:00.
+    if (startTime === null) {
+      startTime = now;
+    }
+    const elapsed = Math.max(0, now - startTime);
     const progress = Math.min(elapsed / COUNTDOWN_DURATION, 1);
 
-    const current = Math.max(0, (1 - progress) * startSec);
+    // Smooth ease-out deceleration so final moments tick gracefully into 00:00:00
+    const eased = 1 - Math.pow(1 - progress, 1.35);
+    const current = Math.max(0, (1 - eased) * startSec);
     const m = Math.floor(current / 60);
     const s = Math.floor(current % 60);
-    const ms = progress >= 1 ? 0 : Math.floor((1 - (progress * 24) % 1) * 99);
+    const ms = progress >= 1 ? 0 : Math.floor(((current % 1) * 100));
 
     if (stopwatchMain) stopwatchMain.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     if (stopwatchMs) stopwatchMs.textContent = `:${String(ms).padStart(2, '0')}`;
@@ -63,10 +70,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.__fluidicStartHeroVideo === 'function') {
           window.__fluidicStartHeroVideo();
         }
-      }, 90);
+      }, 120);
     }
   }
-  requestAnimationFrame(updateStopwatch);
+  // Defer first rAF past synchronous WebGL/texture init so frame 1 paints 23:59 smoothly
+  requestAnimationFrame(() => requestAnimationFrame(updateStopwatch));
 
   // 2. Initialize 3D Watch WebGL Viewer with Hotspots
   let viewer = null;
