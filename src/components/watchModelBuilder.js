@@ -1676,49 +1676,49 @@ export function create3DWatch(edition) {
     // Offsets kept modest (0.42–0.48 units) so circles stay within the bezel rim.
     // The Z lift separates them visually without bursting through the case edge.
     // Lapis Hours (left 9 o'clock) → explodes further left + forward in Z
-    { obj: lapisGroup, offsetX: -0.44, offsetY: 0.0, offsetZ: 0.9 },
+    { obj: lapisGroup,             offsetX: -0.44, offsetY:  0.0,   offsetZ: 0.9 },
     // Minutes Ring (top 12 o'clock) → explodes upward + forward in Z
-    { obj: minuteGroup, offsetX: 0.0, offsetY: 0.46, offsetZ: 1.0 },
+    { obj: minuteGroup,            offsetX:  0.0,  offsetY:  0.46,  offsetZ: 1.0 },
     // Day/Night Moon Disc (right 3 o'clock) → explodes further right + Z
-    { obj: moonGroup, offsetX: 0.44, offsetY: 0.0, offsetZ: 0.9 },
+    { obj: moonGroup,              offsetX:  0.44, offsetY:  0.0,   offsetZ: 0.9 },
     // Tourbillon Showcase (bottom 6 o'clock) → explodes downward + Z
-    { obj: tourbillonGroup, offsetX: 0.0, offsetY: -0.44, offsetZ: 0.75 },
+    { obj: tourbillonGroup,        offsetX:  0.0,  offsetY: -0.44,  offsetZ: 0.75 },
 
     // ---- GEAR LAYER: Front complication gears (in layerGears) ----
     // Hours gear train — fan left with Lapis subdial
-    { obj: hourDriveGear, offsetX: -0.85, offsetY: 0.5, offsetZ: 0.7 },
-    { obj: hourIntermediateGear, offsetX: -0.90, offsetY: -0.3, offsetZ: 0.55 },
-    { obj: hourTransferPinion, offsetX: -0.55, offsetY: 0.4, offsetZ: 0.6 },
+    { obj: hourDriveGear,          offsetX: -0.85, offsetY:  0.5,  offsetZ: 0.7 },
+    { obj: hourIntermediateGear,   offsetX: -0.90, offsetY: -0.3,  offsetZ: 0.55 },
+    { obj: hourTransferPinion,     offsetX: -0.55, offsetY:  0.4,  offsetZ: 0.6 },
     // Minutes gear train — fan upward with Minute Ring
-    { obj: minDriveGearLeft, offsetX: -0.35, offsetY: 0.85, offsetZ: 0.75 },
-    { obj: minDriveGearRight, offsetX: 0.35, offsetY: 0.85, offsetZ: 0.75 },
-    { obj: minIntermediateGear, offsetX: 0.0, offsetY: 0.45, offsetZ: 0.5 },
+    { obj: minDriveGearLeft,       offsetX: -0.35, offsetY:  0.85, offsetZ: 0.75 },
+    { obj: minDriveGearRight,      offsetX:  0.35, offsetY:  0.85, offsetZ: 0.75 },
+    { obj: minIntermediateGear,    offsetX:  0.0,  offsetY:  0.45, offsetZ: 0.5 },
     // Day/Night gear train — fan right with Moon Disc
-    { obj: dayNightDriveGear, offsetX: 0.85, offsetY: 0.5, offsetZ: 0.7 },
-    { obj: dayNightPlanetaryGear, offsetX: 0.90, offsetY: -0.3, offsetZ: 0.55 },
-    { obj: dayNightTransferPinion, offsetX: 0.55, offsetY: 0.4, offsetZ: 0.6 },
+    { obj: dayNightDriveGear,      offsetX:  0.85, offsetY:  0.5,  offsetZ: 0.7 },
+    { obj: dayNightPlanetaryGear,  offsetX:  0.90, offsetY: -0.3,  offsetZ: 0.55 },
+    { obj: dayNightTransferPinion, offsetX:  0.55, offsetY:  0.4,  offsetZ: 0.6 },
     // Central synchronization hub — float straight forward
-    { obj: centerHubGear, offsetX: 0.0, offsetY: 0.0, offsetZ: 0.45 },
+    { obj: centerHubGear,          offsetX:  0.0,  offsetY:  0.0,  offsetZ: 0.45 },
 
     // ---- MOVEMENT LAYER: Back gear train wheels ----
     // Hour wheel (left cluster)
-    { obj: hourWheelGroup, offsetX: -0.7, offsetY: 0.1, offsetZ: 0.38 },
+    { obj: hourWheelGroup,         offsetX: -0.7,  offsetY:  0.1,  offsetZ: 0.38 },
     // Cannon pinion (center-top)
-    { obj: cannonPinionGroup, offsetX: 0.0, offsetY: 0.65, offsetZ: 0.3 },
+    { obj: cannonPinionGroup,      offsetX:  0.0,  offsetY:  0.65, offsetZ: 0.3 },
     // Minute wheel (upper-right)
-    { obj: minuteWheelGroup, offsetX: 0.3, offsetY: 0.72, offsetZ: 0.42 },
+    { obj: minuteWheelGroup,       offsetX:  0.3,  offsetY:  0.72, offsetZ: 0.42 },
     // Fourth wheel (bottom seconds)
-    { obj: fourthWheelGroup, offsetX: 0.0, offsetY: -0.7, offsetZ: 0.5 },
+    { obj: fourthWheelGroup,       offsetX:  0.0,  offsetY: -0.7,  offsetZ: 0.5 },
     // Third wheel (lower-left)
-    { obj: thirdWheelGroup, offsetX: -0.4, offsetY: -0.35, offsetZ: 0.4 },
+    { obj: thirdWheelGroup,        offsetX: -0.4,  offsetY: -0.35, offsetZ: 0.4 },
     // Escape wheel (far lower-left)
-    { obj: escapeWheelGroup, offsetX: -0.8, offsetY: -0.2, offsetZ: 0.55 },
+    { obj: escapeWheelGroup,       offsetX: -0.8,  offsetY: -0.2,  offsetZ: 0.55 },
     // Day/Night wheel (right cluster)
-    { obj: dayNightWheelGroup, offsetX: 0.7, offsetY: 0.1, offsetZ: 0.38 },
+    { obj: dayNightWheelGroup,     offsetX:  0.7,  offsetY:  0.1,  offsetZ: 0.38 },
     // Grand center wheel (center)
-    { obj: grandCenterWheelGroup, offsetX: 0.0, offsetY: 0.0, offsetZ: 0.28 },
+    { obj: grandCenterWheelGroup,  offsetX:  0.0,  offsetY:  0.0,  offsetZ: 0.28 },
     // Winding / crown transmission group (far right)
-    { obj: windingGroup, offsetX: 1.0, offsetY: 0.15, offsetZ: 0.45 }
+    { obj: windingGroup,           offsetX:  1.0,  offsetY:  0.15, offsetZ: 0.45 }
   ];
 
   // Public controllers & animation handles
