@@ -59,6 +59,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (loader) loader.classList.add('is--hidden');
         document.body.classList.add('hero-revealed');
         document.querySelectorAll('.hero-metrics-ribbon .counter-number').forEach(el => animateNumber(el));
+        // Start 4K hero video cleanly AFTER loader lifts & shaders finish compiling (zero dropped frames!)
+        if (typeof window.__fluidicStartHeroVideo === 'function') {
+          window.__fluidicStartHeroVideo();
+        }
       }, 90);
     }
   }
@@ -85,7 +89,11 @@ document.addEventListener('DOMContentLoaded', () => {
     interactive: true,
     dark: false,
     glowColor: '#2563eb',
-    shapeColor: '#475569'
+    shapeColor: '#475569',
+    // Pause Canvas2D glyph text draws while opaque hero video covers the screen or dossier is visible
+    isPausedCheck: () =>
+      document.body.classList.contains('dossier-revealed') ||
+      window.__fluidicHeroVideoActive === true
   });
 
   function syncGlyphBackgroundTheme() {
@@ -173,8 +181,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeCampaignSlide = 0;
   let userPausedVideo = prefersReducedMotion;
   let hasReachedMatchFrame = prefersReducedMotion;
+  let loaderReleased = false;
   let lastVideoScrollP = 0;
-  let lastSeekStamp = 0;
+
+  window.__fluidicHeroVideoActive = activeCampaignSlide === 0 && !prefersReducedMotion;
 
   function getMatchFrameTime() {
     if (!heroVideo) return 5.45;
@@ -200,57 +210,80 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!heroVideo) return;
     const matchT = getMatchFrameTime();
     if (!heroVideo.paused) heroVideo.pause();
-    if (heroVideo.readyState >= 2 && Math.abs((heroVideo.currentTime || 0) - matchT) > 0.03) {
+    if (heroVideo.readyState >= 2 && Math.abs((heroVideo.currentTime || 0) - matchT) > 0.08) {
       heroVideo.currentTime = matchT;
     }
     hasReachedMatchFrame = true;
     updateToggleButtonUI();
   }
 
-  function syncHeroVideoAtProgress(p, delta) {
+  function startPlaybackWhenReady() {
+    if (!heroVideo || userPausedVideo || hasReachedMatchFrame || activeCampaignSlide !== 0) return;
+    heroVideo.playbackRate = 1.0;
+    const trigger = () => {
+      if (userPausedVideo || hasReachedMatchFrame || lastVideoScrollP >= 0.068 || document.hidden) return;
+      const playPromise = heroVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+    };
+    if (heroVideo.readyState >= 3) {
+      trigger();
+    } else {
+      heroVideo.addEventListener('canplay', trigger, { once: true });
+      // Fallback so slow connections still kick off once data arrives
+      setTimeout(trigger, 350);
+    }
+  }
+
+  window.__fluidicStartHeroVideo = () => {
+    loaderReleased = true;
+    if (heroVideo && !hasReachedMatchFrame && !userPausedVideo && lastVideoScrollP < 0.022) {
+      startPlaybackWhenReady();
+    }
+  };
+
+  function syncHeroVideoAtProgress(p) {
     lastVideoScrollP = p;
+    // Flag tells Three.js & GlyphBackground to yield 100% of GPU while opaque hero video covers the screen
+    window.__fluidicHeroVideoActive = activeCampaignSlide === 0 && p < 0.015;
     if (!heroVideo) return;
 
-    // 1. Off-screen past match-cut (p >= 0.068) or viewing macro plinth slide -> pause completely (0% GPU decode overhead!)
+    // 1. Off-screen past match-cut (p >= 0.068) or viewing macro plinth slide -> pause cleanly
     if (p >= 0.068 || activeCampaignSlide !== 0 || document.hidden) {
       if (!heroVideo.paused) heroVideo.pause();
       return;
     }
 
-    // 2. Resting at top hero (p < 0.004) -> play once smoothly until exact match-cut frame, then freeze cleanly there!
-    if (p < 0.004) {
-      if (hasReachedMatchFrame) {
-        if (!heroVideo.paused) heroVideo.pause();
-        return;
-      }
-      if (!userPausedVideo) {
-        const matchT = getMatchFrameTime();
-        if (heroVideo.readyState >= 2 && (heroVideo.currentTime || 0) >= matchT - 0.04) {
-          lockVideoAtMatchFrame();
-          return;
-        }
-        if (heroVideo.paused) {
-          const playPromise = heroVideo.play();
-          if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
-        }
-      } else if (!heroVideo.paused) {
-        heroVideo.pause();
-      }
+    // 2. While loader is still visible -> wait until loader lifts so playback never stutters behind it!
+    if (!loaderReleased) {
+      if (!heroVideo.paused) heroVideo.pause();
       return;
     }
 
-    // 3. During scroll match-cut (0.004 <= p < 0.068) -> if user scrolled early, smoothly ease straight to exact match frame
-    if (!heroVideo.paused) heroVideo.pause();
+    // 3. Resting at top hero OR scrolling smoothly out (NO choppy non-keyframe currentTime seeking!)
+    if (hasReachedMatchFrame) {
+      if (!heroVideo.paused) heroVideo.pause();
+      return;
+    }
+
+    if (userPausedVideo) {
+      if (!heroVideo.paused) heroVideo.pause();
+      return;
+    }
+
+    if (p >= 0.022) {
+      // Smooth cross-fade is already revealing the 3D watch — hold steady or pause cleanly without seeking jitter
+      if (!heroVideo.paused) heroVideo.pause();
+      return;
+    }
+
     const matchT = getMatchFrameTime();
-    const curT = heroVideo.currentTime || 0;
-    const diff = matchT - curT;
-    const now = performance.now();
-    if (Math.abs(diff) <= 0.05) {
-      if (!hasReachedMatchFrame) lockVideoAtMatchFrame();
-    } else if (now - lastSeekStamp > 42 && heroVideo.readyState >= 2) {
-      const step = diff * Math.min(1, (delta || 0.016) * 14);
-      heroVideo.currentTime = Math.max(0, Math.min(matchT, curT + step));
-      lastSeekStamp = now;
+    if (heroVideo.readyState >= 2 && (heroVideo.currentTime || 0) >= matchT - 0.05) {
+      lockVideoAtMatchFrame();
+      return;
+    }
+
+    if (heroVideo.paused) {
+      startPlaybackWhenReady();
     }
   }
 

@@ -1409,9 +1409,9 @@ a {
     min-height: 100svh;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto calc(350 * var(--u)) auto auto;
-    padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
-    row-gap: calc(12 * var(--u));
+    grid-template-rows: auto auto calc(320 * var(--u)) auto auto;
+    padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+    row-gap: 14px;
     align-content: start;
   }
   .ws-stage > * {
@@ -1421,29 +1421,30 @@ a {
     top: auto !important;
     bottom: auto !important;
   }
-  .acct { grid-row: 1; justify-self: start; padding: 7px 14px 7px 8px; gap: 10px; }
+  .acct { grid-row: 1; justify-self: start; padding: 7px 14px 7px 8px; gap: 10px; max-width: calc(100% - 62px); }
   .ws-brand-emblem { width: 30px; height: 30px; }
   .acct .lbl { font-size: 9px; }
   .acct .num { font-size: 16px; }
   .ws-brand-sep { height: 18px; }
-  .gold { font-size: 10px; }
-  .prod { grid-row: 2; align-items: stretch; }
+  .gold { font-size: 9.5px; }
+  .prod { grid-row: 2; align-items: stretch; margin-top: 2px; }
   .cat { font-size: 10px; align-self: flex-start; margin-top: 2px; }
-  .plist { width: auto; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  .row { justify-content: space-between; padding: 8px 0; }
-  .row.head { grid-column: 1 / -1; }
-  .ws-row-copy { text-align: left; order: 2; }
-  .ws-index-badge, .ws-spec-icon { order: 1; justify-content: flex-start; min-width: auto; }
-  .ws-spec-icon { width: 30px; height: 30px; }
-  .row .t { font-size: 13px; }
-  .row.head .t { font-size: 20px; }
-  .row .s { font-size: 9.5px; }
+  .plist { width: auto; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .row { justify-content: flex-start; gap: 10px; padding: 8px 0; }
+  .row.head { grid-column: 1 / -1; justify-content: space-between; }
+  .ws-row-copy { text-align: left; order: 2; min-width: 0; }
+  .row.head .ws-row-copy { order: 1; }
+  .ws-index-badge { order: 2; justify-content: flex-end; min-width: auto; }
+  .ws-spec-icon { order: 1; width: 30px; height: 30px; }
+  .row .t { font-size: 12.5px; white-space: normal; }
+  .row.head .t { font-size: 21px; }
+  .row .s { font-size: 9px; letter-spacing: 0.12em; }
   .hero { grid-row: 3; position: relative; }
-  .giant { position: absolute !important; left: 50% !important; top: 44% !important; font-size: calc(70 * var(--u) * var(--gk, 1)); }
-  .watchWrap { position: absolute !important; left: 50% !important; top: 48% !important; width: calc(320 * var(--u)); height: calc(320 * var(--u)); }
-  .watchShadow { position: absolute !important; left: 50% !important; top: 90% !important; width: calc(260 * var(--u)); }
-  .sel { grid-row: 4; transform: none; justify-self: center; gap: calc(8 * var(--u)); margin-top: calc(34 * var(--u)); margin-bottom: calc(18 * var(--u)); }
-  .rail { --vis: 5; --tw: calc(48 * var(--u)); --tg: calc(8 * var(--u)); --rp: calc(12 * var(--u)); padding-top: calc(40 * var(--u)); margin-top: calc(-40 * var(--u)); }
+  .giant { position: absolute !important; left: 50% !important; top: 44% !important; font-size: calc(64 * var(--u) * var(--gk, 1)); }
+  .watchWrap { position: absolute !important; left: 50% !important; top: 48% !important; width: calc(290 * var(--u)); height: calc(290 * var(--u)); }
+  .watchShadow { position: absolute !important; left: 50% !important; top: 90% !important; width: calc(230 * var(--u)); }
+  .sel { grid-row: 4; transform: none; justify-self: center; gap: 8px; margin-top: 24px; margin-bottom: 18px; max-width: 100%; }
+  .rail { --vis: 5; --tw: calc(48 * var(--u)); --tg: calc(8 * var(--u)); --rp: calc(10 * var(--u)); padding-top: calc(40 * var(--u)); margin-top: calc(-40 * var(--u)); }
   .th { width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
   .th .disc { border-width: 1.5px; }
   .pill { width: calc(48 * var(--u)); height: calc(84 * var(--u)); margin-top: calc(-44 * var(--u)); border-radius: calc(25 * var(--u)); }
@@ -1451,17 +1452,21 @@ a {
   .pill .glyph { width: 18px; height: 18px; bottom: 9px; }
   .pill .glyph i { width: 5px; height: 5px; }
   .pill .lab { font-size: 9.5px; }
-  .arrow { width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+  .arrow { width: 32px; height: 32px; flex: none; }
   .ws-bottom-dock { grid-row: 5; grid-template-columns: 1fr; align-items: stretch; gap: 16px; padding-top: 14px; }
   .desc { max-width: none; font-size: 13px; }
   .ship { max-width: none; justify-self: stretch; }
   .acts { justify-content: flex-start; flex-wrap: wrap; }
   .act { flex: 1 1 auto; height: 40px; padding: 0 14px; font-size: 12px; }
   .ws-act-primary { flex: 1 1 100%; }
+  .ws-comm-header { flex-direction: column; align-items: flex-start; }
+  .ws-comm-price-pill { width: 100%; text-align: left; }
   .ws-comm-grid { grid-template-columns: 1fr; }
   .ws-comm-stage { position: static; }
-  .ws-finish-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ws-finish-picker { grid-template-columns: 1fr; }
   .ws-field-row { grid-template-columns: 1fr; }
+  .ws-comm-checkout-bar { flex-direction: column; align-items: stretch; }
+  .ws-btn-reserve { width: 100%; }
 }
 
 @media (min-width: 821px) and (min-aspect-ratio: 1/1) {

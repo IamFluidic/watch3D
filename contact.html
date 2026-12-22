@@ -38,7 +38,7 @@
 
       <!-- Concierge Inquiry Form -->
       <div class="sp-bento">
-        <div class="sp-bento-card sp-bento-card--wide" style="grid-template-columns:0.85fr 1.15fr;align-items:start;">
+        <div class="sp-bento-card sp-bento-card--wide sp-contact-card">
           <div class="sp-bento-body">
             <h2 class="sp-h2 sp-h2--serif">Direct concierge</h2>
             <p class="sp-body">Every inquiry goes directly to our horology desk. Expect a personal reply within one business day.</p>
@@ -48,8 +48,8 @@
             </div>
           </div>
 
-          <form class="sp-bento-body" id="contact-inquiry-form" style="gap:16px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+          <form class="sp-bento-body sp-contact-form" id="contact-inquiry-form" style="gap:16px;">
+            <div class="sp-contact-row">
               <div>
                 <label for="c-name" class="sp-meta" style="display:block;margin-bottom:8px;">Full name</label>
                 <input id="c-name" class="sp-input" type="text" required placeholder="Your name" />
@@ -75,8 +75,8 @@
               <textarea id="c-message" class="sp-textarea" rows="4" required placeholder="Share your preferred model, finish, or salon date..."></textarea>
             </div>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px;">
-              <button type="submit" class="sp-cta-gold" style="padding:14px 32px;">Send inquiry</button>
+            <div class="sp-contact-actions">
+              <button type="submit" class="sp-cta-gold sp-contact-submit">Send inquiry</button>
               <span class="sp-meta">Replies within 24 hours</span>
             </div>
 

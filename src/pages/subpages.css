@@ -1039,6 +1039,31 @@ body.sp-ready .sp-keynote-media {
   }
 }
 
+/* ==================== CONTACT FORM RESPONSIVE LAYOUT ==================== */
+.sp-contact-card {
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: start;
+}
+
+.sp-contact-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sp-contact-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.sp-contact-submit {
+  padding: 14px 32px;
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 960px) {
   .sp-bento-card,
@@ -1046,8 +1071,13 @@ body.sp-ready .sp-keynote-media {
   .sp-bento-card--third {
     grid-column: span 12;
   }
-  .sp-bento-card--wide {
+  .sp-bento-card--wide,
+  .sp-contact-card {
     grid-template-columns: 1fr;
+  }
+  .sp-contact-card > .sp-bento-body:first-child {
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .sp-config-grid {
     grid-template-columns: 1fr;
@@ -1065,6 +1095,24 @@ body.sp-ready .sp-keynote-media {
 }
 
 @media (max-width: 640px) {
+  .sp-contact-row {
+    grid-template-columns: 1fr;
+  }
+  .sp-contact-form .sp-input,
+  .sp-contact-form .sp-select,
+  .sp-contact-form .sp-textarea {
+    font-size: 16px;
+    min-height: 46px;
+  }
+  .sp-contact-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sp-contact-submit {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
   .sp-finish-grid {
     grid-template-columns: 1fr;
   }

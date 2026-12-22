@@ -34,6 +34,7 @@ export function initGlyphBackground(canvasEl, options = {}) {
 
   let fontSize = Number(options.fontSize) || 10;
   const interactive = options.interactive !== false;
+  const isPausedCheck = typeof options.isPausedCheck === 'function' ? options.isPausedCheck : null;
   const reduceMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   // Dynamic theme colors (updated smoothly when scrolling light/dark or switching watch color!)
@@ -162,6 +163,13 @@ export function initGlyphBackground(canvasEl, options = {}) {
   function render(now) {
     if (!visible) {
       rafId = 0;
+      return;
+    }
+
+    // Skip expensive Canvas2D glyph loop while hidden behind opaque 4K hero video or footer dossier
+    if (isPausedCheck && isPausedCheck()) {
+      lastTime = now;
+      rafId = requestAnimationFrame(render);
       return;
     }
 

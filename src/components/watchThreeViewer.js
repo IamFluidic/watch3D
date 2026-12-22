@@ -327,14 +327,68 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   let rotorAngle = 0;
   let rotorVelocity = 0;
   let hasUserRotatedInHero = false;
+  let hasUserRotatedInExploded = false;
   let hasUserRotatedInFinale = false;
   let activeCameraPreset = null;
   let activeWatermarkChapter = null;
 
-  // Allow free 360° drag-orbit in BOTH the 00 WATCH ("A3016") hero showcase (0.050..0.115)
-  // AND the 09 Interactive Studio (>= 0.76), while keeping narrative scroll chapters drag-locked!
+  // Allow free 360° drag-orbit in:
+  //  - 00 WATCH ("A3016") hero showcase (0.050..0.115)
+  //  - 04 EXPLODED deconstructed calibre view (0.405..0.485)
+  //  - 09 Interactive Studio (>= 0.76)
   const isHeroFreeOrbit = (p) => p >= 0.050 && p < 0.115;
-  const isFreeOrbitZone = (p) => isHeroFreeOrbit(p) || p >= 0.76;
+  const isExplodedFreeOrbit = (p) => p >= 0.405 && p < 0.485;
+  const isFreeOrbitZone = (p) => isHeroFreeOrbit(p) || isExplodedFreeOrbit(p) || p >= 0.76;
+
+  // Pre-cache exploded label DOM items for zero-allocation real-time 3D -> 2D projection!
+  const explodedLabelDefs = [
+    { key: 'dial',      layer: watchInstance.layers.dial },
+    { key: 'tourbillon',layer: watchInstance.layers.gears },
+    { key: 'monobloc',  layer: watchInstance.layers.case },
+    { key: 'baseplate', layer: watchInstance.layers.movement },
+    { key: 'weight',    layer: watchInstance.layers.rotor || watchInstance.layers.caseback }
+  ].map((d) => ({
+    ...d,
+    el: document.querySelector(`.exploded-label-item[data-layer="${d.key}"]`),
+    x: 0
+  })).filter((d) => d.el && d.layer);
+  const projVec = new THREE.Vector3();
+
+  function syncExplodedPartLabels() {
+    if (!explodedLabelDefs.length || !isExplodedFreeOrbit(scrollProgress)) return;
+    if (window.innerWidth <= 900) return; // Mobile uses clean horizontal scroll pill
+    const rect = container.getBoundingClientRect();
+    const w = rect.width || window.innerWidth;
+
+    // 1. Project exact 3D world position of each exploded sub-assembly to screen X
+    explodedLabelDefs.forEach((d) => {
+      d.layer.getWorldPosition(projVec);
+      projVec.project(camera);
+      d.x = Math.min(w - 72, Math.max(72, (projVec.x * 0.5 + 0.5) * w));
+    });
+
+    // 2. Sort left-to-right and relax any overlapping pairs symmetrically (minGap = 112px)
+    const sorted = [...explodedLabelDefs].sort((a, b) => a.x - b.x);
+    const minGap = 112;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const diff = sorted[i + 1].x - sorted[i].x;
+        if (diff < minGap) {
+          const push = (minGap - diff) * 0.5;
+          sorted[i].x -= push;
+          sorted[i + 1].x += push;
+        }
+      }
+      for (let i = 0; i < sorted.length; i++) {
+        sorted[i].x = Math.min(w - 64, Math.max(64, sorted[i].x));
+      }
+    }
+
+    // 3. Apply GPU transform directly under each 3D part
+    sorted.forEach((d) => {
+      d.el.style.transform = `translate3d(${d.x.toFixed(1)}px, 0, 0) translateX(-50%)`;
+    });
+  }
 
   // Live Horological Time-Warp & Subtle Mouse Specular Parallax
   let timeSpeed = 1; // 1 = Live Real Time, 60 = 60x Mechanical Demo, 3600 = Astronomical Cycle
@@ -356,6 +410,15 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       soundEngine.playClick(680, 0.03);
     } else if (isHeroFreeOrbit(scrollProgress)) {
       hasUserRotatedInHero = false;
+      coastVelX = 0;
+      coastVelY = 0;
+      const cam = sampleCinemaCamera(scrollProgress);
+      targetRotX = cam.rotX;
+      targetRotY = getShortestAngle(rotY, cam.rotY);
+      targetRotZ = cam.rotZ || 0;
+      soundEngine.playClick(680, 0.03);
+    } else if (isExplodedFreeOrbit(scrollProgress)) {
+      hasUserRotatedInExploded = false;
       coastVelX = 0;
       coastVelY = 0;
       const cam = sampleCinemaCamera(scrollProgress);
@@ -412,6 +475,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
       } else if (isHeroFreeOrbit(scrollProgress)) {
         hasUserRotatedInHero = true;
+      } else if (isExplodedFreeOrbit(scrollProgress)) {
+        hasUserRotatedInExploded = true;
       }
 
       prevX = e.clientX;
@@ -427,7 +492,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
   }, { passive: true });
 
-  // Touch Support (free 360° orbit in 00 WATCH showcase & Interactive Studio)
+  // Touch Support (free 360° orbit in 00 WATCH, 04 EXPLODED & 09 STUDIO)
   container.addEventListener('touchstart', (e) => {
     if (!isFreeOrbitZone(scrollProgress)) return;
     if (e.touches.length === 1) {
@@ -451,6 +516,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
       } else if (isHeroFreeOrbit(scrollProgress)) {
         hasUserRotatedInHero = true;
+      } else if (isExplodedFreeOrbit(scrollProgress)) {
+        hasUserRotatedInExploded = true;
       }
 
       prevX = e.touches[0].clientX;
@@ -569,6 +636,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       const diff = ((((rotY - cam.rotY) + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       rotY = cam.rotY + diff;
       hasUserRotatedInHero = false;
+    }
+
+    if (!isExplodedFreeOrbit(p) && hasUserRotatedInExploded) {
+      // Shortest-path angle normalization so scrolling out of 04 EXPLODED never unwinds multiple turns
+      const cam = sampleCinemaCamera(p);
+      const diff = ((((rotY - cam.rotY) + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      rotY = cam.rotY + diff;
+      hasUserRotatedInExploded = false;
     }
 
     if (p < 0.72) {
@@ -706,25 +781,31 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
   // Continuous C1 Hermite Smoothstep Camera Keyframe Spline (Wrist Match-Cut -> Floating A3016 -> All 3D Chapters!)
   function sampleCinemaCamera(p) {
-    const isWide = window.innerWidth > 900;
+    const w = window.innerWidth;
+    const h = Math.max(window.innerHeight, 1);
+    const aspect = w / h;
+    const isWide = w > 900;
     const shift = isWide ? 1.48 : 0;
+    // On narrow portrait phones, pull camera back & lift watch into the upper 52% cleanly above the bottom story card!
+    const portraitZoomBoost = aspect < 1.0 ? Math.min(2.25, Math.max(1.0, 1.06 / Math.max(aspect, 0.43))) : 1.0;
+    const portraitLiftY = isWide ? 0 : 1.58;
     const keys = [
       // Match-cut pose aligned to the 4K wrist video's centered macro watch frame (~00:05.5s)
       { at: 0.000, rotX: 0.14, rotY: -0.18,               rotZ: -0.21, zoom: 9.15, posX: -0.04, posY: 0.08 },
       { at: 0.028, rotX: 0.14, rotY: -0.18,               rotZ: -0.21, zoom: 9.10, posX: -0.03, posY: 0.07 },
       // Lift-off off the dissolving wrist & level upright into the iconic A3016 floating pose!
-      { at: 0.068, rotX: 0.24, rotY: -0.34,               rotZ:  0.00, zoom: 8.30, posX:  0.00, posY: 0.00 },
-      { at: 0.112, rotX: 0.24, rotY: -0.34,               rotZ:  0.00, zoom: 8.30, posX:  0.00, posY: 0.00 },
+      { at: 0.068, rotX: 0.24, rotY: -0.34,               rotZ:  0.00, zoom: 8.30 * portraitZoomBoost, posX:  0.00, posY: isWide ? 0.00 : 0.28 },
+      { at: 0.112, rotX: 0.24, rotY: -0.34,               rotZ:  0.00, zoom: 8.30 * portraitZoomBoost, posX:  0.00, posY: isWide ? 0.00 : 0.28 },
       // 3D Engineering Chapters
-      { at: 0.238, rotX: 0.20, rotY: -0.74,               rotZ:  0.00, zoom: 8.70, posX: shift, posY: 0.00 },
-      { at: 0.308, rotX: 0.03, rotY:  0.04,               rotZ:  0.00, zoom: 6.80, posX: shift, posY: 0.00 },
-      { at: 0.376, rotX: 0.04, rotY:  Math.PI,            rotZ:  0.00, zoom: 7.40, posX: shift, posY: 0.00 },
-      { at: 0.442, rotX: 0.27, rotY:  Math.PI * 2 - 0.54, rotZ:  0.00, zoom: 13.5, posX:  0.00, posY: 0.00 },
-      { at: 0.506, rotX: 0.20, rotY:  Math.PI * 2 + 0.44, rotZ:  0.00, zoom: 7.00, posX: isWide ? 0.35 : 0, posY: 0.00 },
-      { at: 0.575, rotX: 0.08, rotY:  Math.PI * 2 - 0.16, rotZ:  0.00, zoom: 8.30, posX: shift, posY: 0.00 },
-      { at: 0.646, rotX: 0.14, rotY:  Math.PI * 2 + 0.26, rotZ:  0.00, zoom: 7.20, posX: shift, posY: 0.00 },
-      { at: 0.714, rotX: 0.00, rotY:  Math.PI * 2 - Math.PI / 2, rotZ: 0.00, zoom: 7.60, posX: shift * 0.92, posY: 0.00 },
-      { at: 0.800, rotX: 0.16, rotY:  Math.PI * 2 - 0.28, rotZ:  0.00, zoom: 8.50, posX:  0.00, posY: 0.00 }
+      { at: 0.238, rotX: 0.20, rotY: -0.74,               rotZ:  0.00, zoom: 8.70 * portraitZoomBoost, posX: shift, posY: portraitLiftY },
+      { at: 0.308, rotX: 0.03, rotY:  0.04,               rotZ:  0.00, zoom: 7.10 * portraitZoomBoost, posX: shift, posY: portraitLiftY },
+      { at: 0.376, rotX: 0.04, rotY:  Math.PI,            rotZ:  0.00, zoom: 7.70 * portraitZoomBoost, posX: shift, posY: portraitLiftY },
+      { at: 0.442, rotX: 0.27, rotY:  Math.PI * 2 - 0.54, rotZ:  0.00, zoom: 13.5 * Math.min(portraitZoomBoost, 1.55), posX:  0.00, posY: isWide ? 0.00 : 0.65 },
+      { at: 0.506, rotX: 0.20, rotY:  Math.PI * 2 + 0.44, rotZ:  0.00, zoom: 7.30 * portraitZoomBoost, posX: isWide ? 0.35 : 0, posY: portraitLiftY },
+      { at: 0.575, rotX: 0.08, rotY:  Math.PI * 2 - 0.16, rotZ:  0.00, zoom: 8.40 * portraitZoomBoost, posX: shift, posY: portraitLiftY },
+      { at: 0.646, rotX: 0.14, rotY:  Math.PI * 2 + 0.26, rotZ:  0.00, zoom: 7.40 * portraitZoomBoost, posX: shift, posY: portraitLiftY },
+      { at: 0.714, rotX: 0.00, rotY:  Math.PI * 2 - Math.PI / 2, rotZ: 0.00, zoom: 7.80 * portraitZoomBoost, posX: shift * 0.92, posY: portraitLiftY },
+      { at: 0.800, rotX: 0.16, rotY:  Math.PI * 2 - 0.28, rotZ:  0.00, zoom: 8.50 * portraitZoomBoost, posX:  0.00, posY: isWide ? 0.00 : 0.32 }
     ];
 
     if (p <= keys[0].at) return keys[0];
@@ -760,6 +841,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   }
   window.addEventListener('resize', onResize);
 
+  let hasRenderedWarmupFrame = false;
+
   // Animation Loop
   let clock = new THREE.Clock();
   let running = true;
@@ -781,8 +864,16 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       applyScrollChoreography(scrollProgress);
     }
 
-    // Skip expensive 2048x2048 shadow map & 3D render when tab is hidden or scrolled completely below the 3D stage!
-    if (document.hidden || isStageOffscreen) {
+    // Notify hero video match-frame sync hook smoothly on every frame
+    if (typeof window.__fluidicHeroVideoSync === 'function') {
+      window.__fluidicHeroVideoSync(scrollProgress, delta);
+    }
+
+    // Skip expensive 2048x2048 shadow map & 3D render when:
+    //  1) Tab is hidden or scrolled completely below the 3D stage
+    //  2) Opaque 4K hero video completely covers the 3D canvas (after 1 warm-up frame compiles shaders!)
+    const coveredByHeroVideo = scrollProgress < 0.014 && window.__fluidicHeroVideoActive === true;
+    if (document.hidden || isStageOffscreen || (coveredByHeroVideo && hasRenderedWarmupFrame)) {
       return;
     }
 
@@ -1031,8 +1122,9 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
     if (!isDragging) {
       const inUserHeroOrbit = isHeroFreeOrbit(scrollProgress) && hasUserRotatedInHero;
+      const inUserExplodedOrbit = isExplodedFreeOrbit(scrollProgress) && hasUserRotatedInExploded;
       const inUserStudioOrbit = scrollProgress >= 0.76 && hasUserRotatedInFinale;
-      if (!inUserHeroOrbit && !inUserStudioOrbit) {
+      if (!inUserHeroOrbit && !inUserExplodedOrbit && !inUserStudioOrbit) {
         const camPose = sampleCinemaCamera(scrollProgress);
         targetRotX = camPose.rotX;
         targetRotY = camPose.rotY + (scrollProgress >= 0.79 ? Math.sin(realNow * 0.0007) * 0.06 : 0);
@@ -1040,8 +1132,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         targetZoom = camPose.zoom;
         targetPosX = camPose.posX;
         targetPosY = camPose.posY || 0;
-      } else if (inUserHeroOrbit) {
-        // Keep watch centered & upright in 00 WATCH while preserving the user's custom 360° orbit angle
+      } else if (inUserHeroOrbit || inUserExplodedOrbit) {
+        // Keep watch/exploded calibre framed while preserving the user's custom 360° orbit angle
         const camPose = sampleCinemaCamera(scrollProgress);
         targetRotZ = camPose.rotZ || 0;
         targetZoom = camPose.zoom;
@@ -1164,10 +1256,12 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     rimLight.intensity += (targetRim - rimLight.intensity) * 0.08;
     renderer.toneMappingExposure += (targetExposure - renderer.toneMappingExposure) * 0.08;
 
-    // Update 3D interactive hotspots
+    // Update 3D interactive hotspots & real-time exploded part labels
     hotspotsManager.update(camera, watchAnchor);
 
     renderer.render(scene, camera);
+    syncExplodedPartLabels();
+    hasRenderedWarmupFrame = true;
   }
 
   animate();

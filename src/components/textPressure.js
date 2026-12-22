@@ -95,8 +95,11 @@ export function initTextPressure(containerEl, options = {}) {
     const rect = containerEl.getBoundingClientRect();
     const w = rect.width || window.innerWidth * 0.88;
     containerWidth = w;
-    const computed = Math.max(w / (chars.length * 0.62), minFontSize);
-    const clamped = Math.min(computed, 200);
+    const isNarrow = window.innerWidth <= 768;
+    const effectiveMin = isNarrow ? Math.min(minFontSize, 24) : minFontSize;
+    const divisor = isNarrow ? chars.length * 0.82 : chars.length * 0.62;
+    const computed = Math.max(w / divisor, effectiveMin);
+    const clamped = Math.min(computed, isNarrow ? 54 : 200);
     containerEl.style.fontSize = `${clamped.toFixed(1)}px`;
   }
 

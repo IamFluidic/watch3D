@@ -1005,10 +1005,33 @@ body.curtain--active .hero-brand-kicker {
 /* Responsive adjustment for tablet/mobile */
 @media (max-width: 900px) {
   .hero-brand-kicker {
-    margin-bottom: 24px;
+    margin-bottom: 18px;
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    padding-inline: 16px;
+    text-align: center;
   }
 
-  .hero-brand-name {
+  .hero-brand-kicker::before,
+  .hero-brand-kicker::after {
+    display: none;
+  }
+
+  /* Keep TextPressure letters strictly horizontal on mobile — never stack vertically! */
+  .hero-brand-pressure.text-pressure-root {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    min-height: 0 !important;
+    padding-inline: 14px;
+    overflow: visible;
+  }
+
+  .hero-brand-pressure .tp-space {
+    width: clamp(12px, 3.8vw, 28px) !important;
+  }
+
+  .hero-brand-name:not(.text-pressure-root) {
     flex-direction: column;
     gap: 8px;
   }
@@ -1024,7 +1047,11 @@ body.curtain--active .hero-brand-kicker {
   }
 
   .hero-brand-sub {
-    margin-top: 24px;
+    margin-top: 18px;
+    padding-inline: 18px;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    line-height: 1.6;
   }
 }
 
@@ -3593,8 +3620,13 @@ body.is--dark-void .watch-header__inner {
   font-size: clamp(4.0rem, 7.5vw, 6.5rem);
   font-weight: 800;
   line-height: 0.85;
-  color: #FFFFFF;
+  color: #0a0f1d;
   letter-spacing: -0.04em;
+  text-shadow: 0 8px 32px rgba(15, 23, 42, 0.10);
+}
+
+body.is--night-mode .heart-ticker-num {
+  color: #FFFFFF;
   text-shadow: 0 0 60px rgba(255, 255, 255, 0.25);
 }
 
@@ -5876,28 +5908,84 @@ body.is--night-mode .keynote-list {
   border-top-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Frosted Platinum-Silver Glass Exploded Layer Labels */
+/* Frosted Platinum-Silver Glass Exploded Layer Labels (3D-Projected Real-Time Part Alignment!) */
 .exploded-labels-bar {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  position: absolute !important;
+  bottom: 30px !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 62px !important;
+  padding: 0 !important;
+  display: block !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.78)) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-radius: 0 !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
-  border-radius: 999px !important;
-  padding: 10px 26px !important;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.04) !important;
+}
+
+.exploded-label-item {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  transform: translate3d(50vw, 0, 0) translateX(-50%);
+  will-change: transform;
+  transition: color 0.25s ease;
+}
+
+.exploded-label-item .ex-hairline {
+  width: 1px !important;
+  height: 20px !important;
+  background: rgba(37, 99, 235, 0.55) !important;
+  position: relative;
+}
+
+.exploded-label-item .ex-hairline::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2563eb;
+  transform: translateX(-50%);
 }
 
 .exploded-label-item .ex-text {
   color: #0f172a !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
 }
 
 body.is--night-mode .exploded-labels-bar {
-  background: rgba(6, 10, 22, 0.62) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.45), rgba(6, 10, 22, 0.78)) !important;
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 body.is--night-mode .exploded-label-item .ex-text {
-  color: rgba(241, 245, 249, 0.85) !important;
+  color: rgba(241, 245, 249, 0.88) !important;
+}
+
+body.is--night-mode .exploded-label-item .ex-hairline {
+  background: rgba(56, 189, 248, 0.65) !important;
+}
+
+body.is--night-mode .exploded-label-item .ex-hairline::before {
+  background: #38bdf8;
 }
 
 /* Compact Studio Glass Engraving Chip (Frosted White-Silver Glass) */
@@ -6076,6 +6164,9 @@ body.hero-handoff-done .flagship-campaign-hero {
   object-fit: cover;
   object-position: center 46%;
   display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6769,7 +6860,11 @@ body.is--night-mode .halo-bar-right i {
   }
   .fch-bottom-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 14px;
+    padding: 0 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  .fch-display-title {
+    font-size: clamp(2.85rem, 12.5vw, 4.4rem);
   }
   .fch-right-anchor {
     align-items: flex-start;
@@ -6781,11 +6876,25 @@ body.is--night-mode .halo-bar-right i {
   .halo-launch-bar {
     grid-template-columns: 1fr;
     text-align: center;
-    gap: 10px;
+    gap: 8px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
   .halo-bar-left,
   .halo-bar-right {
     display: none;
+  }
+  .home-brand-mark {
+    top: 20px;
+    left: 20px;
+    font-size: 0.92rem;
+  }
+  .halo-vector-wordmark-host {
+    transform: scale(0.92);
+  }
+  .movement-layout,
+  .specs-grid,
+  .dossier-grid {
+    grid-template-columns: 1fr !important;
   }
 }
 
@@ -6842,18 +6951,120 @@ body.is--night-mode .halo-bar-right i {
 }
 
 @media (max-width: 900px) {
-  .keynote-story-panel {
-    left: 20px;
-    right: 20px;
-    top: auto;
-    bottom: 84px;
-    transform: none;
-    width: auto;
-    padding: 20px;
-    border-radius: 20px;
-    background: rgba(4, 8, 18, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+  /* Compact frosted glass chapter cards anchored cleanly in lower viewport below lifted 3D watch */
+  .keynote-story-panel,
+  .heart-text-col {
+    left: 14px !important;
+    right: 14px !important;
+    top: auto !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 40svh;
+    overflow: hidden;
+    padding: 15px 18px !important;
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #0a0f1d !important;
+  }
+  body.is--night-mode .keynote-story-panel,
+  body.is--night-mode .heart-text-col {
+    background: rgba(6, 10, 20, 0.84) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+  }
+  .keynote-story-panel .keynote-headline,
+  .heart-text-col .keynote-headline {
+    font-size: clamp(1.3rem, 5.6vw, 1.75rem) !important;
+    line-height: 1.08 !important;
+    margin-bottom: 6px !important;
+  }
+  .keynote-story-panel .keynote-body,
+  .heart-text-col .keynote-body {
+    font-size: 0.80rem !important;
+    line-height: 1.44 !important;
+  }
+  .keynote-specs-strip {
+    gap: 12px !important;
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  /* Mechanical Heart 31' ticker neatly positioned top-right below rotary menu trigger */
+  .heart-ticker-col {
+    top: 74px !important;
+    right: 16px !important;
+    bottom: auto !important;
+  }
+  .heart-ticker-num {
+    font-size: 2.3rem !important;
+  }
+  .heart-ticker-label {
+    font-size: 0.56rem !important;
+    margin-top: 2px !important;
+  }
+  /* Exploded Layer Labels Bar: cleanly scrollable on mobile, zero smashed words! */
+  .exploded-labels-bar {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: calc(100vw - 28px) !important;
+    width: max-content !important;
+    height: auto !important;
+    display: flex !important;
+    padding: 10px 16px !important;
+    gap: 18px !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-radius: 999px !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  }
+  .exploded-labels-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .exploded-label-item {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    flex: none !important;
+    white-space: nowrap !important;
+    gap: 5px !important;
+  }
+  .exploded-label-item .ex-hairline {
+    height: 12px !important;
+  }
+  .exploded-label-item .ex-text {
+    font-size: 0.64rem !important;
+    letter-spacing: 0.12em !important;
+  }
+  .feature-stage-item.feat--kinetic .keynote-center-statement {
+    left: 14px !important;
+    right: 14px !important;
+    top: auto !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    width: auto !important;
+    padding: 15px 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  body.is--night-mode .feature-stage-item.feat--kinetic .keynote-center-statement {
+    background: rgba(6, 10, 20, 0.84);
+    border-color: rgba(255, 255, 255, 0.14);
   }
   .studio-telemetry-card.studio-engrave-glass {
     display: none !important;
@@ -7171,10 +7382,52 @@ body.is--night-mode .halo-bar-right i {
 }
 
 @media (max-width: 720px) {
+  .watch-hud-toolbar {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 420px !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  .hud-unified-pill,
+  .nimbus-nav {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 6px !important;
+    border-radius: 22px !important;
+    overflow: hidden !important;
+  }
+  /* Hide single-row liquid shader on wrapped 2-row mobile layout so highlights never slice across rows */
+  .nimbus-nav .nimbus-water,
+  .nimbus-nav .nimbus-drop,
+  .nimbus-nav .nimbus-sep {
+    display: none !important;
+  }
   .nimbus-nav .nimbus-item {
     height: 34px !important;
-    padding: 0 11px !important;
-    font-size: 0.64rem !important;
+    padding: 0 10px !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap;
+    border-radius: 999px !important;
+    border: 1px solid transparent !important;
+  }
+  .nimbus-nav .nimbus-item.is--active,
+  .nimbus-nav .nimbus-item[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: rgba(14, 165, 233, 0.55) !important;
+    color: #0a0f1d !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+  }
+  .nimbus-nav[data-tone="dark"] .nimbus-item.is--active,
+  .nimbus-nav[data-tone="dark"] .nimbus-item[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.6) !important;
+    color: #f8fafc !important;
   }
 }
 

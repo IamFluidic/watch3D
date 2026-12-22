@@ -343,18 +343,38 @@ body.rm-light-stage .rm-trigger:not(.is--open) {
 
 /* Mobile Responsive Layout */
 @media (max-width: 720px) {
+  .rm-trigger {
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+  .rm-overlay-brand {
+    top: 16px;
+    left: 16px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
   .rm-wheel-stage {
-    width: 340px;
-    height: 340px;
-    right: -195px;
+    width: 300px;
+    height: 300px;
+    right: -175px;
   }
   .rm-inner-svg {
-    inset: 64px;
-    width: calc(100% - 128px);
-    height: calc(100% - 128px);
+    inset: 58px;
+    width: calc(100% - 116px);
+    height: calc(100% - 116px);
+  }
+  .rm-item-link {
+    gap: 8px;
+    padding: 6px 10px;
   }
   .rm-item-link.is--focused .rm-item-label {
-    font-size: 1.7rem;
+    font-size: 1.45rem;
+  }
+  .rm-item-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
   }
   .rm-hint {
     display: none;
