@@ -70,34 +70,31 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Three.js Watch Viewer failed to initialize:', err);
   }
 
-  // 2B. Initialize Interactive Monospace Glyph Background (fontSize = 10, cursor trail + click ripples + drifting glows)
+  // 2B. Initialize Interactive Monospace Glyph Background (fontSize = 10, White-Silver light studio by default)
   const EDITION_GLYPH_GLOW = {
-    'matte-black': '#3b9eff',
-    'rose-pink': '#fb7185',
-    'matte-blue': '#3b9eff',
-    'matte-olive': '#34d399'
+    'matte-black': '#2563eb',
+    'rose-pink': '#e11d48',
+    'matte-blue': '#2563eb',
+    'matte-olive': '#059669'
   };
 
   const glyphBg = initGlyphBackground(document.getElementById('glyph-bg-canvas'), {
     fontSize: 10,
     interactive: true,
-    dark: true,
-    glowColor: '#3b9eff',
-    shapeColor: '#ffffff'
+    dark: false,
+    glowColor: '#2563eb',
+    shapeColor: '#475569'
   });
 
   function syncGlyphBackgroundTheme() {
     if (!glyphBg) return;
     const cl = document.body.classList;
-    const isDarkStage = cl.contains('is--hero-obsidian') ||
-      cl.contains('is--studio-obsidian') ||
-      cl.contains('is--dark-void') ||
-      cl.contains('is--night-mode');
-    const editionGlow = EDITION_GLYPH_GLOW[activeEdition?.id] || '#3b9eff';
+    const isDarkStage = cl.contains('is--night-mode');
+    const editionGlow = EDITION_GLYPH_GLOW[activeEdition?.id] || '#2563eb';
     glyphBg.setTheme({
       dark: isDarkStage,
-      glowColor: editionGlow,
-      shapeColor: isDarkStage ? '#ffffff' : '#1e3a8a'
+      glowColor: isDarkStage ? '#3b9eff' : editionGlow,
+      shapeColor: isDarkStage ? '#ffffff' : '#475569'
     });
   }
 
@@ -170,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4B. Upgrade the Single Unified Studio HUD Bar into ONE Nimbus UI · Liquid "Waterline" WebGL Pill (Silent!)
   const unifiedPillEl = document.getElementById('hud-unified-pill');
-  const unifiedLiquidBar = attachLiquidNavbar(unifiedPillEl, { tone: 'dark', sound: false, defaultActive: 2 });
+  const unifiedLiquidBar = attachLiquidNavbar(unifiedPillEl, { tone: 'light', sound: false, defaultActive: 2 });
 
   function syncUnifiedLiquidTo(targetEl) {
     if (!unifiedPillEl || !unifiedLiquidBar || !targetEl) return;
@@ -235,6 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!viewer) return;
     const isNight = viewer.toggleNightLume();
     document.body.classList.toggle('is--night-mode', isNight);
+    unifiedLiquidBar?.setTone(isNight ? 'dark' : 'light');
     if (hudLumeBtn) hudLumeBtn.classList.toggle('is--active', isNight);
     if (navLumeBtn) {
       navLumeBtn.classList.toggle('is--active', isNight);

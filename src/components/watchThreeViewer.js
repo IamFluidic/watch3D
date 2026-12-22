@@ -470,13 +470,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.getElementById('story-rotor')?.classList.toggle('is--active', isBracelet);
     document.getElementById('story-studio')?.classList.toggle('is--active', isCompleted);
 
-    // Unified obsidian cinema stage across entire 3D scrollytelling (zero jarring white/black flashes!)
+    // Unified White-Silver Platinum studio stage across entire 3D scrollytelling
+    // (Flips to midnight obsidian ONLY when user activates Super-LumiNova Lume Mode!)
     const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
     const narrativeBottom = narrativeOffsetTop + (narrativeContainer ? narrativeContainer.offsetHeight : 0);
     const isDossierInView = window.scrollY + window.innerHeight >= narrativeBottom - 40;
 
-    document.body.classList.toggle('is--hero-obsidian', !isDossierInView);
-    document.body.classList.toggle('is--studio-obsidian', isCompleted && !isDossierInView);
+    document.body.classList.toggle('is--hero-obsidian', false);
+    document.body.classList.toggle('is--studio-obsidian', false);
     document.body.classList.toggle('dossier-revealed', isDossierInView);
     document.body.classList.toggle('step-identity-active', isIdentity);
     document.body.classList.toggle('step-dial-active', isDial);
@@ -497,23 +498,23 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     const launchCaptionOp = Math.max(0, 1 - p / 0.035);
     s.setProperty('--launch-caption-opacity', launchCaptionOp.toFixed(3));
 
-    // Living chapter atmospheric aura color & horizontal drift (follows watch position smoothly!)
-    let auraColor = 'rgba(37, 99, 235, 0.34)';
+    // Living chapter studio softbox highlight & horizontal drift (follows watch smoothly!)
+    let auraColor = isNightMode ? 'rgba(37, 99, 235, 0.34)' : 'rgba(148, 163, 184, 0.24)';
     let auraX = '50%';
     if (p >= 0.08 && p < 0.24) {
-      auraColor = 'rgba(41, 151, 255, 0.28)';
+      auraColor = isNightMode ? 'rgba(41, 151, 255, 0.28)' : 'rgba(59, 130, 246, 0.14)';
       auraX = '64%';
     } else if (p >= 0.24 && p < 0.34) {
-      auraColor = 'rgba(197, 166, 105, 0.26)'; // Warm 22K gold aura for exhibition rotor back!
+      auraColor = isNightMode ? 'rgba(197, 166, 105, 0.26)' : 'rgba(197, 166, 105, 0.18)'; // Warm 22K gold reflection for exhibition back
       auraX = '64%';
     } else if (p >= 0.34 && p < 0.56) {
-      auraColor = 'rgba(79, 70, 229, 0.30)';   // Deep cosmic indigo for exploded & mechanical heart
+      auraColor = isNightMode ? 'rgba(79, 70, 229, 0.30)' : 'rgba(99, 102, 241, 0.13)';   // Cool studio silver-indigo for exploded & heart
       auraX = '50%';
     } else if (p >= 0.56 && p < 0.74) {
-      auraColor = 'rgba(96, 165, 250, 0.26)';
+      auraColor = isNightMode ? 'rgba(96, 165, 250, 0.26)' : 'rgba(148, 163, 184, 0.22)';
       auraX = '65%';
     } else if (p >= 0.74) {
-      auraColor = 'rgba(37, 99, 235, 0.32)';
+      auraColor = isNightMode ? 'rgba(37, 99, 235, 0.32)' : 'rgba(59, 130, 246, 0.14)';
       auraX = '50%';
     }
     s.setProperty('--stage-aura-color', auraColor);

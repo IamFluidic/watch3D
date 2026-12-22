@@ -3,85 +3,233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watches — FLUIDIC Horology</title>
+  <title>Glacier Silver — FLUIDIC Timepieces</title>
+  <meta name="theme-color" content="#9AA8BD" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22none%22 stroke=%22%232997ff%22 stroke-width=%228%22/></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/pages/subpages.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/pages/watchesShowcase.css" />
 </head>
-<body class="subpage-body">
-  <div id="sp-header-slot"></div>
+<body class="watches-showcase-body">
+  <!-- Shared Hexagon SVG Symbol -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="hexS" viewBox="0 0 100 112">
+        <path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="#162036" stroke-width="8" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+  </svg>
 
-  <!-- Keynote Full-Bleed Hero -->
-  <section class="sp-keynote-hero">
-    <canvas class="sp-hero-glyph" id="sp-hero-glyph" aria-hidden="true"></canvas>
-    <div class="sp-keynote-copy">
-      <h1 class="sp-hero-h1">Six ways to measure time.</h1>
-      <p class="sp-hero-sub">Zero-glare sintered matte ceramics paired with open-worked mechanical calibres, individually regulated across six positions.</p>
-      <a href="./index.html" class="sp-cta-primary">Inspect A3016 in 3D</a>
-    </div>
-    <div class="sp-keynote-media">
-      <img src="./images/watch-matte-black.jpg" alt="FLUIDIC A3016 Cosmograph Skeleton in Matte Black ceramic" />
-    </div>
-  </section>
+  <!-- ================= FULL-VIEWPORT INTERACTIVE COLOURWAY STAGE ================= -->
+  <main class="ws-stage pre" id="stage">
+    <!-- Top-Left Atelier Identity & Active Watch Hexagon Badge -->
+    <a href="./index.html" class="acct tl px" data-d="8" aria-label="Return to FLUIDIC 3D Home">
+      <span class="hex">
+        <svg class="hx"><use href="#hexS" /></svg>
+        <span class="av" id="avatar"></span>
+      </span>
+      <div>
+        <div class="lbl">FLUIDIC Atelier</div>
+        <div class="num">A3016</div>
+      </div>
+      <span class="gold" id="refBadge">4130</span>
+    </a>
 
-  <!-- Asymmetric Bento Watch Gallery -->
-  <main class="sp-band sp-band--elevated">
-    <div class="sp-wrap">
-      <div class="sp-sec-header">
-        <h2 class="sp-h2">The 2026 Collection</h2>
-        <div class="sp-segmented" id="watches-filter-tabs" role="tablist" aria-label="Filter watches by type">
-          <button type="button" role="tab" aria-selected="true" data-cat="all">All</button>
-          <button type="button" role="tab" aria-selected="false" data-cat="skeleton">Skeleton</button>
-          <button type="button" role="tab" aria-selected="false" data-cat="chronograph">Chronograph</button>
-          <button type="button" role="tab" aria-selected="false" data-cat="diver">Diver</button>
-          <button type="button" role="tab" aria-selected="false" data-cat="dress">Dress</button>
+    <!-- Top-Right Timepiece Category & Hexagon Specification Stack -->
+    <div class="prod tr px" data-d="8">
+      <div class="cat">TIMEPIECES</div>
+      <div class="plist">
+        <div class="row head">
+          <span class="hex">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <b class="sw"><span id="modelNum">05</span></b>
+          </span>
+          <div>
+            <div class="t"><span class="sw"><span id="modelName">Glacier Silver</span></span></div>
+            <div class="s">CERAMIC · <span class="sw"><span id="cwName">PLATINUM MIST</span></span></div>
+          </div>
+        </div>
+
+        <div class="row f">
+          <span class="hex">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
+          <div>
+            <div class="t"><span class="sw"><span id="spec1Title">40.0 mm Monobloc</span></span></div>
+            <div class="s"><span class="sw"><span id="spec1Sub">PLATINUM MATTE</span></span></div>
+          </div>
+        </div>
+
+        <div class="row f">
+          <span class="hex">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+            </svg>
+          </span>
+          <div>
+            <div class="t"><span class="sw"><span id="spec2Title">Calibre 4130</span></span></div>
+            <div class="s"><span class="sw"><span id="spec2Sub">28,800 VPH</span></span></div>
+          </div>
+        </div>
+
+        <div class="row f">
+          <span class="hex">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" />
+            </svg>
+          </span>
+          <div>
+            <div class="t"><span class="sw"><span id="spec3Title">Sapphire Back</span></span></div>
+            <div class="s"><span class="sw"><span id="spec3Sub">22K ROTOR</span></span></div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div class="sp-bento" id="watches-collection-grid"></div>
+    <!-- Centerpiece: Giant Letter-Masked Model Name + Floating Transparent 3D Watch -->
+    <div class="hero">
+      <div class="giant c px" id="giant" aria-label="Glacier Silver" data-d="14"></div>
+      <div class="watchShadow c" id="shadow"></div>
+      <div class="watchWrap c" id="watchWrap">
+        <div class="watchFloat" id="watchFloat">
+          <div class="watchStageInner" id="watchStageInner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Floating Circular Colourway Selector Rail + Elevated White Capsule Pill -->
+    <div class="sel c px" data-d="5" role="group" aria-label="Watch colourways">
+      <button class="arrow" id="prev" type="button" aria-label="Previous colourway">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <div class="rail" id="rail">
+        <div class="track" id="track">
+          <div class="pill" id="pill">
+            <span class="glyph"><i></i></span>
+            <span class="lab">Select</span>
+          </div>
+        </div>
+      </div>
+      <button class="arrow" id="next" type="button" aria-label="Next colourway">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom-Left Curated Description -->
+    <p class="desc bl px" id="desc" data-d="6">
+      Bead-blasted matte platinum-silver ceramic with razor 45° CNC chamfers and zero glare.<br />
+      Contrasted by royal sapphire engraved numerals and our 120-flute exhibition caseback.
+    </p>
+
+    <!-- Bottom-Center Insured Vault Courier Progress Bar -->
+    <div class="ship bc px" data-d="6">
+      <span class="hex cube">
+        <svg class="hx" viewBox="0 0 100 112" style="filter:none">
+          <path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round" />
+        </svg>
+        <svg viewBox="0 0 24 24" style="width:56%;height:56%">
+          <path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z" fill="#3A1D0E" />
+          <path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.2" stroke="#F6A35C" stroke-width="1.3" fill="none" />
+          <path d="M8 5.2l8.3 4.6" stroke="#fff" stroke-width="1.2" />
+        </svg>
+      </span>
+      <div class="bar" id="bar">
+        <div class="fill" id="fill"></div>
+        <span class="amt"><span id="sub">$2,950</span> / <em>$3,500</em></span>
+      </div>
+      <span class="free">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 6h11v9H2zM13 9h4l3 3v3h-7" />
+          <circle cx="6" cy="17" r="1.8" fill="#fff" />
+          <circle cx="16.5" cy="17" r="1.8" fill="#fff" />
+        </svg>
+        <span id="freeTxt">insured vault delivery</span>
+      </span>
+    </div>
+
+    <!-- Bottom Keycap Actions (X: Size Guide, Y: Wishlist, B: Add to Bag) -->
+    <div class="acts">
+      <button class="act a-size bl px" id="sizeBtn" type="button" data-d="6">
+        <span class="key">X</span>Size guide
+      </button>
+      <button class="act a-wish bc px" id="wishBtn" type="button" data-d="6">
+        <span class="key">Y</span><span id="wishTxt">Wishlist</span>
+      </button>
+      <button class="act a-bag br px" id="bagBtn" type="button" data-d="6">
+        <span class="key" id="bagKey">B<span class="badge" id="badge">0</span></span>
+        <span>Add to bag&nbsp;&nbsp;<strong id="bagPrice">$3,250</strong></span>
+      </button>
     </div>
   </main>
 
-  <!-- Alabaster Studio Assurance Section -->
-  <section class="sp-band sp-band--alabaster">
-    <div class="sp-wrap">
-      <div class="sp-sec-header sp-reveal">
-        <div style="max-width:600px;">
-          <h2 class="sp-h2 sp-h2--serif">Tailored before it leaves the bench.</h2>
-          <p class="sp-body" style="margin-top:16px;">Choose your matte ceramic finish, customize laser caseback engraving, and size your bracelet to the millimeter before 15-day observatory regulation begins.</p>
+  <!-- Below-Fold Atelier Assurance & Direct Commission Strip -->
+  <section class="ws-atelier-strip">
+    <div class="ws-atelier-inner">
+      <div>
+        <div class="ws-atelier-kicker">FLUIDIC Atelier Commission</div>
+        <h2>Sintered to order. Regulated across six positions.</h2>
+        <p>Every A3016 monobloc is milled from solid pigment-sintered ceramic rather than coated on the surface, paired with a hand-finished Calibre 4130 skeleton movement and 22K gold oscillating mass.</p>
+        <div class="ws-atelier-actions">
+          <a href="./buy.html" class="ws-btn-primary" id="configureBuyLink">Commission Selected Edition →</a>
+          <a href="./index.html" class="ws-btn-secondary">Inspect Exploded 3D Studio</a>
         </div>
-        <a href="./buy.html" class="sp-cta-gold">Configure your watch</a>
       </div>
-
-      <div class="sp-bento sp-reveal">
-        <div class="sp-bento-card sp-bento-card--third sp-bento-card--light">
-          <div class="sp-bento-body">
-            <div class="sp-h2" style="color:#1d1d1f;">1,450 HV</div>
-            <h3 class="sp-h3">Scratch-immune matte ceramic</h3>
-            <p class="sp-meta">Pigment sintered through the entire monobloc body rather than coated on the surface.</p>
-          </div>
+      <div class="ws-atelier-stats">
+        <div class="ws-stat-box">
+          <strong>1,450 HV</strong>
+          <span>Vickers hardness across case, bezel, and bracelet links.</span>
         </div>
-        <div class="sp-bento-card sp-bento-card--third sp-bento-card--light">
-          <div class="sp-bento-body">
-            <div class="sp-h2" style="color:#1d1d1f;">-2 / +2 s</div>
-            <h3 class="sp-h3">Six-position daily precision</h3>
-            <p class="sp-meta">Tested across thermal and acoustic cycles over fifteen days prior to dispatch.</p>
-          </div>
+        <div class="ws-stat-box">
+          <strong>-2 / +2 s</strong>
+          <span>Daily chronometric precision verified over 15 days.</span>
         </div>
-        <div class="sp-bento-card sp-bento-card--third sp-bento-card--light">
-          <div class="sp-bento-body">
-            <div class="sp-h2" style="color:#1d1d1f;">5 years</div>
-            <h3 class="sp-h3">International atelier coverage</h3>
-            <p class="sp-meta">Includes regulation checks, waterproof gasket servicing, and ultrasonic bracelet care.</p>
-          </div>
+        <div class="ws-stat-box">
+          <strong>72 Hours</strong>
+          <span>Twin-barrel automatic power reserve at 28,800 vph.</span>
+        </div>
+        <div class="ws-stat-box">
+          <strong>5 Years</strong>
+          <span>International atelier warranty and ultrasonic servicing.</span>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Size Guide Modal -->
+  <div class="ws-modal-backdrop" id="sizeModal" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
+    <div class="ws-modal-card">
+      <div class="ws-modal-top">
+        <h3 id="sizeModalTitle">A3016 Case &amp; Wrist Sizing</h3>
+        <button type="button" class="ws-modal-close" id="sizeModalClose" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size:0.94rem;line-height:1.58;color:#475569;">
+        Ergonomically curved 40.0 mm monobloc proportions engineered to sit flush on wrists from 150 mm to 205 mm. Every commission includes custom half-link sizing before dispatch.
+      </p>
+      <div class="ws-size-grid">
+        <div class="ws-size-cell"><span>Case Diameter</span><strong>40.0 mm</strong></div>
+        <div class="ws-size-cell"><span>Case Profile</span><strong>10.8 mm</strong></div>
+        <div class="ws-size-cell"><span>Lug-to-Lug</span><strong>46.8 mm</strong></div>
+        <div class="ws-size-cell"><span>Water Resistance</span><strong>100 m / 10 ATM</strong></div>
+      </div>
+      <a href="./buy.html" class="ws-modal-cta" id="modalBuyLink">Configure Your Wrist Size →</a>
+    </div>
+  </div>
+
+  <!-- Interactive FLUIDIC Monumental Habitat Footer -->
   <div id="sp-footer-slot"></div>
+
   <script type="module" src="./src/pages/watchesPage.js"></script>
 </body>
 </html>
