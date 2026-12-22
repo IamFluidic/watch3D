@@ -5808,6 +5808,43 @@ body.is--night-mode .home-launch-caption i {
   max-width: 44ch;
 }
 
+/* Chapter 06 Left-Flank Originkit ScrollHighlight Typography */
+.keynote-kicker {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.keynote-scroll-highlight-panel {
+  width: min(500px, 44vw);
+}
+
+.keynote-scroll-highlight-panel .keynote-headline {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: clamp(2.4rem, 4.1vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-shadow: none;
+}
+
+.keynote-scroll-highlight-panel .keynote-body {
+  font-size: clamp(1.1rem, 1.55vw, 1.42rem);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+  max-width: 36ch;
+}
+
+.sh-word,
+.sh-char {
+  display: inline-block;
+  will-change: color;
+}
+
 .keynote-metrics {
   display: flex;
   flex-wrap: wrap;
@@ -6380,7 +6417,7 @@ body.hero-handoff-done .flagship-campaign-hero {
 }
 
 /* ============================================================================
-   HALO-INSPIRED ARCHITECTURAL 3D STAGE LAUNCH BACKDROP & 3-COLUMN BAR
+   HALO-INSPIRED ARCHITECTURAL 3D STAGE LAUNCH BACKDROP, 3D METALLIC A3016 & FLANKS
    ============================================================================ */
 .halo-launch-backdrop {
   position: absolute;
@@ -6390,29 +6427,327 @@ body.hero-handoff-done .flagship-campaign-hero {
   pointer-events: none;
   z-index: 2;
   opacity: var(--launch-caption-opacity, 1);
+  perspective: 1100px;
+}
+
+/* Serene Rotating Swiss Horological Precision Compass Ring */
+.halo-precision-compass {
+  position: absolute;
+  width: min(760px, 78vmin);
+  height: min(760px, 78vmin);
+  color: #0f172a;
+  animation: haloCompassSpin 75s linear infinite;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+@keyframes haloCompassSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+body.is--night-mode .halo-precision-compass {
+  color: #e2e8f0;
+  opacity: 0.55;
+}
+
+/* Originkit Vector Wordmark Full-Stage WebGL Host ("A3016" + 3-Handle CAD Rig) */
+.halo-vector-wordmark-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vector-wordmark-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.vector-wordmark-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0.65;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  will-change: transform;
+}
+
+/* Sculpted 3D Extruded Brushed-Platinum "A3016" Monolith Typography */
+.halo-arch-word {
+  position: relative;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(7.2rem, 21.5vw, 21rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  user-select: none;
+  transform: translateY(-3%);
+  color: transparent;
+  /* Multi-stop brushed CNC platinum-silver metallic sheen + subtle brushed micro-grain */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
+      rgba(15, 23, 42, 0.03) 1px,
+      rgba(15, 23, 42, 0.03) 3px
+    ),
+    linear-gradient(
+      170deg,
+      #ffffff 0%,
+      #eef3f9 22%,
+      #c4cfdf 46%,
+      #f8fafc 60%,
+      #b3c0d4 82%,
+      #e2e8f0 100%
+    );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95));
+}
+
+/* True Layered 3D Extruded Metallic Sidewall + Soft Studio Cast Shadow Behind Text */
+.halo-arch-word::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: #cbd5e1;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 1px 0 #e2e8f0,
+    0 2px 0 #d5dee9,
+    0 3px 0 #c9d4e3,
+    0 4px 0 #bdc9db,
+    0 5px 0 #b1bfd3,
+    0 6px 0 #a5b4cb,
+    0 7px 0 #9aaac3,
+    0 8px 0 #8fa0bb,
+    0 9px 0 #8496b2,
+    0 10px 0 #7a8ca9,
+    0 11px 0 #70829f,
+    0 12px 0 #667895,
+    0 20px 32px rgba(15, 23, 42, 0.18),
+    0 34px 68px rgba(37, 99, 235, 0.11);
+}
+
+/* Subtle Specular Top Bevel Rim Highlight */
+.halo-arch-word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: transparent;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.12) 28%,
+    rgba(37, 99, 235, 0.08) 54%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+body.is--night-mode .halo-arch-word {
+  background: linear-gradient(170deg, #f8fafc 0%, #94a3b8 45%, #334155 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1px rgba(148, 163, 184, 0.45);
+  filter: none;
+}
+
+body.is--night-mode .halo-arch-word::before {
+  color: #1e293b;
+  text-shadow:
+    0 2px 0 #1e293b,
+    0 4px 0 #162033,
+    0 6px 0 #0f172a,
+    0 8px 0 #090e1c,
+    0 10px 0 #050811,
+    0 22px 48px rgba(0, 0, 0, 0.85);
+}
+
+/* Top-Center Live Horological Telemetry Ribbon */
+.halo-top-ribbon {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(15, 23, 42, 0.78);
+  white-space: nowrap;
+  opacity: var(--launch-caption-opacity, 1);
+  pointer-events: none;
+}
+
+.halo-top-ribbon i {
+  width: 1px;
+  height: 11px;
+  background: rgba(15, 23, 42, 0.2);
+}
+
+.halo-beat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+  animation: haloBeatPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes haloBeatPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.72; }
+}
+
+body.is--night-mode .halo-top-ribbon {
+  background: rgba(10, 15, 29, 0.65);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(226, 232, 240, 0.85);
+}
+
+body.is--night-mode .halo-top-ribbon i {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Balanced Left & Right Editorial Pillars Flanking the 3D Watch */
+.halo-flank-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  opacity: var(--launch-caption-opacity, 1);
+}
+
+.halo-flank-col {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(260px, 21vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.halo-flank-left {
+  left: clamp(28px, 4.2vw, 68px);
+  text-align: left;
+}
+
+.halo-flank-right {
+  right: clamp(92px, 8.2vw, 138px);
+  text-align: right;
+  align-items: flex-end;
+}
+
+.halo-flank-kicker {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.halo-flank-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.25rem, 1.85vw, 1.68rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #0a0f1d;
+  margin: 0;
+}
+
+.halo-flank-copy {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.56;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.halo-flank-stats {
+  display: flex;
+  gap: 20px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+.halo-flank-stats strong {
+  display: block;
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #0a0f1d;
+  letter-spacing: -0.02em;
+}
+
+.halo-flank-stats span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: rgba(15, 23, 42, 0.56);
+}
+
+body.is--night-mode .halo-flank-title,
+body.is--night-mode .halo-flank-stats strong {
+  color: #ffffff;
+}
+
+body.is--night-mode .halo-flank-copy {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+body.is--night-mode .halo-flank-stats {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+body.is--night-mode .halo-flank-stats span {
+  color: rgba(148, 163, 184, 0.8);
+}
+
+@media (max-width: 1120px) {
+  .halo-flank-grid,
+  .halo-top-ribbon {
+    display: none;
+  }
 }
 
 .sticky-3d-stage .canvas-3d-target {
   z-index: 12 !important;
   opacity: var(--watch-3d-opacity, 0);
   will-change: opacity;
-}
-
-.halo-arch-word {
-  font-family: "Space Grotesk", "Inter", sans-serif;
-  font-size: clamp(7rem, 23vw, 22rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  line-height: 0.9;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 18px 60px rgba(148, 163, 184, 0.26);
-  user-select: none;
-  transform: translateY(-4%);
-}
-
-body.is--night-mode .halo-arch-word {
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.75);
 }
 
 .halo-launch-bar {

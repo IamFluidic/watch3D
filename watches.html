@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glacier Silver — FLUIDIC Timepieces</title>
+  <title>Watches &amp; Commission — FLUIDIC Timepieces</title>
   <meta name="theme-color" content="#9AA8BD" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22none%22 stroke=%22%232997ff%22 stroke-width=%228%22/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -100,7 +100,9 @@
       <div class="watchShadow c" id="shadow"></div>
       <div class="watchWrap c" id="watchWrap">
         <div class="watchFloat" id="watchFloat">
-          <div class="watchStageInner" id="watchStageInner"></div>
+          <div class="watchStageInner" id="watchStageInner">
+            <img class="watchPlaceholderImg" id="watchPlaceholderImg" alt="" aria-hidden="true" />
+          </div>
         </div>
       </div>
     </div>
@@ -159,7 +161,7 @@
       </span>
     </div>
 
-    <!-- Bottom Keycap Actions (X: Size Guide, Y: Wishlist, B: Add to Bag) -->
+    <!-- Bottom Keycap Actions (X: Size Guide, Y: Wishlist, B: Buy & Commission) -->
     <div class="acts">
       <button class="act a-size bl px" id="sizeBtn" type="button" data-d="6">
         <span class="key">X</span>Size guide
@@ -169,40 +171,176 @@
       </button>
       <button class="act a-bag br px" id="bagBtn" type="button" data-d="6">
         <span class="key" id="bagKey">B<span class="badge" id="badge">0</span></span>
-        <span>Add to bag&nbsp;&nbsp;<strong id="bagPrice">$3,250</strong></span>
+        <span>Commission&nbsp;&nbsp;<strong id="bagPrice">$3,250</strong></span>
       </button>
     </div>
   </main>
 
-  <!-- Below-Fold Atelier Assurance & Direct Commission Strip -->
-  <section class="ws-atelier-strip">
-    <div class="ws-atelier-inner">
-      <div>
-        <div class="ws-atelier-kicker">FLUIDIC Atelier Commission</div>
-        <h2>Sintered to order. Regulated across six positions.</h2>
-        <p>Every A3016 monobloc is milled from solid pigment-sintered ceramic rather than coated on the surface, paired with a hand-finished Calibre 4130 skeleton movement and 22K gold oscillating mass.</p>
-        <div class="ws-atelier-actions">
-          <a href="./buy.html" class="ws-btn-primary" id="configureBuyLink">Commission Selected Edition →</a>
-          <a href="./index.html" class="ws-btn-secondary">Inspect Exploded 3D Studio</a>
+  <!-- ================= UNIFIED APPLE-INSPIRED BUY & COMMISSION CONFIGURATOR ================= -->
+  <section class="ws-commission-section" id="commission" aria-labelledby="commissionHeading">
+    <div class="ws-commission-inner">
+      <!-- Top Masthead Row -->
+      <div class="ws-comm-header">
+        <div>
+          <div class="ws-atelier-kicker">FLUIDIC Atelier Commission · Calibre 4130</div>
+          <h2 id="commissionHeading">Configure &amp; reserve your A3016.</h2>
+          <p class="ws-comm-lead">
+            Every timepiece is sintered from solid pigment-through matte ceramic, regulated across six thermal positions, and custom-sized before dispatch.
+          </p>
+        </div>
+        <div class="ws-comm-price-pill">
+          <span>Selected Allocation</span>
+          <strong id="commTopPrice">$3,250</strong>
         </div>
       </div>
-      <div class="ws-atelier-stats">
-        <div class="ws-stat-box">
-          <strong>1,450 HV</strong>
-          <span>Vickers hardness across case, bezel, and bracelet links.</span>
-        </div>
-        <div class="ws-stat-box">
-          <strong>-2 / +2 s</strong>
-          <span>Daily chronometric precision verified over 15 days.</span>
-        </div>
-        <div class="ws-stat-box">
-          <strong>72 Hours</strong>
-          <span>Twin-barrel automatic power reserve at 28,800 vph.</span>
-        </div>
-        <div class="ws-stat-box">
-          <strong>5 Years</strong>
-          <span>International atelier warranty and ultrasonic servicing.</span>
-        </div>
+
+      <!-- 2-Column Sticky Preview + Configurator Form -->
+      <div class="ws-comm-grid">
+        <!-- Left Sticky Edition Card & Live Caseback Engraving Preview -->
+        <aside class="ws-comm-stage">
+          <div class="ws-comm-visual-card" id="commVisualCard">
+            <div class="ws-comm-card-top">
+              <span class="ws-comm-ref" id="commRef">REF. A3016-GL</span>
+              <span class="ws-comm-cw" id="commCw">PLATINUM MIST</span>
+            </div>
+
+            <div class="ws-comm-medallion-wrap">
+              <img id="commMedallionImg" src="" alt="Selected FLUIDIC watch finish" />
+            </div>
+
+            <div class="ws-comm-card-meta">
+              <h3 id="commModelTitle">Glacier Silver</h3>
+              <p id="commModelDesc">Bead-blasted matte platinum-silver ceramic with razor 45° CNC chamfers and zero glare.</p>
+            </div>
+
+            <!-- Live Femtosecond Laser Caseback Engraving Readout -->
+            <div class="ws-comm-engrave-box">
+              <div class="ws-comm-engrave-label">Live Caseback Inscription</div>
+              <div class="ws-comm-engrave-text" id="commEngravePreview">FLUIDIC A3016 · LIMITED EDITION</div>
+            </div>
+
+            <div class="ws-comm-card-actions">
+              <button type="button" class="ws-btn-secondary" id="jumpToStageBtn">↑ View in 3D Stage</button>
+              <a href="./index.html" class="ws-btn-secondary">Exploded 3D Studio</a>
+            </div>
+          </div>
+
+          <!-- 4 Compact Atelier Assurance Metrics -->
+          <div class="ws-atelier-stats">
+            <div class="ws-stat-box">
+              <strong>1,450 HV</strong>
+              <span>Solid sintered matte ceramic hardness.</span>
+            </div>
+            <div class="ws-stat-box">
+              <strong>-2 / +2 s</strong>
+              <span>15-day six-position timing certificate.</span>
+            </div>
+            <div class="ws-stat-box">
+              <strong>72 Hours</strong>
+              <span>Twin-barrel automatic power reserve.</span>
+            </div>
+            <div class="ws-stat-box">
+              <strong>5 Years</strong>
+              <span>International warranty &amp; vault courier.</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Step-by-Step Buy & Allocation Form -->
+        <form class="ws-comm-form" id="wsCommissionForm">
+          <!-- Step 1: 9 Matte Ceramic Finishes (Bidirectionally synced with 3D stage!) -->
+          <div class="ws-step-block">
+            <div class="ws-step-head">
+              <span class="ws-step-num">01</span>
+              <div>
+                <h3>Finish. <em>Choose your sintered matte ceramic.</em></h3>
+                <p>Selecting a finish below syncs live with the interactive 3D showcase above.</p>
+              </div>
+            </div>
+            <div class="ws-finish-picker" id="commFinishPicker" role="radiogroup" aria-label="Select watch finish"></div>
+          </div>
+
+          <!-- Step 2: Complimentary Caseback Engraving -->
+          <div class="ws-step-block">
+            <div class="ws-step-head">
+              <span class="ws-step-num">02</span>
+              <div>
+                <h3>Engraving. <em>Add a personal caseback mark.</em></h3>
+                <p>Complimentary femtosecond laser carving on the exhibition ring (up to 18 characters).</p>
+              </div>
+            </div>
+            <input
+              id="commEngraveInput"
+              class="ws-field-input"
+              type="text"
+              maxlength="18"
+              placeholder="e.g. A. SHARMA · 2026"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Step 3: Wrist Sizing & Handover -->
+          <div class="ws-step-block">
+            <div class="ws-step-head">
+              <span class="ws-step-num">03</span>
+              <div>
+                <h3>Fit &amp; Handover. <em>Custom bracelet sizing.</em></h3>
+                <p>Micro-sized with half-links prior to sealing inside your presentation vault.</p>
+              </div>
+            </div>
+            <div class="ws-field-row">
+              <label class="ws-field-group">
+                <span>Wrist Circumference</span>
+                <select id="commWristSize" class="ws-field-select">
+                  <option value="155">155 mm · Compact fit</option>
+                  <option value="165">165 mm · Classic fit</option>
+                  <option value="175" selected>175 mm · Standard fit</option>
+                  <option value="185">185 mm · Relaxed fit</option>
+                  <option value="195">195 mm · Extended fit</option>
+                </select>
+              </label>
+              <label class="ws-field-group">
+                <span>Delivery Method</span>
+                <select id="commDeliveryMode" class="ws-field-select">
+                  <option value="Insured global vault courier">Insured global courier (Complimentary)</option>
+                  <option value="Kathmandu Flagship Atelier">Kathmandu Flagship Atelier handover</option>
+                  <option value="Geneva Collector Lounge">Geneva Collector Lounge handover</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 4: Collector Reservation -->
+          <div class="ws-step-block ws-step-block--last">
+            <div class="ws-step-head">
+              <span class="ws-step-num">04</span>
+              <div>
+                <h3>Collector Allocation. <em>Reserve your serial number.</em></h3>
+                <p>No charge until your movement passes final 15-day chronometric verification.</p>
+              </div>
+            </div>
+            <div class="ws-field-row">
+              <label class="ws-field-group">
+                <span>Full Name</span>
+                <input id="commClientName" class="ws-field-input" type="text" required placeholder="Your full name" />
+              </label>
+              <label class="ws-field-group">
+                <span>Email Address</span>
+                <input id="commClientEmail" class="ws-field-input" type="email" required placeholder="collector@domain.com" />
+              </label>
+            </div>
+
+            <div class="ws-comm-checkout-bar">
+              <div>
+                <div class="ws-checkout-edition" id="commSummaryLine">Glacier Silver · 175 mm</div>
+                <div class="ws-checkout-price" id="commSummaryPrice">$3,250</div>
+              </div>
+              <button type="submit" class="ws-btn-primary ws-btn-reserve">
+                Reserve Allocation →
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -223,7 +361,29 @@
         <div class="ws-size-cell"><span>Lug-to-Lug</span><strong>46.8 mm</strong></div>
         <div class="ws-size-cell"><span>Water Resistance</span><strong>100 m / 10 ATM</strong></div>
       </div>
-      <a href="./buy.html" class="ws-modal-cta" id="modalBuyLink">Configure Your Wrist Size →</a>
+      <button type="button" class="ws-modal-cta" id="modalCommissionBtn">Configure Your Wrist Size ↓</button>
+    </div>
+  </div>
+
+  <!-- Allocation Confirmed Modal -->
+  <div class="ws-modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="ws-modal-card">
+      <div class="ws-modal-top">
+        <div>
+          <div class="ws-atelier-kicker" style="margin-bottom:4px;">Allocation Registered</div>
+          <h3 id="confirmModalTitle">Your FLUIDIC is reserved.</h3>
+        </div>
+        <button type="button" class="ws-modal-close" id="confirmModalClose" aria-label="Close">✕</button>
+      </div>
+      <p id="confirmModalSummary" style="font-size:0.96rem;line-height:1.6;color:#334155;"></p>
+      <div class="ws-serial-card">
+        <span>Assigned Production Serial</span>
+        <strong id="confirmModalSerial">SN-A3016-NP-4012</strong>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+        <button type="button" class="ws-modal-cta" id="confirmContinueBtn">Continue Browsing</button>
+        <a href="./index.html" class="ws-btn-secondary">Open 3D Studio</a>
+      </div>
     </div>
   </div>
 

@@ -1,8 +1,85 @@
 import * as THREE from 'three';
+import confetti from 'canvas-confetti';
 import { create3DWatch } from '../components/watchModelBuilder.js';
 import { WATCH_SHOWCASE_ITEMS } from '../data/watchesShowcaseData.js';
 import { initRotaryMenu } from '../components/rotaryMenu.js';
 import { mountHabitatFooter } from '../components/habitatFooter.js';
+
+/**
+ * Generates an instant (<0.1ms), ultra-crisp vector SVG medallion of any FLUIDIC A3016 colourway.
+ * Eliminates the old 9x synchronous WebGL render + PNG readback bottleneck on page load!
+ */
+function buildWatchMedallionUrl(item) {
+  const ed = item.edition;
+  const cCase = ed.caseColor || '#1A1D24';
+  const cBezel = ed.bezelColor || '#0D0F14';
+  const cRim = ed.bezelRimColor || '#14171D';
+  const cDial = ed.dialColor || '#0B0D12';
+  const cTxt = ed.bezelTextColor || '#38BDF8';
+  const cHands = ed.handsColor || '#F8FAFC';
+  const cAccent = ed.accentColor || '#2563EB';
+  const cBridge = '#' + ((ed.bridgeHex ?? 0x3b4454).toString(16).padStart(6, '0'));
+
+  let ticks = '';
+  for (let i = 0; i < 24; i++) {
+    const a = (i * 15 * Math.PI) / 180;
+    const major = i % 2 === 0;
+    const r1 = major ? 69 : 71;
+    const r2 = 75;
+    const x1 = (110 + Math.cos(a) * r1).toFixed(1);
+    const y1 = (110 + Math.sin(a) * r1).toFixed(1);
+    const x2 = (110 + Math.cos(a) * r2).toFixed(1);
+    const y2 = (110 + Math.sin(a) * r2).toFixed(1);
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cTxt}" stroke-width="${major ? 2.1 : 1.1}" stroke-linecap="round" opacity="${major ? 0.92 : 0.6}"/>`;
+  }
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+      <defs>
+        <linearGradient id="strap" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${cCase}"/>
+          <stop offset="50%" stop-color="${cBezel}"/>
+          <stop offset="100%" stop-color="${cCase}"/>
+        </linearGradient>
+        <radialGradient id="glass" cx="35%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.03"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+        </radialGradient>
+      </defs>
+      <!-- Top & Bottom Oyster Ceramic Bracelet -->
+      <rect x="76" y="8" width="68" height="44" rx="8" fill="url(#strap)" stroke="${cRim}" stroke-width="2"/>
+      <line x1="97" y1="10" x2="97" y2="50" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
+      <line x1="123" y1="10" x2="123" y2="50" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
+      <rect x="76" y="168" width="68" height="44" rx="8" fill="url(#strap)" stroke="${cRim}" stroke-width="2"/>
+      <line x1="97" y1="170" x2="97" y2="210" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
+      <line x1="123" y1="170" x2="123" y2="210" stroke="${cRim}" stroke-width="1.5" opacity="0.65"/>
+      <!-- Crown & Twin Pushers -->
+      <rect x="184" y="99" width="13" height="22" rx="4" fill="${cCase}" stroke="${cRim}" stroke-width="2"/>
+      <rect x="176" y="65" width="12" height="14" rx="3" transform="rotate(-26 182 72)" fill="${cCase}" stroke="${cRim}" stroke-width="1.8"/>
+      <rect x="176" y="141" width="12" height="14" rx="3" transform="rotate(26 182 148)" fill="${cCase}" stroke="${cRim}" stroke-width="1.8"/>
+      <!-- CNC Monobloc Ceramic Case & Bezel -->
+      <circle cx="110" cy="110" r="82" fill="${cCase}" stroke="${cRim}" stroke-width="3"/>
+      <circle cx="110" cy="110" r="76" fill="${cBezel}" stroke="${cRim}" stroke-width="2"/>
+      ${ticks}
+      <!-- Open-Worked Skeleton Dial & Tri-Compax Subdials -->
+      <circle cx="110" cy="110" r="61" fill="${cDial}" stroke="${cRim}" stroke-width="2"/>
+      <path d="M62 96 L158 96 M74 128 L146 128 M110 56 L110 162" stroke="${cBridge}" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+      <circle cx="110" cy="77" r="13" fill="none" stroke="#c89e4b" stroke-width="3" stroke-dasharray="4 3" opacity="0.85"/>
+      <circle cx="83" cy="112" r="14" fill="${cDial}" stroke="#d9b44a" stroke-width="2.4"/>
+      <circle cx="137" cy="112" r="14" fill="${cDial}" stroke="#38bdf8" stroke-width="2.4"/>
+      <circle cx="110" cy="139" r="14" fill="${cDial}" stroke="#ef4444" stroke-width="2.4"/>
+      <!-- Faceted Luminous Hands + Crimson Sweep -->
+      <line x1="110" y1="110" x2="86" y2="88" stroke="${cHands}" stroke-width="5.2" stroke-linecap="round"/>
+      <line x1="110" y1="110" x2="144" y2="82" stroke="${cHands}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="110" y1="126" x2="110" y2="57" stroke="${cAccent}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="110" cy="110" r="5" fill="${cHands}" stroke="${cDial}" stroke-width="1.5"/>
+      <circle cx="110" cy="110" r="61" fill="url(#glass)"/>
+    </svg>
+  `.trim().replace(/\s+/g, ' ');
+
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 
 function createShowcaseStudioEnv(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -33,8 +110,19 @@ function createShowcaseStudioEnv(renderer) {
   return tex;
 }
 
+function resolveInitialIndex() {
+  const params = new URLSearchParams(window.location.search);
+  const req = (params.get('key') || params.get('finish') || '').toLowerCase();
+  if (req) {
+    const exact = WATCH_SHOWCASE_ITEMS.findIndex((item) => item.key === req);
+    if (exact >= 0) return exact;
+    const byBuy = WATCH_SHOWCASE_ITEMS.findIndex((item) => item.buyFinishId === req);
+    if (byBuy >= 0) return byBuy;
+  }
+  return 4; // Glacier Silver (center of the 9-slot rail)
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Mount universal Right-Edge Rotary Watch-Dial Menu & Interactive FLUIDIC Habitat Footer
   initRotaryMenu('watches');
   mountHabitatFooter(document.getElementById('sp-footer-slot'));
 
@@ -46,16 +134,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const rail = $('rail');
   const watchFloat = $('watchFloat');
   const watchStageInner = $('watchStageInner');
+  const watchPlaceholderImg = $('watchPlaceholderImg');
   const shadowEl = $('shadow');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const softOut = 'cubic-bezier(.22,1,.36,1)';
 
-  // Start right in the middle of the 9 colourways (Glacier Silver) so the 7-slot rail is symmetrical
-  const START = 4;
+  // Instant <1ms vector thumbnails for all 9 colourways (zero WebGL blocking!)
+  const thumbUrls = WATCH_SHOWCASE_ITEMS.map(buildWatchMedallionUrl);
+
+  const START = resolveInitialIndex();
   let cur = START;
   let target = START;
   let busy = false;
   let queued = null;
+
+  if (watchPlaceholderImg) {
+    watchPlaceholderImg.src = thumbUrls[START];
+  }
 
   /* ---------------- 1. CSS @property Theme Morphing ---------------- */
   function applyTheme(i, instant) {
@@ -72,69 +167,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  /* ---------------- 2. Live Transparent 3D Three.js Watch + Offscreen Thumb Snapshots ---------------- */
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  camera.position.set(0, 0, 8.6);
-
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance',
-    preserveDrawingBuffer: true
-  });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.16;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000, 0);
-
-  const studioEnv = createShowcaseStudioEnv(renderer);
-  scene.environment = studioEnv;
-
-  // Sculptural Raking Studio Lights
-  const ambientLight = new THREE.AmbientLight(0xeef6ff, 0.34);
-  scene.add(ambientLight);
-
-  const keyLight = new THREE.DirectionalLight(0xfff6ea, 2.75);
-  keyLight.position.set(7.2, 6.8, 4.2);
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(0xa5c8ff, 0.85);
-  fillLight.position.set(-7.5, -3.5, 4.5);
-  scene.add(fillLight);
-
-  const rimLight = new THREE.DirectionalLight(0xffffff, 3.0);
-  rimLight.position.set(0.5, 9.0, -6.5);
-  scene.add(rimLight);
-
-  const watchAnchor = new THREE.Group();
-  watchAnchor.scale.set(0.76, 0.76, 0.76);
-  watchAnchor.rotation.set(0.18, -0.32, 0);
-  scene.add(watchAnchor);
-
-  const watchInstance = create3DWatch(WATCH_SHOWCASE_ITEMS[START].edition);
-  watchAnchor.add(watchInstance.root);
-
-  // Snap crisp 220x220 alpha-transparent 3D PNG thumbnails of all 9 colourways for the circular selector discs, hex avatar & flying bag animation!
-  renderer.setSize(220, 220, false);
-  camera.aspect = 1;
-  camera.position.set(0, 0, 8.4);
-  camera.updateProjectionMatrix();
-  watchAnchor.rotation.set(0.16, -0.30, 0);
-
-  const thumbUrls = WATCH_SHOWCASE_ITEMS.map((item) => {
-    watchInstance.updateEdition(item.edition);
-    renderer.render(scene, camera);
-    return renderer.domElement.toDataURL('image/png');
-  });
-
-  // Restore initial edition and mount live WebGL canvas into the hero centerpiece
-  watchInstance.updateEdition(WATCH_SHOWCASE_ITEMS[START].edition);
-  watchStageInner.innerHTML = '';
-  watchStageInner.appendChild(renderer.domElement);
+  /* ---------------- 2. Deferred Non-Blocking 3D Three.js Watch ---------------- */
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let keyLight = null;
+  let watchAnchor = null;
+  let watchInstance = null;
+  let stageInView = true;
 
   function resize3D() {
+    if (!renderer || !camera || !watchStageInner) return;
     const w = Math.max(watchStageInner.clientWidth || 440, 220);
     const h = Math.max(watchStageInner.clientHeight || 440, 220);
     camera.aspect = w / h;
@@ -142,7 +185,71 @@ document.addEventListener('DOMContentLoaded', () => {
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
-  resize3D();
+
+  function mountLive3DWatch() {
+    try {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+      camera.position.set(0, 0, 8.6);
+
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.16;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0x000000, 0);
+
+      scene.environment = createShowcaseStudioEnv(renderer);
+
+      scene.add(new THREE.AmbientLight(0xeef6ff, 0.34));
+      keyLight = new THREE.DirectionalLight(0xfff6ea, 2.75);
+      keyLight.position.set(7.2, 6.8, 4.2);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xa5c8ff, 0.85);
+      fillLight.position.set(-7.5, -3.5, 4.5);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 3.0);
+      rimLight.position.set(0.5, 9.0, -6.5);
+      scene.add(rimLight);
+
+      watchAnchor = new THREE.Group();
+      watchAnchor.scale.set(0.76, 0.76, 0.76);
+      watchAnchor.rotation.set(0.18, -0.32, 0);
+      scene.add(watchAnchor);
+
+      watchInstance = create3DWatch(WATCH_SHOWCASE_ITEMS[cur].edition);
+      watchAnchor.add(watchInstance.root);
+
+      watchStageInner.appendChild(renderer.domElement);
+      resize3D();
+      renderer.render(scene, camera);
+
+      // Smoothly cross-fade live 3D canvas in over the instant vector placeholder
+      requestAnimationFrame(() => {
+        watchStageInner.classList.add('is--3d-ready');
+      });
+    } catch (err) {
+      console.warn('3D Watch showcase fallback active:', err);
+    }
+  }
+
+  // Pause WebGL rendering automatically whenever the user scrolls down to the Buy Configurator or Footer!
+  if ('IntersectionObserver' in window && stage) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        stageInView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(stage);
+  }
+
   window.addEventListener('resize', resize3D);
 
   /* ---------------- 3. Giant Letter-Masked Model Name ---------------- */
@@ -251,23 +358,136 @@ document.addEventListener('DOMContentLoaded', () => {
     av.innerHTML = `<img src="${thumbUrls[i]}" alt="${WATCH_SHOWCASE_ITEMS[i].modelName}" />`;
   }
 
+  /* ---------------- 4. Unified Buy & Commission Configurator Sync ---------------- */
+  const finishPickerEl = $('commFinishPicker');
+  const engraveInput = $('commEngraveInput');
+  const engravePreview = $('commEngravePreview');
+  const wristSelect = $('commWristSize');
+  const deliverySelect = $('commDeliveryMode');
+  const commissionForm = $('wsCommissionForm');
+  const confirmModal = $('confirmModal');
+
+  const finishButtons = WATCH_SHOWCASE_ITEMS.map((item, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ws-finish-chip';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', i === START ? 'true' : 'false');
+    btn.innerHTML = `
+      <span class="ws-finish-swatch" style="background:${item.edition.caseColor};"></span>
+      <span>
+        <span class="ws-finish-name">${item.modelName}</span>
+        <span class="ws-finish-price">${item.price}</span>
+      </span>
+    `;
+    btn.addEventListener('click', () => {
+      stopAuto();
+      go(i);
+    });
+    finishPickerEl?.appendChild(btn);
+    return btn;
+  });
+
+  function syncEngravingPreview() {
+    const item = WATCH_SHOWCASE_ITEMS[cur];
+    const val = (engraveInput?.value || '').trim().toUpperCase();
+    if (engravePreview) {
+      engravePreview.textContent = val
+        ? `${val} · ${item.ref}`
+        : `FLUIDIC ${item.ref.replace('REF. ', '')} · LIMITED EDITION`;
+    }
+  }
+
+  function syncCommissionPanel(i) {
+    const item = WATCH_SHOWCASE_ITEMS[i];
+    if (!item) return;
+
+    finishButtons.forEach((btn, idx) => {
+      const selected = idx === i;
+      btn.classList.toggle('is--selected', selected);
+      btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+    });
+
+    if ($('commTopPrice')) $('commTopPrice').textContent = item.price;
+    if ($('commSummaryPrice')) $('commSummaryPrice').textContent = item.price;
+    if ($('commRef')) $('commRef').textContent = item.ref;
+    if ($('commCw')) $('commCw').textContent = item.cwName;
+    if ($('commModelTitle')) $('commModelTitle').textContent = item.modelName;
+    if ($('commModelDesc')) $('commModelDesc').textContent = `${item.descLine1} ${item.descLine2}`;
+    if ($('commMedallionImg')) {
+      $('commMedallionImg').src = thumbUrls[i];
+      $('commMedallionImg').alt = `${item.modelName} (${item.cwName})`;
+    }
+    if ($('commSummaryLine')) {
+      const wrist = wristSelect?.value || '175';
+      $('commSummaryLine').textContent = `${item.modelName} · ${wrist} mm fit`;
+    }
+    syncEngravingPreview();
+  }
+
+  engraveInput?.addEventListener('input', syncEngravingPreview);
+  wristSelect?.addEventListener('change', () => syncCommissionPanel(cur));
+
+  $('jumpToStageBtn')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function scrollToCommission() {
+    const el = $('commission');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  commissionForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const item = WATCH_SHOWCASE_ITEMS[cur];
+    const clientName = $('commClientName')?.value.trim() || 'Collector';
+    const wrist = wristSelect?.value || '175';
+    const delivery = deliverySelect?.value || 'Insured global vault courier';
+    const engrave = (engraveInput?.value || '').trim() || 'Standard atelier inscription';
+    const serial = `SN-${item.ref.replace('REF. ', '')}-NP-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    if ($('confirmModalSerial')) $('confirmModalSerial').textContent = serial;
+    if ($('confirmModalSummary')) {
+      $('confirmModalSummary').innerHTML = `
+        Thank you, <strong>${clientName}</strong>. Your allocation for the <strong>${item.modelName}</strong>
+        (${item.cwName}, ${item.price}, ${wrist} mm bracelet fit) via <strong>${delivery}</strong> has been logged.
+        Caseback engraving: <em>${engrave}</em>.
+      `;
+    }
+    confirmModal?.classList.add('is--open');
+
+    try {
+      confetti({
+        particleCount: 65,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: [item.edition.accentColor || '#2563eb', '#c5a669', '#ffffff', item.edition.caseColor || '#1e293b']
+      });
+    } catch {}
+  });
+
+  const closeConfirmModal = () => confirmModal?.classList.remove('is--open');
+  $('confirmModalClose')?.addEventListener('click', closeConfirmModal);
+  $('confirmContinueBtn')?.addEventListener('click', closeConfirmModal);
+  confirmModal?.addEventListener('click', (e) => {
+    if (e.target === confirmModal) closeConfirmModal();
+  });
+
   function updateLinksAndMeta(i, animateText) {
     const item = WATCH_SHOWCASE_ITEMS[i];
     if (!item) return;
 
-    const buyHref = `./buy.html?finish=${item.buyFinishId}`;
-    const cfgLink = $('configureBuyLink');
-    const modalLink = $('modalBuyLink');
-    if (cfgLink) cfgLink.setAttribute('href', buyHref);
-    if (modalLink) modalLink.setAttribute('href', buyHref);
-
     if ($('bagPrice')) $('bagPrice').textContent = item.price;
     if ($('refBadge')) $('refBadge').textContent = item.ref.replace('REF. ', '');
-    document.title = `${item.modelName} — FLUIDIC Timepieces`;
+    document.title = `${item.modelName} — FLUIDIC Watches`;
 
     const descEl = $('desc');
     if (descEl) {
       descEl.innerHTML = `${item.descLine1}<br />${item.descLine2}`;
+    }
+
+    if (watchPlaceholderImg) {
+      watchPlaceholderImg.src = thumbUrls[i];
     }
 
     if (animateText && !reduce) {
@@ -293,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     syncWishlistUI();
+    syncCommissionPanel(i);
   }
 
   buildGiant(WATCH_SHOWCASE_ITEMS[START].modelName);
@@ -303,7 +524,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fitGiant();
   });
 
-  /* ---------------- 4. Floating Circular Thumbnail Rail & White Capsule Pill ---------------- */
+  /* ---------------- 5. Floating Circular Thumbnail Rail & White Capsule Pill ---------------- */
   const thumbs = WATCH_SHOWCASE_ITEMS.map((item, i) => {
     const b = document.createElement('button');
     b.className = 'th';
@@ -374,9 +595,9 @@ document.addEventListener('DOMContentLoaded', () => {
     thumbs.forEach((t, k) => t.classList.toggle('on', k === i));
   }
 
-  /* ---------------- 5. Signature Colourway Switch Transition ---------------- */
-  const OUT_MS = 320;
-  const IN_MS = 760;
+  /* ---------------- 6. Signature Colourway Switch Transition ---------------- */
+  const OUT_MS = 280;
+  const IN_MS = 720;
 
   function go(i) {
     i = (i + WATCH_SHOWCASE_ITEMS.length) % WATCH_SHOWCASE_ITEMS.length;
@@ -403,13 +624,12 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLinksAndMeta(i, true);
 
     if (reduce) {
-      watchInstance.updateEdition(nextItem.edition);
+      watchInstance?.updateEdition(nextItem.edition, { frontOnly: true });
       buildGiant(nextItem.modelName);
       busy = false;
       return;
     }
 
-    // Swooshing 3D watch out -> swap PBR ceramic finish cleanly -> glide in from opposite side!
     watchStageInner.getAnimations().forEach((a) => a.cancel());
     const outAnim = watchStageInner.animate(
       [
@@ -420,7 +640,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     outAnim.onfinish = () => {
-      watchInstance.updateEdition(nextItem.edition);
+      watchInstance?.updateEdition(nextItem.edition, { frontOnly: true });
       outAnim.cancel();
       const inAnim = watchStageInner.animate(
         [
@@ -443,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
     swapGiant(nextItem.modelName);
     shadowEl.animate(
       [{ opacity: 1 }, { opacity: 0.3, offset: 0.45 }, { opacity: 1 }],
-      { duration: 1050, easing: 'ease-in-out' }
+      { duration: 980, easing: 'ease-in-out' }
     );
   }
 
@@ -455,7 +675,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('prev')?.addEventListener('click', () => { stopAuto(); nudge(-1); });
   $('next')?.addEventListener('click', () => { stopAuto(); nudge(1); });
 
-  /* ---------------- 6. Wishlist, Size Guide Modal & Parabolic Add-to-Bag Flyer ---------------- */
+  /* ---------------- 7. Wishlist, Size Guide Modal & Parabolic Commission Action ---------------- */
   const wishlist = new Set(JSON.parse(localStorage.getItem('fluidic_wishlist') || '[]'));
 
   function syncWishlistUI() {
@@ -487,6 +707,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('sizeBtn')?.addEventListener('click', () => toggleSizeModal(true));
   $('sizeModalClose')?.addEventListener('click', () => toggleSizeModal(false));
+  $('modalCommissionBtn')?.addEventListener('click', () => {
+    toggleSizeModal(false);
+    scrollToCommission();
+  });
   sizeModal?.addEventListener('click', (e) => {
     if (e.target === sizeModal) toggleSizeModal(false);
   });
@@ -494,7 +718,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let bagTotal = 2950;
   let bagCount = 0;
 
-  function addToBag() {
+  function addToBagAndConfigure() {
     stopAuto();
     const item = WATCH_SHOWCASE_ITEMS[cur];
     const src = $('watchWrap').getBoundingClientRect();
@@ -503,17 +727,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!reduce) {
       const fl = document.createElement('div');
       fl.className = 'flyer';
-      fl.style.width = `${src.width}px`;
-      fl.style.height = `${src.height}px`;
+      fl.style.width = `${src.width * 0.72}px`;
+      fl.style.height = `${src.height * 0.72}px`;
       fl.innerHTML = `<img src="${thumbUrls[cur]}" alt="" />`;
       document.body.appendChild(fl);
 
-      const x0 = src.left;
-      const y0 = src.top;
-      const x1 = key.left + key.width / 2 - src.width / 2;
-      const y1 = key.top + key.height / 2 - src.height / 2;
+      const x0 = src.left + src.width * 0.14;
+      const y0 = src.top + src.height * 0.14;
+      const x1 = key.left + key.width / 2 - (src.width * 0.72) / 2;
+      const y1 = key.top + key.height / 2 - (src.height * 0.72) / 2;
       const cx = (x0 + x1) / 2 + (x1 - x0) * 0.1;
-      const cy = Math.min(y0, y1) - 160;
+      const cy = Math.min(y0, y1) - 150;
       const kf = [];
       for (let k = 0; k <= 16; k++) {
         const t = k / 16;
@@ -521,16 +745,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const x = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
         const y = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
         kf.push({
-          transform: `translate(${x}px,${y}px) scale(${1 - 0.9 * t}) rotate(${-18 * t}deg)`,
+          transform: `translate(${x}px,${y}px) scale(${1 - 0.88 * t}) rotate(${-18 * t}deg)`,
           opacity: t > 0.92 ? 0 : 1
         });
       }
-      fl.animate(kf, { duration: 920, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).onfinish = () => {
+      fl.animate(kf, { duration: 760, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).onfinish = () => {
         fl.remove();
         landed(item);
+        setTimeout(scrollToCommission, 260);
       };
     } else {
       landed(item);
+      scrollToCommission();
     }
   }
 
@@ -540,11 +766,11 @@ document.addEventListener('DOMContentLoaded', () => {
     badge.textContent = bagCount;
     $('bagKey').animate(
       [{ transform: 'scale(1)' }, { transform: 'scale(1.28,.8)' }, { transform: 'scale(.9,1.1)' }, { transform: 'scale(1)' }],
-      { duration: 500, easing: 'ease-out' }
+      { duration: 480, easing: 'ease-out' }
     );
     badge.animate(
       [{ transform: 'scale(0)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
-      { duration: 460, easing: softOut, fill: 'forwards' }
+      { duration: 440, easing: softOut, fill: 'forwards' }
     );
 
     const before = bagTotal;
@@ -552,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('fill').style.setProperty('--p', bagTotal >= 3500 ? '100%' : `${45 + 55 * (bagTotal / 3500)}%`);
     const t0 = performance.now();
     (function tick(now) {
-      const t = Math.min(1, (now - t0) / 850);
+      const t = Math.min(1, (now - t0) / 800);
       const val = Math.round(before + (bagTotal - before) * (1 - Math.pow(1 - t, 3)));
       $('sub').textContent = '$' + val.toLocaleString();
       if (t < 1) requestAnimationFrame(tick);
@@ -563,20 +789,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  $('bagBtn')?.addEventListener('click', addToBag);
+  $('bagBtn')?.addEventListener('click', addToBagAndConfigure);
 
-  /* ---------------- 7. Keyboard & Horizontal Swipe Controls ---------------- */
+  /* ---------------- 8. Keyboard & Horizontal Swipe Controls ---------------- */
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       toggleSizeModal(false);
+      closeConfirmModal();
       return;
     }
     const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     if (e.key === 'ArrowRight') { stopAuto(); nudge(1); }
     else if (e.key === 'ArrowLeft') { stopAuto(); nudge(-1); }
-    else if (e.key.toLowerCase() === 'b') addToBag();
+    else if (e.key.toLowerCase() === 'b') addToBagAndConfigure();
     else if (e.key.toLowerCase() === 'y') toggleWishlist();
     else if (e.key.toLowerCase() === 'x') toggleSizeModal(!sizeModal?.classList.contains('is--open'));
   });
@@ -600,7 +827,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Horizontal trackpad flick switches colourways without blocking vertical page scroll to the footer!
   let hLast = 0;
   stage.addEventListener('wheel', (e) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3 && Math.abs(e.deltaX) > 22) {
@@ -613,13 +839,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, { passive: true });
 
-  /* ---------------- 8. Gentle Autoplay Until First Interaction ---------------- */
+  /* ---------------- 9. Gentle Autoplay Until First Interaction ---------------- */
   let auto = null;
   function startAuto() {
     if (reduce) return;
     auto = setInterval(() => {
-      if (!document.hidden) go(target + 1);
-    }, 5200);
+      if (!document.hidden && stageInView) go(target + 1);
+    }, 5400);
   }
   function stopAuto() {
     if (auto) {
@@ -628,7 +854,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  /* ---------------- 9. Unified 60fps Loop: Live 3D Watch + Hover Parallax + Weightless Bob ---------------- */
+  /* ---------------- 10. Visibility-Gated 60fps Loop ---------------- */
   const pxEls = [...document.querySelectorAll('.px')].map((el) => ({ el, d: +el.dataset.d || 6 }));
   let mx = 0;
   let my = 0;
@@ -639,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pointermove', (e) => {
       tx = (e.clientX / window.innerWidth) * 2 - 1;
       ty = (e.clientY / window.innerHeight) * 2 - 1;
-    });
+    }, { passive: true });
   }
   document.documentElement.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
 
@@ -651,8 +877,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function tickLoop(now) {
     requestAnimationFrame(tickLoop);
-    const delta = Math.min(clock.getDelta(), 0.05);
+    if (!stageInView || document.hidden) return;
 
+    const delta = Math.min(clock.getDelta(), 0.05);
     mx += (tx - mx) * 0.07;
     my += (ty - my) * 0.07;
 
@@ -672,35 +899,37 @@ document.addEventListener('DOMContentLoaded', () => {
     watchFloat.style.transform = `translate3d(${(mx * 8 * u).toFixed(2)}px, ${(bob * -7 * u).toFixed(2)}px, 0)`;
     shadowEl.style.scale = `${(1 + bob * 0.05).toFixed(3)} 1`;
 
-    // Real-time 3D watch parallax + stately ticking hands + exposed skeleton gears!
-    watchAnchor.rotation.x = 0.16 - my * 0.16;
-    watchAnchor.rotation.y = -0.30 + mx * 0.28 + Math.sin(t * 0.55) * 0.04;
-    keyLight.position.x = 7.2 + mx * 2.4;
-    keyLight.position.y = 6.8 - my * 1.8;
+    if (renderer && scene && camera && watchAnchor && watchInstance) {
+      watchAnchor.rotation.x = 0.16 - my * 0.16;
+      watchAnchor.rotation.y = -0.30 + mx * 0.28 + Math.sin(t * 0.55) * 0.04;
+      if (keyLight) {
+        keyLight.position.x = 7.2 + mx * 2.4;
+        keyLight.position.y = 6.8 - my * 1.8;
+      }
 
-    const dNow = new Date();
-    const sec = dNow.getSeconds() + Math.floor((dNow.getMilliseconds() / 1000) * 8) / 8;
-    const min = dNow.getMinutes() + sec / 60;
-    const hr = (dNow.getHours() % 12) + min / 60;
-    if (watchInstance.hands) {
-      watchInstance.hands.second.rotation.z = -(sec / 60) * Math.PI * 2;
-      watchInstance.hands.minute.rotation.z = -(min / 60) * Math.PI * 2;
-      watchInstance.hands.hour.rotation.z = -(hr / 12) * Math.PI * 2;
-    }
-    if (watchInstance.showcaseGears) {
-      if (watchInstance.showcaseGears.gear1) watchInstance.showcaseGears.gear1.rotation.z += delta * 0.22;
-      if (watchInstance.showcaseGears.gear2) watchInstance.showcaseGears.gear2.rotation.z -= delta * 0.24;
-      if (watchInstance.showcaseGears.gear3) watchInstance.showcaseGears.gear3.rotation.z += delta * 0.30;
-    }
-    if (watchInstance.minuteGears?.center) {
-      watchInstance.minuteGears.center.rotation.z += delta * 0.07;
-    }
+      const dNow = new Date();
+      const sec = dNow.getSeconds() + Math.floor((dNow.getMilliseconds() / 1000) * 8) / 8;
+      const min = dNow.getMinutes() + sec / 60;
+      const hr = (dNow.getHours() % 12) + min / 60;
+      if (watchInstance.hands) {
+        watchInstance.hands.second.rotation.z = -(sec / 60) * Math.PI * 2;
+        watchInstance.hands.minute.rotation.z = -(min / 60) * Math.PI * 2;
+        watchInstance.hands.hour.rotation.z = -(hr / 12) * Math.PI * 2;
+      }
+      if (watchInstance.daytona) {
+        const dt = watchInstance.daytona;
+        if (dt.barrelWheel) dt.barrelWheel.rotation.z += delta * 0.12;
+        if (dt.gearEastBrass) dt.gearEastBrass.rotation.z -= delta * 0.20;
+        if (dt.gearWestBrass) dt.gearWestBrass.rotation.z += delta * 0.22;
+        if (dt.gearCenterBrass) dt.gearCenterBrass.rotation.z += delta * 0.14;
+      }
 
-    renderer.render(scene, camera);
+      renderer.render(scene, camera);
+    }
   }
   requestAnimationFrame(tickLoop);
 
-  /* ---------------- 10. Signature WAAPI Entrance Timeline ---------------- */
+  /* ---------------- 11. Instant Non-Blocking Entrance Timeline ---------------- */
   function intro() {
     applyTheme(START, true);
     updateLinksAndMeta(START, false);
@@ -710,11 +939,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (reduce) {
       stage.classList.remove('pre');
       floatOn = false;
+      requestAnimationFrame(mountLive3DWatch);
       return;
     }
 
     const A = [];
-    const fade = (el, delay, dy = 14, dur = 760) => {
+    const fade = (el, delay, dy = 14, dur = 680) => {
       if (!el) return;
       A.push(
         el.animate(
@@ -728,7 +958,7 @@ document.addEventListener('DOMContentLoaded', () => {
       A.push(
         c.animate(
           [{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }],
-          { duration: 960, delay: 100 + k * 40, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }
+          { duration: 840, delay: 60 + k * 32, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }
         )
       );
     });
@@ -736,27 +966,27 @@ document.addEventListener('DOMContentLoaded', () => {
     A.push(
       $('watchWrap').animate(
         [
-          { opacity: 0, transform: 'translate(-50%,-50%) translateY(-14%) scale(.93) rotate(-4deg)' },
+          { opacity: 0, transform: 'translate(-50%,-50%) translateY(-12%) scale(.94) rotate(-3deg)' },
           { opacity: 1, offset: 0.35 },
-          { opacity: 1, transform: 'translate(-50%,-50%) translateY(1.2%) scale(1.005) rotate(.4deg)', offset: 0.72 },
+          { opacity: 1, transform: 'translate(-50%,-50%) translateY(1%) scale(1.004) rotate(.3deg)', offset: 0.72 },
           { opacity: 1, transform: 'translate(-50%,-50%)' }
         ],
-        { duration: 1400, delay: 320, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'backwards' }
+        { duration: 1180, delay: 180, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'backwards' }
       )
     );
     A.push(
       shadowEl.animate(
         [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.5,.6)' }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
-        { duration: 1200, delay: 460, easing: softOut, fill: 'backwards' }
+        { duration: 960, delay: 280, easing: softOut, fill: 'backwards' }
       )
     );
 
-    fade(document.querySelector('.acct'), 580);
-    fade(document.querySelector('.cat'), 640);
-    [...document.querySelectorAll('.row')].forEach((r, k) => fade(r, 720 + k * 80, 12));
-    fade(document.querySelector('.desc'), 920);
-    fade(document.querySelector('.ship'), 980);
-    [...document.querySelectorAll('.act')].forEach((r, k) => fade(r, 1020 + k * 65, 10));
+    fade(document.querySelector('.acct'), 340);
+    fade(document.querySelector('.cat'), 390);
+    [...document.querySelectorAll('.row')].forEach((r, k) => fade(r, 440 + k * 65, 12));
+    fade(document.querySelector('.desc'), 620);
+    fade(document.querySelector('.ship'), 680);
+    [...document.querySelectorAll('.act')].forEach((r, k) => fade(r, 720 + k * 55, 10));
 
     const onY = smallMQ.matches ? -17 : -31;
     [$('prev'), ...thumbs, $('next')].forEach((t, k) => {
@@ -765,7 +995,7 @@ document.addEventListener('DOMContentLoaded', () => {
       A.push(
         t.animate(
           [{ opacity: 0, transform: `${lift}scale(.55)` }, { opacity: 1, transform: `${lift}scale(1)` }],
-          { duration: 680, delay: 700 + k * 50, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }
+          { duration: 580, delay: 460 + k * 40, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }
         )
       );
     });
@@ -773,15 +1003,24 @@ document.addEventListener('DOMContentLoaded', () => {
     A.push(
       pill.animate(
         [{ opacity: 0, clipPath: 'inset(60% 0 0 0 round 999px)' }, { opacity: 1, clipPath: 'inset(0 0 0 0 round 999px)' }],
-        { duration: 680, delay: 900, easing: softOut, fill: 'backwards' }
+        { duration: 580, delay: 600, easing: softOut, fill: 'backwards' }
       )
     );
 
     stage.classList.remove('pre');
+
+    // Mount single Three.js watch right after first paint so page opens instantaneously!
+    requestAnimationFrame(() => {
+      setTimeout(mountLive3DWatch, 16);
+    });
+
     Promise.all(A.map((a) => a.finished)).then(() => {
       floatOn = true;
       ft0 = performance.now();
       startAuto();
+      if (window.location.hash === '#commission') {
+        scrollToCommission();
+      }
     });
   }
 
@@ -790,5 +1029,6 @@ document.addEventListener('DOMContentLoaded', () => {
     placePill(cur, false);
   });
 
-  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(intro);
+  // Start immediately without blocking on remote Google Fonts download
+  requestAnimationFrame(intro);
 });

@@ -643,6 +643,12 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       container.style.cursor = 'grab';
     }
 
+    // Drive Chapter 06 Originkit ScrollHighlight word-by-word progress smoothly (0.540 -> 0.596)
+    if (typeof window.__fluidicScrollHighlightSync === 'function') {
+      const shT = Math.min(Math.max((p - 0.540) / 0.056, 0), 1);
+      window.__fluidicScrollHighlightSync(shT);
+    }
+
     updateScrollTimeline(p);
   }
 
@@ -668,7 +674,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       { at: 0.376, rotX: 0.04, rotY:  Math.PI,            rotZ:  0.00, zoom: 7.40, posX: shift, posY: 0.00 },
       { at: 0.442, rotX: 0.27, rotY:  Math.PI * 2 - 0.54, rotZ:  0.00, zoom: 13.5, posX:  0.00, posY: 0.00 },
       { at: 0.506, rotX: 0.20, rotY:  Math.PI * 2 + 0.44, rotZ:  0.00, zoom: 7.00, posX: isWide ? 0.35 : 0, posY: 0.00 },
-      { at: 0.575, rotX: 0.08, rotY:  Math.PI * 2,        rotZ:  0.00, zoom: 8.50, posX:  0.00, posY: 0.00 },
+      { at: 0.575, rotX: 0.08, rotY:  Math.PI * 2 - 0.16, rotZ:  0.00, zoom: 8.30, posX: shift, posY: 0.00 },
       { at: 0.646, rotX: 0.14, rotY:  Math.PI * 2 + 0.26, rotZ:  0.00, zoom: 7.20, posX: shift, posY: 0.00 },
       { at: 0.714, rotX: 0.00, rotY:  Math.PI * 2 - Math.PI / 2, rotZ: 0.00, zoom: 7.60, posX: shift * 0.92, posY: 0.00 },
       { at: 0.800, rotX: 0.16, rotY:  Math.PI * 2 - 0.28, rotZ:  0.00, zoom: 8.50, posX:  0.00, posY: 0.00 }
@@ -952,9 +958,9 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     rotorAngle += rotorVelocity;
     watchInstance.rotor.rotation.z = rotorAngle;
 
-    // 4. Scroll-Driven 3D Choreography (Full 12-stage post-exploded progression)
-    const isHeartScene = scrollProgress >= 0.472 && scrollProgress < 0.542;
-    const isDarkVoid = scrollProgress >= 0.40 && scrollProgress < 0.58;
+    // 4. Scroll-Driven 3D Choreography (Synchronized single-pass Exploded -> Heart -> Re-Assembly)
+    const isHeartScene = scrollProgress >= 0.492 && scrollProgress < 0.532;
+    const isDarkVoid = scrollProgress >= 0.46 && scrollProgress < 0.58;
 
     // Toggle dark void theme classes on document.body
     document.body.classList.toggle('is--dark-void', isDarkVoid);
@@ -963,7 +969,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
     // Update Arc Angle / Degree ticker (30', 31', 32', 33') during Mechanical Heart scene
     if (isHeartScene) {
-      const pHeart = (scrollProgress - 0.42) / 0.06;
+      const pHeart = (scrollProgress - 0.492) / 0.04;
       const tickerEl = document.getElementById('heart-ticker-num');
       if (tickerEl) {
         const arcMin = Math.floor(30 + Math.min(Math.max(pHeart, 0), 1) * 3.9);
@@ -982,24 +988,24 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         targetPosY = camPose.posY || 0;
       }
 
-      if (scrollProgress >= 0.395 && scrollProgress < 0.485) {
-        const expT = Math.min(Math.max((scrollProgress - 0.395) / 0.07, 0), 1);
-        const expSmooth = expT * expT * (3 - 2 * expT);
-        explodedController.targetProgress = Math.max(expSmooth, manualExplode ? 1 : 0);
-      } else if (scrollProgress >= 0.76) {
+      // Strictly scope manualExplode to Interactive Studio (>= 0.76) so narrative never double-explodes!
+      if (scrollProgress >= 0.76) {
         explodedController.targetProgress = manualExplode ? 1 : 0;
       } else {
-        if (!manualExplode) explodedController.setExploded(false);
+        if (manualExplode) {
+          manualExplode = false;
+          explodedController.setExploded(false);
+        }
         explodedController.targetProgress = 0;
       }
 
       // Smooth atmospheric stardust fade during Mechanical Heart chapter
       if (particleMat) {
         let pOp = 0;
-        if (scrollProgress >= 0.46 && scrollProgress < 0.52) {
-          pOp = ((scrollProgress - 0.46) / 0.06) * 0.85;
-        } else if (scrollProgress >= 0.52 && scrollProgress < 0.62) {
-          pOp = 0.85 * (1 - (scrollProgress - 0.52) / 0.10);
+        if (scrollProgress >= 0.48 && scrollProgress < 0.51) {
+          pOp = ((scrollProgress - 0.48) / 0.03) * 0.85;
+        } else if (scrollProgress >= 0.51 && scrollProgress < 0.55) {
+          pOp = 0.85 * (1 - (scrollProgress - 0.51) / 0.04);
         }
         particleMat.opacity = pOp;
       }

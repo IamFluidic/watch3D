@@ -1833,22 +1833,40 @@ export function create3DWatch(edition) {
     leather: materials.strap.map
   });
 
-  function getCachedEditionTextures(ed) {
-    if (editionTextureCache.has(ed.id)) {
-      return editionTextureCache.get(ed.id);
+  function getCachedEditionTextures(ed, includeLeather = false) {
+    let bundle = editionTextureCache.get(ed.id);
+    if (!bundle) {
+      bundle = {
+        bezelMaps: createForgedCarbonBezelMaps(ed),
+        rehautMaps: createRehautMaps(ed),
+        chapter: createDaytonaChapterRingTexture(ed),
+        subHours: createDaytonaSubdialTexture('hours', ed),
+        subSeconds: createDaytonaSubdialTexture('seconds', ed),
+        subMinutes: createDaytonaSubdialTexture('minutes', ed),
+        leather: null,
+        casebackMaps: null,
+        rotorMaps: null
+      };
+      editionTextureCache.set(ed.id, bundle);
     }
-    const bundle = {
-      bezelMaps: createForgedCarbonBezelMaps(ed),
-      rehautMaps: createRehautMaps(ed),
-      chapter: createDaytonaChapterRingTexture(ed),
-      subHours: createDaytonaSubdialTexture('hours', ed),
-      subSeconds: createDaytonaSubdialTexture('seconds', ed),
-      subMinutes: createDaytonaSubdialTexture('minutes', ed),
-      leather: createLeatherTexture(ed)
-    };
-    editionTextureCache.set(ed.id, bundle);
+    if (includeLeather && !bundle.leather) {
+      bundle.leather = createLeatherTexture(ed);
+    }
     return bundle;
   }
+
+  // Seed initial edition cache so switching back to the starting finish is 0ms
+  editionTextureCache.set(edition.id, {
+    bezelMaps: carbonMaps,
+    rehautMaps: rehautMaps,
+    chapter: materials.chapterRing.map,
+    subHours: materials.subdialHours.map,
+    subSeconds: materials.subdialSeconds.map,
+    subMinutes: materials.subdialMinutes.map,
+    leather: materials.strap.map,
+    casebackMaps: exhibitionCbMaps,
+    rotorMaps: exhibitionRotorMaps
+  });
 
   function applyStrapMaterial(ed, strapType) {
     activeStrapType = strapType;
@@ -1928,9 +1946,11 @@ export function create3DWatch(edition) {
     tourbillon: barrelWheel,
     tourbillonSecondsHand: subdialSecondsObj.hand,
     rotor: layerRotor,
-    updateEdition(newEdition) {
+    updateEdition(newEdition, options = {}) {
+      const frontOnly = Boolean(options.frontOnly);
       activeEditionRef = newEdition;
-      const tex = getCachedEditionTextures(newEdition);
+      const needLeather = activeStrapType !== 'metal' && !frontOnly;
+      const tex = getCachedEditionTextures(newEdition, needLeather);
       const isMatte = Boolean(newEdition.isMatte);
 
       // 1. Monobloc Case, Chamfers, Crown & Pushers (True velvety matte ceramic vs brushed/polished steel!)
@@ -1985,28 +2005,32 @@ export function create3DWatch(edition) {
       // 4. Skeleton Bridges
       materials.skeletonBridge.color.setHex(newEdition.bridgeHex ?? 0x4E5562);
 
-      // 5. Exhibition Caseback Ring & Rotor
-      if (materials.caseback.map) materials.caseback.map.dispose();
-      if (materials.caseback.bumpMap) materials.caseback.bumpMap.dispose();
-      const nextCbMaps = createExhibitionCasebackRingMaps(newEdition, currentEngravingText);
-      materials.caseback.map = nextCbMaps.map;
-      materials.caseback.bumpMap = nextCbMaps.bumpMap;
-      materials.caseback.metalness = isMatte ? (newEdition.caseMetalness ?? 0.30) : (newEdition.caseMetalness ?? 0.96);
-      materials.caseback.roughness = isMatte ? (newEdition.caseRoughness ?? 0.74) : 0.24;
-      materials.caseback.envMapIntensity = isMatte ? 0.95 : 2.1;
-      materials.caseback.needsUpdate = true;
+      // 5. Exhibition Caseback Ring & Rotor (cached when unengraved; skipped in frontOnly showcases!)
+      if (!frontOnly) {
+        let nextCbMaps;
+        if (!currentEngravingText) {
+          if (!tex.casebackMaps) tex.casebackMaps = createExhibitionCasebackRingMaps(newEdition, '');
+          nextCbMaps = tex.casebackMaps;
+        } else {
+          nextCbMaps = createExhibitionCasebackRingMaps(newEdition, currentEngravingText);
+        }
+        materials.caseback.map = nextCbMaps.map;
+        materials.caseback.bumpMap = nextCbMaps.bumpMap;
+        materials.caseback.metalness = isMatte ? (newEdition.caseMetalness ?? 0.30) : (newEdition.caseMetalness ?? 0.96);
+        materials.caseback.roughness = isMatte ? (newEdition.caseRoughness ?? 0.74) : 0.24;
+        materials.caseback.envMapIntensity = isMatte ? 0.95 : 2.1;
+        materials.caseback.needsUpdate = true;
 
-      if (materials.rotor.map) materials.rotor.map.dispose();
-      if (materials.rotor.bumpMap) materials.rotor.bumpMap.dispose();
-      const nextRotorMaps = createExhibitionRotorFaceMaps(newEdition);
-      materials.rotor.map = nextRotorMaps.map;
-      materials.rotor.bumpMap = nextRotorMaps.bumpMap;
-      materials.rotor.needsUpdate = true;
+        if (!tex.rotorMaps) tex.rotorMaps = createExhibitionRotorFaceMaps(newEdition);
+        materials.rotor.map = tex.rotorMaps.map;
+        materials.rotor.bumpMap = tex.rotorMaps.bumpMap;
+        materials.rotor.needsUpdate = true;
+      }
 
       materials.hands.color.set(newEdition.handsColor);
       materials.lume.emissive.set(newEdition.lumeColor);
 
-      materials.strap.map = tex.leather;
+      if (tex.leather) materials.strap.map = tex.leather;
       applyStrapMaterial(newEdition, activeStrapType);
 
       if (materials.stitch) {

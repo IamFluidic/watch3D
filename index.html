@@ -49,8 +49,6 @@
         <nav class="watch-nav">
           <a href="#story-launch" class="watch-nav-link is--active" data-scroll-target="0.00">A3016 3D</a>
           <a href="./watches.html" class="watch-nav-link">Watches</a>
-          <a href="./explore.html" class="watch-nav-link">Explore</a>
-          <a href="./buy.html" class="watch-nav-link">Buy</a>
           <a href="./about.html" class="watch-nav-link">About</a>
           <a href="./news.html" class="watch-nav-link">News</a>
           <a href="./contact.html" class="watch-nav-link">Contact</a>
@@ -66,7 +64,7 @@
             <span class="lume-icon">☾</span>
             <span class="lume-label">Lume Mode</span>
           </button>
-          <a href="./buy.html" class="btn-swiss-primary">
+          <a href="./watches.html#commission" class="btn-swiss-primary">
             Buy • <span id="header-price">$2,950</span>
           </a>
         </div>
@@ -94,15 +92,67 @@
           <div class="sapheira-watch-glow" id="sapheira-watch-glow" aria-hidden="true"></div>
         </div>
 
-        <!-- HALO-Inspired Architectural 3D Stage Launch Backdrop & 3-Column Lower Anchor -->
+        <!-- HALO-Inspired Architectural 3D Stage Launch Frame (Sculpted 3D Metallic A3016 + Precision Compass + Flanking Editorial Pillars) -->
         <div class="halo-launch-backdrop" aria-hidden="true">
-          <div class="halo-arch-word">A3016</div>
+          <!-- Rotating Swiss Horological Precision Compass / Degree Reticle -->
+          <svg class="halo-precision-compass" viewBox="0 0 800 800" fill="none">
+            <circle cx="400" cy="400" r="356" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.18" />
+            <circle cx="400" cy="400" r="326" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 9" stroke-opacity="0.22" />
+            <circle cx="400" cy="400" r="248" stroke="#2563EB" stroke-width="0.9" stroke-opacity="0.18" />
+            <!-- Cardinal Precision Crosshairs -->
+            <line x1="400" y1="22" x2="400" y2="58" stroke="#2563EB" stroke-width="1.4" stroke-opacity="0.55" />
+            <line x1="400" y1="742" x2="400" y2="778" stroke="#2563EB" stroke-width="1.4" stroke-opacity="0.55" />
+            <line x1="22" y1="400" x2="58" y2="400" stroke="#2563EB" stroke-width="1.4" stroke-opacity="0.55" />
+            <line x1="742" y1="400" x2="778" y2="400" stroke="#2563EB" stroke-width="1.4" stroke-opacity="0.55" />
+            <!-- Subtle Diagonal Reference Axes -->
+            <line x1="146" y1="146" x2="170" y2="170" stroke="currentColor" stroke-width="1" stroke-opacity="0.26" />
+            <line x1="654" y1="146" x2="630" y2="170" stroke="currentColor" stroke-width="1" stroke-opacity="0.26" />
+            <line x1="146" y1="654" x2="170" y2="630" stroke="currentColor" stroke-width="1" stroke-opacity="0.26" />
+            <line x1="654" y1="654" x2="630" y2="630" stroke="currentColor" stroke-width="1" stroke-opacity="0.26" />
+          </svg>
+
+          <!-- Originkit Vector Wordmark WebGL Shader ("A3016" — Dotted Vector X-Ray + 3-Handle CAD Rig) -->
+          <div class="halo-vector-wordmark-host" id="halo-vector-wordmark" aria-label="A3016"></div>
         </div>
+
+        <!-- Top-Center Live Horological Telemetry Pill -->
+        <div class="halo-top-ribbon" aria-hidden="true">
+          <span class="halo-beat-dot"></span>
+          <span>SWISS-REGULATED CHRONOMETER</span>
+          <i></i>
+          <span>28,800 VPH · 4 HZ</span>
+          <i></i>
+          <span>40.0 MM MONOBLOC</span>
+        </div>
+
+        <!-- Left & Right Balanced Architectural Editorial Pillars -->
+        <div class="halo-flank-grid" aria-hidden="true">
+          <aside class="halo-flank-col halo-flank-left">
+            <div class="halo-flank-kicker">01 / MONOBLOC ARCHITECTURE</div>
+            <h2 class="halo-flank-title">Zero-Glare Matte Ceramic</h2>
+            <p class="halo-flank-copy">Sintered at 1,450 HV with 45° diamond-chamfered flanks and deeply carved royal-sapphire tachymeter numerals.</p>
+            <div class="halo-flank-stats">
+              <div><strong>10.8 mm</strong><span>Case Profile</span></div>
+              <div><strong>100 m</strong><span>10 ATM Seal</span></div>
+            </div>
+          </aside>
+
+          <aside class="halo-flank-col halo-flank-right">
+            <div class="halo-flank-kicker">02 / OPEN-WORKED CALIBRE</div>
+            <h2 class="halo-flank-title">Calibre 4130 Skeleton</h2>
+            <p class="halo-flank-copy">Exposed column-wheel chronograph bridges, tri-compax registers, and 22K gold oscillating exhibition rotor.</p>
+            <div class="halo-flank-stats">
+              <div><strong>72 hrs</strong><span>Power Reserve</span></div>
+              <div><strong>−2 / +2 s</strong><span>Daily Precision</span></div>
+            </div>
+          </aside>
+        </div>
+
         <div class="halo-launch-bar" aria-hidden="true">
           <div class="halo-bar-left">BUILT FOR PRECISION</div>
           <div class="halo-bar-center">
             <strong>Where Ceramic Meets Motion.</strong>
-            <span>Sculpted 40.0 mm Skeleton Chronometer.</span>
+            <span>Sculpted 40.0 mm Skeleton Chronometer · Scroll to Deconstruct</span>
           </div>
           <div class="halo-bar-right">
             <i></i>
@@ -388,11 +438,12 @@
             </div>
           </div>
 
-          <!-- CHAPTER 06: 72-HOUR COLUMN-WHEEL PRECISION -->
+          <!-- CHAPTER 06: 72-HOUR COLUMN-WHEEL PRECISION (Left-Flank Originkit ScrollHighlight) -->
           <div class="feature-stage-item feat--kinetic" id="feat-item-kinetic">
-            <div class="keynote-center-statement">
-              <h2 class="keynote-display-giant">72 hours of precision.</h2>
-              <p class="keynote-body" style="margin-inline:auto;text-align:center;">
+            <div class="keynote-story-panel keynote-scroll-highlight-panel">
+              <div class="keynote-kicker">06 / AUTOMATIC RESERVE</div>
+              <h2 class="keynote-headline sh-target" id="kinetic-sh-title">72 hours of precision.</h2>
+              <p class="keynote-body sh-target" id="kinetic-sh-body">
                 Self-winding bi-directional energy storage regulated across six thermal positions to hold within -2 / +2
                 seconds per day.
               </p>
@@ -506,9 +557,9 @@
               </div>
 
               <div style="margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;">
-                <a href="./buy.html" class="fluidic-btn fluidic-btn--gold"><span>Configure A3016</span></a>
-                <a href="./explore.html" class="fluidic-btn fluidic-btn--dark-outline"><span>Explore
-                    materials</span></a>
+                <a href="./watches.html#commission" class="fluidic-btn fluidic-btn--gold"><span>Configure &amp; Buy A3016</span></a>
+                <a href="./watches.html" class="fluidic-btn fluidic-btn--dark-outline"><span>View all
+                    colourways</span></a>
               </div>
             </div>
 

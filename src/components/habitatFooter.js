@@ -10,8 +10,8 @@ import './habitatFooter.css';
 const FOOTER_LETTERS = [
   { char: 'F', img: './images/watch-matte-black.jpg', label: 'A3016 3D', href: './index.html', tilt: '-3deg' },
   { char: 'L', img: './images/watch-rose-pink.jpg', label: 'Rose Pink', href: './watches.html', tilt: '2.5deg' },
-  { char: 'U', img: './images/movement-macro.jpg', label: 'Calibre 4130', href: './explore.html', tilt: '-2deg' },
-  { char: 'I', img: './images/watch-matte-blue.jpg', label: 'Matte Blue', href: './buy.html?model=a3016&finish=matte-blue', tilt: '3deg' },
+  { char: 'U', img: './images/movement-macro.jpg', label: 'Calibre 4130', href: './watches.html#commission', tilt: '-2deg' },
+  { char: 'I', img: './images/watch-matte-blue.jpg', label: 'Matte Blue', href: './watches.html?finish=matte-blue#commission', tilt: '3deg' },
   { char: 'D', img: './images/atelier-salon.jpg', label: 'Kathmandu Salon', href: './about.html', tilt: '-2.5deg' },
   { char: 'I', img: './images/watch-matte-olive.jpg', label: 'Matte Olive', href: './news.html', tilt: '2deg' },
   { char: 'C', img: './images/movement-macro.jpg', label: 'Concierge', href: './contact.html', tilt: '-2deg' }
@@ -27,8 +27,7 @@ export function mountHabitatFooter(targetEl) {
           <div class="fh-tagline">Crafted so precision and artistry could coexist</div>
           <nav class="fh-top-links" aria-label="Footer navigation">
             <a href="./watches.html">Watches</a>
-            <a href="./explore.html">Explore</a>
-            <a href="./buy.html">Buy</a>
+            <a href="./watches.html#commission">Commission</a>
             <a href="./about.html">About</a>
             <a href="./news.html">News</a>
             <a href="./contact.html">Contact</a>
@@ -52,10 +51,10 @@ export function mountHabitatFooter(targetEl) {
 
         <div class="fh-mid-bar">
           <div class="fh-mid-group">
-            <a href="./buy.html?model=a3016&finish=matte-black">Matte Black</a>
-            <a href="./buy.html?model=a3016&finish=rose-pink">Rose Pink</a>
-            <a href="./buy.html?model=a3016&finish=matte-blue">Matte Blue</a>
-            <a href="./buy.html?model=a3016&finish=matte-olive">Matte Olive</a>
+            <a href="./watches.html?finish=matte-black#commission">Matte Black</a>
+            <a href="./watches.html?finish=rose-pink#commission">Rose Pink</a>
+            <a href="./watches.html?finish=matte-blue#commission">Matte Blue</a>
+            <a href="./watches.html?finish=matte-olive#commission">Matte Olive</a>
           </div>
           <div class="fh-mid-group">
             <a href="./index.html">3D Studio</a>
@@ -67,7 +66,7 @@ export function mountHabitatFooter(targetEl) {
 
         <div class="fh-legal-bar">
           <div class="fh-legal-links">
-            <a href="./explore.html">Observatory Standard</a>
+            <a href="./watches.html#commission">Commission A3016</a>
             <a href="./contact.html#faq">5-Year Warranty</a>
             <a href="./about.html">The Maison</a>
             <a href="./contact.html">Private Viewing</a>

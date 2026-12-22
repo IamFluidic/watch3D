@@ -65,15 +65,16 @@ export class WatchExplodedController {
    * @param {number} scrollProgress - global scroll progress (0..1)
    */
   update(dt = 0.016, scrollProgress = -1) {
-    // ─── SCROLL-DRIVEN CHOREOGRAPHY (Story narrative chapters) ─────────────
-    // When scrolling through the story narrative (0.32 -> 0.58), scroll choreography takes full precedence!
-    if (scrollProgress >= 0.32 && scrollProgress <= 0.58) {
+    // ─── SCROLL-DRIVEN CHOREOGRAPHY (04 Exploded -> 05 Mechanical Heart -> 06 Single Re-Assembly) ─
+    // Synchronized exactly to the chapter windows: 0.405 -> 0.595
+    if (scrollProgress >= 0.405 && scrollProgress <= 0.595) {
       this.isExploded = false;
+      this.targetProgress = 0;
       return this.updateScrollChoreography(scrollProgress);
     }
 
-    // ─── MANUAL EXPLODE / ASSEMBLE (Interactive Studio Finale at 0.74+) ───
-    if (this.isExploded || this.progress > 0.001) {
+    // ─── MANUAL EXPLODE / ASSEMBLE (Strictly scoped to Interactive Studio Finale >= 0.76) ───
+    if (scrollProgress >= 0.76 && (this.isExploded || this.progress > 0.001)) {
       // Smooth luxury damping: slightly gentler on assembly so parts converge with stately grace
       const factor = this.isExploded ? 0.045 : 0.035;
       this.progress += (this.targetProgress - this.progress) * factor;
@@ -123,8 +124,9 @@ export class WatchExplodedController {
       return this.progress;
     }
 
-    // ─── DEFAULT ASSEMBLED REST STATE (Chapters outside explode & heart) ───
+    // ─── DEFAULT ASSEMBLED REST STATE (All chapters outside 0.405..0.595 and Studio manual explode) ─
     this.progress = 0;
+    this.targetProgress = 0;
     this.lastAssembledStage = 6;
     for (const key in this.layers) {
       const group = this.layers[key];
@@ -148,11 +150,11 @@ export class WatchExplodedController {
   }
 
   /**
-   * Orchestrates the 4 continuous phases:
-   * 1. 0.32 -> 0.38 : Horizontal Exploded Fan-out
-   * 2. 0.38 -> 0.44 : Exit to Left/Side Screen Edges (Non-gear components glide off-screen!)
-   * 3. 0.44 -> 0.48 : Isolated Mechanical Heart (Only gears & movement visible)
-   * 4. 0.48 -> 0.56 : Staggered Sequential Re-Assembly (Parts fly in one by one and dock into place!)
+   * Orchestrates the 4 continuous, single-pass phases aligned to narrative chapters:
+   * 1. 0.405 -> 0.460 : Horizontal Exploded Fan-out & Hold (04 EXPLODED peak at 0.442)
+   * 2. 0.460 -> 0.492 : Outer Components Glide Off-Screen Left (transition into Mechanical Heart)
+   * 3. 0.492 -> 0.532 : Isolated Mechanical Heart (05 MECHANICAL HEART peak at 0.506 — gears & movement only!)
+   * 4. 0.532 -> 0.595 : Single Staggered Sequential Re-Assembly (06 MOVEMENT — locks cleanly to progress = 0!)
    */
   updateScrollChoreography(scrollProgress) {
     const { sapphire, bezel, dial, gears, hands, movement, case: caseGroup, caseback, rotor } = this.layers;
@@ -166,9 +168,10 @@ export class WatchExplodedController {
     const baseCaseback = this.basePositions.caseback || { x: 0, y: 0, z: 0 };
     const baseRotor    = this.basePositions.rotor    || { x: 0, y: 0, z: -0.28 };
 
-    // PHASE 1: Exploded View Fan-out (0.32 -> 0.38)
-    if (scrollProgress >= 0.32 && scrollProgress < 0.38) {
-      const p = (scrollProgress - 0.32) / 0.06;
+    // PHASE 1: Exploded View Fan-out & Hold (0.405 -> 0.460)
+    if (scrollProgress >= 0.405 && scrollProgress < 0.460) {
+      const raw = Math.min(Math.max((scrollProgress - 0.405) / 0.037, 0), 1); // Full fan-out by 0.442, hold cleanly through 0.460
+      const p = raw * raw * (3 - 2 * raw);
       this.progress = p;
       this.lastAssembledStage = 0;
 
@@ -200,11 +203,12 @@ export class WatchExplodedController {
       return p;
     }
 
-    // PHASE 2: Exit to Left/Side Edges (0.38 -> 0.42)
+    // PHASE 2: Exit to Left/Side Edges (0.460 -> 0.492)
     // Non-gear components glide all the way off the left edge of the screen!
-    if (scrollProgress >= 0.38 && scrollProgress < 0.42) {
-      const pExit = (scrollProgress - 0.38) / 0.04;
+    if (scrollProgress >= 0.460 && scrollProgress < 0.492) {
+      const pExit = (scrollProgress - 0.460) / 0.032;
       const easeExit = pExit < 0.5 ? 2 * pExit * pExit : 1 - Math.pow(-2 * pExit + 2, 2) / 2;
+      this.progress = 0;
       this.lastAssembledStage = 0;
 
       // Gears & Movement: retract from exploded offsets to center resting calibre
@@ -289,9 +293,10 @@ export class WatchExplodedController {
       return 1 - easeExit;
     }
 
-    // PHASE 3: Isolated Mechanical Heart (0.42 -> 0.48)
-    // Pure calibre heartbeat in dark void — all other components remain safely off-screen
-    if (scrollProgress >= 0.42 && scrollProgress < 0.48) {
+    // PHASE 3: Isolated Mechanical Heart (0.492 -> 0.532)
+    // Pure calibre heartbeat — all other components remain safely off-screen
+    if (scrollProgress >= 0.492 && scrollProgress < 0.532) {
+      this.progress = 0;
       this.lastAssembledStage = 0;
 
       if (gears) {
@@ -320,10 +325,12 @@ export class WatchExplodedController {
       return 0;
     }
 
-    // PHASE 4: Staggered Sequential Re-Assembly (0.48 -> 0.58)
-    // Components arrive sequentially from off-screen in authentic horological order!
-    if (scrollProgress >= 0.48 && scrollProgress <= 0.58) {
-      const pAssemble = (scrollProgress - 0.48) / 0.10;
+    // PHASE 4: Single Staggered Sequential Re-Assembly (0.532 -> 0.595)
+    // Components arrive sequentially from off-screen in authentic horological order and lock cleanly home!
+    if (scrollProgress >= 0.532 && scrollProgress <= 0.595) {
+      this.progress = 0;
+      this.targetProgress = 0;
+      const pAssemble = (scrollProgress - 0.532) / 0.063;
 
       function getSubProgress(p, start, end) {
         if (p <= start) return 0;

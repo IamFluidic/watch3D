@@ -12,8 +12,6 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         watches: resolve(__dirname, 'watches.html'),
-        explore: resolve(__dirname, 'explore.html'),
-        buy: resolve(__dirname, 'buy.html'),
         about: resolve(__dirname, 'about.html'),
         news: resolve(__dirname, 'news.html'),
         contact: resolve(__dirname, 'contact.html')

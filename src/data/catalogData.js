@@ -10,8 +10,6 @@ export const FINISH_IMAGES = {
 export const SITE_NAV_ITEMS = [
   { key: 'home', label: 'Home', href: './index.html', fx: 'glow' },
   { key: 'watches', label: 'Watches', href: './watches.html', fx: 'spin' },
-  { key: 'explore', label: 'Explore', href: './explore.html', fx: 'drop' },
-  { key: 'buy', label: 'Buy', href: './buy.html', fx: 'pop' },
   { key: 'about', label: 'About', href: './about.html', fx: 'wave' },
   { key: 'news', label: 'News', href: './news.html', fx: 'pop' },
   { key: 'contact', label: 'Contact', href: './contact.html', fx: 'glow' }

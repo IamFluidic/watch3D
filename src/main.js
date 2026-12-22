@@ -10,6 +10,8 @@ import { soundEngine } from './components/soundEngine.js';
 import { attachLiquidNavbar } from './components/liquidNavbar.js';
 import { initGlyphBackground } from './components/glyphBackground.js';
 import { initTextPressure } from './components/textPressure.js';
+import { initVectorWordmark } from './components/vectorWordmark.js';
+import { initScrollHighlight } from './components/scrollHighlight.js';
 import { initRotaryMenu } from './components/rotaryMenu.js';
 import { mountHabitatFooter } from './components/habitatFooter.js';
 import confetti from 'canvas-confetti';
@@ -96,7 +98,47 @@ document.addEventListener('DOMContentLoaded', () => {
       glowColor: isDarkStage ? '#3b9eff' : editionGlow,
       shapeColor: isDarkStage ? '#ffffff' : '#475569'
     });
+    haloVectorWordmark?.setTheme({ dark: isDarkStage });
+    kineticScrollHighlight?.setTheme({ dark: isDarkStage });
   }
+
+  // 2B-3. Initialize Originkit ScrollHighlight Word-by-Word Scrub for Chapter 06 ("72 hours of precision.")
+  const kineticScrollHighlight = initScrollHighlight(
+    [document.getElementById('kinetic-sh-title'), document.getElementById('kinetic-sh-body')],
+    {
+      splitBy: 'words',
+      stagger: 0.1,
+      dimColor: 'rgba(15, 23, 42, 0.16)',
+      highlightColor: '#0A0F1D'
+    }
+  );
+  window.__fluidicScrollHighlightSync = (t) => {
+    kineticScrollHighlight?.setProgress(t);
+  };
+
+  // 2B-2. Initialize Originkit Vector Wordmark WebGL Shader ("A3016") Behind 3D Watch
+  const haloVectorWordmark = initVectorWordmark(document.getElementById('halo-vector-wordmark'), {
+    text: 'A3016',
+    fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
+    fontWeight: 800,
+    fontSize: 230,
+    letterSpacing: '0.03em',
+    textColor: '#0F172A',
+    shade: '#94A3B8',
+    accent: 'rgba(37, 99, 235, 0.55)',
+    reach: 290,
+    speed: 50,
+    damping: 60,
+    handles: {
+      size: 109,
+      spread: 27,
+      labels: true
+    },
+    isVisibleCheck: () => {
+      const op = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--launch-caption-opacity') || '0');
+      return op > 0.02;
+    }
+  });
 
   // 2C. Initialize Variable-Font TextPressure Effect on Cinematic Curtain Title ("FLUIDIC A3016")
   const heroPressure = initTextPressure(document.getElementById('hero-brand-pressure'), {
@@ -957,6 +999,7 @@ function initHeroParallax() {
   const astrolabe = document.querySelector('.astrolabe-svg');
   const brandText = document.getElementById('giant-bg-text-brand');
   const modelText = document.getElementById('giant-bg-text-model');
+  const halo3dWrap = document.getElementById('halo-arch-3d-wrap');
 
   window.addEventListener('mousemove', (e) => {
     const normX = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -970,6 +1013,10 @@ function initHeroParallax() {
     }
     if (astrolabe) {
       astrolabe.style.transform = `translate3d(${normX * 14}px, ${normY * 10}px, 0) rotateX(${-normY * 4}deg) rotateY(${normX * 4}deg)`;
+    }
+    if (halo3dWrap) {
+      // Opposite depth-plane 3D tilt behind the watch makes the extruded A3016 monolith feel genuinely physical!
+      halo3dWrap.style.transform = `translate3d(${(-normX * 14).toFixed(1)}px, ${(-normY * 10).toFixed(1)}px, -40px) rotateX(${(normY * 6.5).toFixed(2)}deg) rotateY(${(-normX * 8.5).toFixed(2)}deg)`;
     }
     if (brandText) {
       brandText.style.transform = `translate3d(${normX * 8}px, calc(-50% + ${normY * 6}px), 0)`;
