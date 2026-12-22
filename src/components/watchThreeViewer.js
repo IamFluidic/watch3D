@@ -330,7 +330,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   let pointerNormX = 0;
   let pointerNormY = 0;
 
-  container.style.cursor = 'grab';
+  container.style.cursor = 'default';
 
   // Double-click in free-orbit studio smoothly resets camera framing
   container.addEventListener('dblclick', () => {
@@ -346,6 +346,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   });
 
   container.addEventListener('mousedown', (e) => {
+    // Lock drag-rotation during narrative chapters; allow free 360° orbit only in Interactive Studio (>= 0.74)
+    if (scrollProgress < 0.74) return;
     isDragging = true;
     prevX = e.clientX;
     prevY = e.clientY;
@@ -363,7 +365,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       coastVelX = Math.max(-2.5, Math.min(2.5, dragVelX * 0.45));
     }
     isDragging = false;
-    container.style.cursor = 'grab';
+    container.style.cursor = scrollProgress >= 0.74 ? 'grab' : 'default';
   });
 
   window.addEventListener('mousemove', (e) => {
@@ -402,8 +404,9 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
   }, { passive: true });
 
-  // Touch Support
+  // Touch Support (free 360° orbit only in Interactive Studio >= 0.74)
   container.addEventListener('touchstart', (e) => {
+    if (scrollProgress < 0.74) return;
     if (e.touches.length === 1) {
       isDragging = true;
       prevX = e.touches[0].clientX;
@@ -587,6 +590,15 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
     hotspotsManager.setVisible(isCompleted && !isDossierInView);
     document.body.classList.toggle('is--free-rotate', isCompleted);
+
+    if (!isCompleted) {
+      isDragging = false;
+      coastVelX = 0;
+      coastVelY = 0;
+      container.style.cursor = 'default';
+    } else if (!isDragging) {
+      container.style.cursor = 'grab';
+    }
 
     updateScrollTimeline(p);
   }
