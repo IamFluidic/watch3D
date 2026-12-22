@@ -1587,7 +1587,7 @@ body.story-completed .vertical-timeline-tracker {
 }
 
 .story-step.step--launch {
-  min-height: 160vh;
+  min-height: 290vh;
   align-items: flex-start;
   justify-content: center;
 }
@@ -5980,10 +5980,18 @@ body.is--night-mode .studio-engrave-glass .tm-engrave-input {
   color: #ffffff !important;
 }
 
-/* Minimal Hairline Right-Edge Chapter Scrubber */
+/* Minimal Hairline Right-Edge Chapter Scrubber (Reveals smoothly once in 3D stage) */
 .vertical-timeline-tracker {
   right: 22px !important;
   gap: 10px !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.in-3d-stage .vertical-timeline-tracker {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .vertical-timeline-tracker .timeline-step {
@@ -6010,6 +6018,503 @@ body.is--night-mode .vertical-timeline-tracker .timeline-num {
 
 body.is--night-mode .vertical-timeline-tracker .timeline-label {
   color: #ffffff !important;
+}
+
+/* ============================================================================
+   ACT 0: UNIFIED 4K WRIST HERO + SEAMLESS MATCH-CUT HAND DISSOLVE (PINNED IN 3D STAGE)
+   ============================================================================ */
+.flagship-campaign-hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: #0a0f1d;
+  z-index: 8;
+  pointer-events: auto;
+}
+
+body.hero-handoff-done .flagship-campaign-hero {
+  pointer-events: none;
+}
+
+.fch-media-stage {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  z-index: 1;
+  opacity: var(--fch-video-opacity, 1);
+  filter: blur(var(--fch-video-blur, 0px));
+  transform: translate3d(var(--fch-video-tx, 0%), var(--fch-video-ty, 0%), 0) scale(calc(var(--fch-video-scale, 1) * 1.02));
+  will-change: transform, opacity, filter;
+}
+
+/* Feathered radial white-silver mist mask: washes over fingers & ivory cuff first so the watch visibly detaches off the wrist! */
+.fch-hand-dissolve {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: var(--fch-hand-veil, 0);
+  background: radial-gradient(
+    circle at 49.5% 47.5%,
+    rgba(244, 247, 251, 0) 0%,
+    rgba(244, 247, 251, 0) 17%,
+    rgba(240, 244, 249, 0.82) 31%,
+    rgba(232, 238, 246, 0.98) 46%,
+    #e4e9f1 68%,
+    #d8e0ea 100%
+  );
+}
+
+.fch-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 1.35s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.fch-slide.is--active {
+  opacity: 1;
+}
+
+.fch-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  display: block;
+  transform: scale(1.06);
+  transition: transform 7.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fch-slide.is--active img {
+  transform: scale(1.0);
+}
+
+.fch-hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fch-slide img {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Soft studio luminosity veil ensuring crisp dark ink readability on lower edges without darkening the photo */
+.fch-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(244, 247, 251, 0.42) 0%, rgba(244, 247, 251, 0) 24%, rgba(235, 240, 247, 0) 56%, rgba(226, 232, 241, 0.84) 100%),
+    linear-gradient(90deg, rgba(241, 245, 250, 0.58) 0%, rgba(241, 245, 250, 0) 36%, rgba(241, 245, 250, 0) 64%, rgba(236, 241, 248, 0.52) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Orven-Inspired Top Swiss Editorial Micro-Columns */
+.fch-top-meta {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translate3d(-50%, var(--fch-ui-y, 0px), 0);
+  opacity: var(--fch-ui-opacity, 1);
+  z-index: 24;
+  display: flex;
+  gap: clamp(32px, 7vw, 110px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.fch-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(10, 15, 29, 0.72);
+  line-height: 1.3;
+}
+
+/* Bottom Monumental Editorial Anchor Grid */
+.fch-bottom-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 24;
+  padding: 0 clamp(22px, 3.8vw, 48px) clamp(26px, 4.2vh, 46px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: clamp(24px, 4vw, 64px);
+  opacity: var(--fch-ui-opacity, 1);
+  transform: translate3d(0, var(--fch-ui-y, 0px), 0);
+  will-change: transform, opacity;
+}
+
+.fch-left-anchor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.fch-eyebrow {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.fch-display-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(3.6rem, 8.6vw, 7.6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #090e1a;
+  margin: 0;
+}
+
+.fch-display-title sup {
+  font-size: 0.24em;
+  vertical-align: super;
+  margin-left: 0.08em;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.fch-lead {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+  line-height: 1.55;
+  color: rgba(15, 23, 42, 0.78);
+  max-width: 44ch;
+}
+
+.fch-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Signature Sculptural Platinum/Sapphire Primary Pill CTA */
+.fch-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 8px 7px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0a0f1d;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.fch-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(37, 99, 235, 0.22);
+}
+
+.fch-btn-disc {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fch-btn-primary:hover .fch-btn-disc {
+  transform: translateY(2px);
+}
+
+.fch-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  color: #0a0f1d;
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.fch-btn-ghost:hover {
+  background: #ffffff;
+  border-color: #2563eb;
+  color: #2563eb;
+  transform: translateY(-2px);
+}
+
+/* Lower-Right Orven Manifesto & Reel Switcher */
+.fch-right-anchor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 24px;
+  text-align: left;
+}
+
+.fch-manifesto-block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 340px);
+  gap: 20px;
+  align-items: start;
+}
+
+.fch-info-tag {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.52);
+  padding-top: 2px;
+}
+
+.fch-manifesto {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.56;
+  color: rgba(15, 23, 42, 0.82);
+}
+
+.fch-reel-footer {
+  width: 100%;
+  max-width: 448px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+.fch-reel-tabs {
+  display: inline-flex;
+  gap: 14px;
+}
+
+.fch-reel-btn {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.44);
+  background: none;
+  border: 0;
+  padding: 0 0 4px;
+  cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.fch-reel-btn:hover,
+.fch-reel-btn.is--active {
+  color: #0a0f1d;
+  border-bottom-color: #2563eb;
+}
+
+.fch-video-toggle {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.56);
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 999px;
+  padding: 2px 10px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.fch-video-toggle:hover {
+  color: #0a0f1d;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #2563eb;
+}
+
+.fch-edition-stamp {
+  display: inline-flex;
+  gap: 14px;
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.62);
+}
+
+/* ============================================================================
+   HALO-INSPIRED ARCHITECTURAL 3D STAGE LAUNCH BACKDROP & 3-COLUMN BAR
+   ============================================================================ */
+.halo-launch-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--launch-caption-opacity, 1);
+}
+
+.sticky-3d-stage .canvas-3d-target {
+  z-index: 12 !important;
+  opacity: var(--watch-3d-opacity, 0);
+  will-change: opacity;
+}
+
+.halo-arch-word {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(7rem, 23vw, 22rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 18px 60px rgba(148, 163, 184, 0.26);
+  user-select: none;
+  transform: translateY(-4%);
+}
+
+body.is--night-mode .halo-arch-word {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.75);
+}
+
+.halo-launch-bar {
+  position: absolute;
+  left: clamp(24px, 5vw, 72px);
+  right: clamp(24px, 5vw, 72px);
+  bottom: clamp(24px, 4.5vh, 48px);
+  z-index: 18;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  opacity: var(--launch-caption-opacity, 1);
+  pointer-events: none;
+}
+
+.halo-bar-left {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.62);
+}
+
+.halo-bar-center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.halo-bar-center strong {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.02rem, 1.4vw, 1.24rem);
+  font-weight: 700;
+  color: #0a0f1d;
+}
+
+.halo-bar-center span {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.88rem;
+  color: rgba(15, 23, 42, 0.66);
+}
+
+.halo-bar-right {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(15, 23, 42, 0.62);
+}
+
+.halo-bar-right i {
+  display: block;
+  width: 1px;
+  height: 36px;
+  background: rgba(15, 23, 42, 0.24);
+}
+
+body.is--night-mode .halo-bar-left,
+body.is--night-mode .halo-bar-center span,
+body.is--night-mode .halo-bar-right {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+body.is--night-mode .halo-bar-center strong {
+  color: #ffffff;
+}
+
+body.is--night-mode .halo-bar-right i {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+@media (max-width: 900px) {
+  .fch-top-meta {
+    display: none;
+  }
+  .fch-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .fch-right-anchor {
+    align-items: flex-start;
+  }
+  .fch-manifesto-block {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .halo-launch-bar {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 10px;
+  }
+  .halo-bar-left,
+  .halo-bar-right {
+    display: none;
+  }
 }
 
 /* Alabaster Post-Scroll Home Dossier Polish */

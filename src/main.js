@@ -16,16 +16,16 @@ import confetti from 'canvas-confetti';
 
 // Exact choreography scroll progress coordinates for each narrative chapter
 const CHAPTER_PROGRESS_TARGETS = [
-  0.00,  // 00: WATCH (Launch)
-  0.185, // 01: FINISHES (Matte Ceramic Monobloc)
-  0.265, // 02: DIAL (Open-Worked Calibre 4130)
-  0.342, // 03: CASEBACK (Sapphire Exhibition & 22K Rotor)
-  0.405, // 04: EXPLODED (Deconstructed Calibre)
-  0.476, // 05: HEART (Mechanical Heart)
-  0.556, // 06: MOVEMENT (72-Hour Precision)
-  0.640, // 07: CONTOURS (Zero-Glare Contours)
-  0.716, // 08: PROFILE (10.8 mm Silhouette)
-  0.82   // 09: STUDIO (Interactive 3D Atelier)
+  0.088, // 00: WATCH (A3016 Hero Launch — right after wrist match-cut lift-off!)
+  0.238, // 01: FINISHES (Matte Ceramic Monobloc)
+  0.308, // 02: DIAL (Open-Worked Calibre 4130)
+  0.376, // 03: CASEBACK (Sapphire Exhibition & 22K Rotor)
+  0.442, // 04: EXPLODED (Deconstructed Calibre)
+  0.506, // 05: HEART (Mechanical Heart)
+  0.575, // 06: MOVEMENT (72-Hour Precision)
+  0.646, // 07: CONTOURS (Zero-Glare Contours)
+  0.714, // 08: PROFILE (10.8 mm Silhouette)
+  0.830  // 09: STUDIO (Interactive 3D Atelier)
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -121,6 +121,106 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2D. Initialize Right-Edge Horological Rotary Dial Navigation Menu & Interactive FLUIDIC Footer
   initRotaryMenu('home');
   mountHabitatFooter(document.getElementById('home-footer-slot'));
+
+  // 2E. Unified 4K Wrist Campaign Hero + Smooth Scroll Match-Frame Seeking & GPU Auto-Pause
+  const fchSlides = [...document.querySelectorAll('#fch-media-stage .fch-slide')];
+  const fchTabs = [...document.querySelectorAll('.fch-reel-btn')];
+  const fchStage = document.getElementById('fch-media-stage');
+  const heroVideo = document.getElementById('fch-hero-video');
+  const videoToggleBtn = document.getElementById('fch-video-toggle');
+  const prefersReducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let activeCampaignSlide = 0;
+  let userPausedVideo = prefersReducedMotion;
+  let lastVideoScrollP = 0;
+  let lastSeekStamp = 0;
+
+  function updateToggleButtonUI() {
+    if (!videoToggleBtn) return;
+    videoToggleBtn.textContent = userPausedVideo ? 'Play' : 'Pause';
+    videoToggleBtn.setAttribute('aria-pressed', userPausedVideo ? 'true' : 'false');
+    videoToggleBtn.setAttribute('aria-label', userPausedVideo ? 'Play campaign film' : 'Pause campaign film');
+    videoToggleBtn.style.display = activeCampaignSlide === 0 ? '' : 'none';
+  }
+
+  function syncHeroVideoAtProgress(p, delta) {
+    lastVideoScrollP = p;
+    if (!heroVideo) return;
+
+    // 1. Off-screen past match-cut (p >= 0.068) or viewing macro plinth slide -> pause completely (0% GPU decode overhead!)
+    if (p >= 0.068 || activeCampaignSlide !== 0 || document.hidden) {
+      if (!heroVideo.paused) heroVideo.pause();
+      return;
+    }
+
+    // 2. Resting at top hero (p < 0.004) -> normal fluid 4K looping campaign video
+    if (p < 0.004) {
+      if (!userPausedVideo) {
+        if (heroVideo.paused) {
+          const playPromise = heroVideo.play();
+          if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+        }
+      } else if (!heroVideo.paused) {
+        heroVideo.pause();
+      }
+      return;
+    }
+
+    // 3. During scroll match-cut (0.004 <= p < 0.068) -> smoothly ease video to its centered macro match frame (~5.45s)
+    //    so the watch on the wrist aligns directly underneath the lifting 3D watch!
+    if (!heroVideo.paused) heroVideo.pause();
+    const dur = Number.isFinite(heroVideo.duration) && heroVideo.duration > 1 ? heroVideo.duration : 6.0;
+    const matchTargetTime = Math.min(5.45, Math.max(0, dur - 0.18));
+    const curT = heroVideo.currentTime || 0;
+    const diff = matchTargetTime - curT;
+    const now = performance.now();
+    if (Math.abs(diff) > 0.04 && now - lastSeekStamp > 42 && heroVideo.readyState >= 2) {
+      const step = diff * Math.min(1, (delta || 0.016) * 14);
+      heroVideo.currentTime = Math.max(0, Math.min(dur - 0.05, curT + step));
+      lastSeekStamp = now;
+    }
+  }
+
+  window.__fluidicHeroVideoSync = syncHeroVideoAtProgress;
+
+  function setCampaignSlide(idx) {
+    if (!fchSlides.length) return;
+    activeCampaignSlide = (idx + fchSlides.length) % fchSlides.length;
+    fchSlides.forEach((sl, i) => sl.classList.toggle('is--active', i === activeCampaignSlide));
+    fchTabs.forEach((btn, i) => {
+      const on = i === activeCampaignSlide;
+      btn.classList.toggle('is--active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    updateToggleButtonUI();
+    syncHeroVideoAtProgress(lastVideoScrollP, 0.016);
+  }
+
+  fchTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-slide-target') || '0', 10);
+      setCampaignSlide(idx);
+    });
+  });
+
+  videoToggleBtn?.addEventListener('click', () => {
+    userPausedVideo = !userPausedVideo;
+    updateToggleButtonUI();
+    syncHeroVideoAtProgress(lastVideoScrollP, 0.016);
+  });
+
+  if (heroVideo) {
+    if (prefersReducedMotion) heroVideo.pause();
+    document.addEventListener('visibilitychange', () => syncHeroVideoAtProgress(lastVideoScrollP, 0.016));
+    updateToggleButtonUI();
+    syncHeroVideoAtProgress(0, 0.016);
+  }
+
+  // Clicking "Inspect in 3D" glides smoothly through the wrist-dissolve & 3D watch lift-off right into the A3016 hero frame!
+  document.getElementById('campaign-explore-3d-btn')?.addEventListener('click', () => {
+    if (viewer) {
+      viewer.scrollToProgress(0.088);
+    }
+  });
 
   // 3. Connect Sound Toggle (Synthesized 28,800 vph Swiss Lever Escapement)
   const navSoundBtn = document.getElementById('nav-sound-btn');
@@ -623,10 +723,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // 19. Synchronize UI visibility with story completion
   function handleScrollUI() {
     const narrativeEl = document.getElementById('scrolly-narrative');
+    const narrativeOffsetTop = narrativeEl ? narrativeEl.offsetTop : 0;
     const containerHeight = narrativeEl ? narrativeEl.offsetHeight : document.documentElement.scrollHeight;
     const maxScroll = Math.max(containerHeight - window.innerHeight, 1);
-    const scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-    const isCompleted = scrollProgress >= 0.74;
+    const scrollProgress = Math.min(Math.max((window.scrollY - narrativeOffsetTop) / maxScroll, 0), 1);
+    const isCompleted = scrollProgress >= 0.76;
     document.body.classList.toggle('story-completed', isCompleted);
   }
   window.addEventListener('scroll', handleScrollUI, { passive: true });

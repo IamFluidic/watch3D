@@ -73,11 +73,18 @@
       </div>
     </header>
 
+    <!-- Subtle Borderless Top-Left Brand Wordmark (Pinned cleanly across Hero & 3D Stage) -->
+    <a href="./index.html" class="home-brand-mark" aria-label="FLUIDIC Home">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1l3 5-3 5-3-5zM12 13l3 5-3 5-3-5zM1 12l5-3 5 3-5 3zM13 12l5-3 5 3-5 3z" />
+      </svg>
+      <span>FLUIDIC<sup>®</sup></span>
+    </a>
+
     <!-- ================= SCROLLYTELLING NARRATIVE CONTAINER ================= -->
     <div class="scrolly-narrative-container" id="scrolly-narrative">
-      <!-- STICKY 3D STAGE: Pinned across all story steps -->
+      <!-- STICKY 3D STAGE: Pinned across Act 0 (4K Wrist Match-Cut) and all 3D Chapters -->
       <div class="sticky-3d-stage" id="sticky-3d-stage">
-        <!-- Blueprint Reticle Circle & Clear FLUIDIC A3016 Background -->
         <!-- Astronomical Astrolabe Projection Reticle & Interactive Glyph Background -->
         <div class="blueprint-reticle-bg" id="blueprint-reticle-bg">
           <!-- Animate UI-Inspired Interactive Monospace Glyph Background Canvas -->
@@ -87,20 +94,103 @@
           <div class="sapheira-watch-glow" id="sapheira-watch-glow" aria-hidden="true"></div>
         </div>
 
-        <!-- Subtle Borderless Top-Left Brand Wordmark (No menu bar clutter) -->
-        <a href="./index.html" class="home-brand-mark" aria-label="FLUIDIC Home">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 1l3 5-3 5-3-5zM12 13l3 5-3 5-3-5zM1 12l5-3 5 3-5 3zM13 12l5-3 5 3-5 3z" />
-          </svg>
-          <span>FLUIDIC</span>
-        </a>
-
-        <!-- Whisper-Minimal Launch Horizon Caption (Fades out smoothly on scroll) -->
-        <div class="home-launch-caption" aria-hidden="true">
-          <span>A3016</span>
-          <i></i>
-          <span>Matte Ceramic Skeleton</span>
+        <!-- HALO-Inspired Architectural 3D Stage Launch Backdrop & 3-Column Lower Anchor -->
+        <div class="halo-launch-backdrop" aria-hidden="true">
+          <div class="halo-arch-word">A3016</div>
         </div>
+        <div class="halo-launch-bar" aria-hidden="true">
+          <div class="halo-bar-left">BUILT FOR PRECISION</div>
+          <div class="halo-bar-center">
+            <strong>Where Ceramic Meets Motion.</strong>
+            <span>Sculpted 40.0 mm Skeleton Chronometer.</span>
+          </div>
+          <div class="halo-bar-right">
+            <i></i>
+            <span>CALIBRE 4130 · 72H</span>
+          </div>
+        </div>
+
+        <!-- ACT 0: UNIFIED 4K WRIST CAMPAIGN HERO LAYER (Dissolves hand & cuff into white-silver as 3D watch lifts off!) -->
+        <section class="flagship-campaign-hero" id="flagship-campaign-hero" aria-label="FLUIDIC A3016 Campaign">
+          <!-- Live 4K Editorial Campaign Video + Radial Hand-Dissolve Mask -->
+          <div class="fch-media-stage" id="fch-media-stage" aria-hidden="true">
+            <figure class="fch-slide is--active" data-slide="0">
+              <video
+                id="fch-hero-video"
+                class="fch-hero-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                poster="./images/hero-campaign-editorial.jpg"
+              >
+                <source src="./videos/fluidic-hero-campaign.mp4" type="video/mp4" />
+              </video>
+            </figure>
+            <figure class="fch-slide" data-slide="1">
+              <img src="./images/hero-studio-plinth.jpg" alt="FLUIDIC A3016 resting on brushed silver aluminum and white marble architectural plinth" />
+            </figure>
+            <div class="fch-vignette"></div>
+            <div class="fch-hand-dissolve"></div>
+          </div>
+
+          <!-- Top Swiss Micro-Columns (Editorial Specifications — Zero Menu Clutter) -->
+          <div class="fch-top-meta">
+            <div class="fch-meta-col">
+              <span>Sintered Ceramic</span>
+              <span>Calibre 4130</span>
+              <span>1,450 HV Monobloc</span>
+            </div>
+            <div class="fch-meta-col">
+              <span>Swiss-Regulated</span>
+              <span>Zero-Glare Matte</span>
+            </div>
+          </div>
+
+          <!-- Bottom Monumental Editorial Anchor Grid -->
+          <div class="fch-bottom-grid">
+            <div class="fch-left-anchor">
+              <div class="fch-eyebrow">MEASURED PURITY · REF. A3016</div>
+              <h1 class="fch-display-title">FLUIDIC<sup>®</sup></h1>
+              <p class="fch-lead">
+                Open-worked horological clarity. Milled from solid matte ceramic for weightless balance, zero glare, and perpetual motion.
+              </p>
+              <div class="fch-cta-row">
+                <button type="button" class="fch-btn-primary" id="campaign-explore-3d-btn">
+                  <span>Inspect in 3D</span>
+                  <span class="fch-btn-disc" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                  </span>
+                </button>
+                <a href="./watches.html" class="fch-btn-ghost">
+                  <span>Colourways</span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="fch-right-anchor">
+              <div class="fch-manifesto-block">
+                <span class="fch-info-tag">Atelier Note</span>
+                <p class="fch-manifesto">
+                  Solid matte sintered ceramic meets open-worked 28,800 vph mechanical engineering. Every 45-degree bevel is diamond-chamfered and individually regulated across six positions over fifteen days.
+                </p>
+              </div>
+              <div class="fch-reel-footer">
+                <div class="fch-reel-tabs" role="tablist" aria-label="Campaign Reel">
+                  <button type="button" class="fch-reel-btn is--active" data-slide-target="0" role="tab" aria-selected="true">01 Campaign Film</button>
+                  <button type="button" class="fch-reel-btn" data-slide-target="1" role="tab" aria-selected="false">02 Macro Plinth</button>
+                  <button type="button" class="fch-video-toggle" id="fch-video-toggle" aria-label="Pause campaign film" aria-pressed="false">Pause</button>
+                </div>
+                <div class="fch-edition-stamp">
+                  <span>(Edition 01)</span>
+                  <span>(2026)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <!-- Cinematic Black Curtain + Hover-Only TextPressure Title -->
         <div class="cinematic-curtain" id="cinematic-curtain" aria-hidden="true">

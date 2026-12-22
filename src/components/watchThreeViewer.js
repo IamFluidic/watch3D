@@ -275,7 +275,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   // Initialize 3D Hotspot Manager
   // Hotspots are HIDDEN during scrollytelling; shown only in free-rotate finale
   const hotspotsManager = new WatchHotspotsManager(hotspotsContainerId, (pinData) => {
-    if (scrollProgress >= 0.74) {
+    if (scrollProgress >= 0.76) {
       // Only respond to pin clicks during free-rotate zone
       targetRotX = pinData.targetRotX;
       targetRotY = getShortestAngle(rotY, pinData.targetRotY);
@@ -291,19 +291,25 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   let isDragging = false;
   let prevX = 0;
   let prevY = 0;
-  let currentZoom = 9.8;
-  let targetZoom = 8.4;
-  let rotX = 0.24;
-  let rotY = -0.34;
-  let targetRotX = 0.24;
-  let targetRotY = -0.34;
-  let posX = 0;
-  let targetPosX = 0;
+  let currentZoom = 9.15;
+  let targetZoom = 9.15;
+  let rotX = 0.14;
+  let rotY = -0.18;
+  let rotZ = -0.21;
+  let targetRotX = 0.14;
+  let targetRotY = -0.18;
+  let targetRotZ = -0.21;
+  let posX = -0.04;
+  let posY = 0.08;
+  let targetPosX = -0.04;
+  let targetPosY = 0.08;
 
   // Second-order physical velocities (gives the 146g watch authentic weight, momentum & spring inertia!)
   let velRotX = 0;
   let velRotY = 0;
+  let velRotZ = 0;
   let velPosX = 0;
+  let velPosY = 0;
   let velZoom = 0;
   let dragVelX = 0;
   let dragVelY = 0;
@@ -334,7 +340,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
   // Double-click in free-orbit studio smoothly resets camera framing
   container.addEventListener('dblclick', () => {
-    if (scrollProgress >= 0.74) {
+    if (scrollProgress >= 0.76) {
       hasUserRotatedInFinale = true;
       activeCameraPreset = 'angle';
       targetRotX = 0.20;
@@ -346,8 +352,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   });
 
   container.addEventListener('mousedown', (e) => {
-    // Lock drag-rotation during narrative chapters; allow free 360° orbit only in Interactive Studio (>= 0.74)
-    if (scrollProgress < 0.74) return;
+    // Lock drag-rotation during narrative chapters; allow free 360° orbit only in Interactive Studio (>= 0.76)
+    if (scrollProgress < 0.76) return;
     isDragging = true;
     prevX = e.clientX;
     prevY = e.clientY;
@@ -365,7 +371,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       coastVelX = Math.max(-2.5, Math.min(2.5, dragVelX * 0.45));
     }
     isDragging = false;
-    container.style.cursor = scrollProgress >= 0.74 ? 'grab' : 'default';
+    container.style.cursor = scrollProgress >= 0.76 ? 'grab' : 'default';
   });
 
   window.addEventListener('mousemove', (e) => {
@@ -385,7 +391,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       dragVelY = dragVelY * 0.5 + (stepY * 60) * 0.5;
       dragVelX = dragVelX * 0.5 + (stepX * 60) * 0.5;
 
-      if (scrollProgress >= 0.74) {
+      if (scrollProgress >= 0.76) {
         hasUserRotatedInFinale = true;
         activeCameraPreset = null;
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
@@ -398,15 +404,15 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
   // Wheel zoom in completed studio
   container.addEventListener('wheel', (e) => {
-    if (scrollProgress >= 0.74) {
+    if (scrollProgress >= 0.76) {
       hasUserRotatedInFinale = true;
       targetZoom = Math.min(Math.max(targetZoom + e.deltaY * 0.004, 5.0), 15);
     }
   }, { passive: true });
 
-  // Touch Support (free 360° orbit only in Interactive Studio >= 0.74)
+  // Touch Support (free 360° orbit only in Interactive Studio >= 0.76)
   container.addEventListener('touchstart', (e) => {
-    if (scrollProgress < 0.74) return;
+    if (scrollProgress < 0.76) return;
     if (e.touches.length === 1) {
       isDragging = true;
       prevX = e.touches[0].clientX;
@@ -422,7 +428,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       targetRotY += dx * 0.008;
       targetRotX += dy * 0.008;
 
-      if (scrollProgress >= 0.74) {
+      if (scrollProgress >= 0.76) {
         hasUserRotatedInFinale = true;
         activeCameraPreset = null;
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
@@ -444,21 +450,28 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   let rawScrollProgress = 0;
 
   function sampleRawScroll() {
+    const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
     const containerHeight = narrativeContainer ? narrativeContainer.offsetHeight : document.documentElement.scrollHeight;
     const maxScroll = Math.max(containerHeight - window.innerHeight, 1);
-    rawScrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    const localScrollY = window.scrollY - narrativeOffsetTop;
+    rawScrollProgress = Math.min(Math.max(localScrollY / maxScroll, 0), 1);
   }
 
   function applyScrollChoreography(p) {
-    const isLaunch = p < 0.04;
-    const isTitlePhase = p >= 0.04 && p < 0.12;
-    const isIdentity = p >= 0.12 && p < 0.24;
-    const isDial = p >= 0.24 && p < 0.36;
-    const isMovement = p >= 0.36 && p < 0.48;
-    const isExploded = p >= 0.32 && p < 0.44;
-    const isEngine = p >= 0.44 && p < 0.58;
-    const isBracelet = p >= 0.58 && p < 0.74;
-    const isCompleted = p >= 0.74;
+    const smoothstep = (edge0, edge1, x) => {
+      const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    const isLaunch = p < 0.115;
+    const isTitlePhase = p >= 0.115 && p < 0.205;
+    const isIdentity = p >= 0.205 && p < 0.285;
+    const isDial = p >= 0.285 && p < 0.355;
+    const isMovement = p >= 0.355 && p < 0.425;
+    const isExploded = p >= 0.395 && p < 0.485;
+    const isEngine = p >= 0.485 && p < 0.615;
+    const isBracelet = p >= 0.615 && p < 0.76;
+    const isCompleted = p >= 0.76;
 
     document.getElementById('story-launch')?.classList.toggle('is--active', isLaunch);
     document.getElementById('story-title')?.classList.toggle('is--active', isTitlePhase);
@@ -471,7 +484,6 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.getElementById('story-studio')?.classList.toggle('is--active', isCompleted);
 
     // Unified White-Silver Platinum studio stage across entire 3D scrollytelling
-    // (Flips to midnight obsidian ONLY when user activates Super-LumiNova Lume Mode!)
     const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
     const narrativeBottom = narrativeOffsetTop + (narrativeContainer ? narrativeContainer.offsetHeight : 0);
     const isDossierInView = window.scrollY + window.innerHeight >= narrativeBottom - 40;
@@ -479,6 +491,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.body.classList.toggle('is--hero-obsidian', false);
     document.body.classList.toggle('is--studio-obsidian', false);
     document.body.classList.toggle('dossier-revealed', isDossierInView);
+    document.body.classList.toggle('hero-handoff-done', p >= 0.020);
+    document.body.classList.toggle('in-3d-stage', p >= 0.055 && !isDossierInView);
     document.body.classList.toggle('step-identity-active', isIdentity);
     document.body.classList.toggle('step-dial-active', isDial);
     document.body.classList.toggle('step-movement-active', isMovement);
@@ -487,33 +501,65 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.body.classList.toggle('step-bracelet-active', isBracelet);
     document.body.classList.toggle('story-completed', isCompleted);
 
-    if (p < 0.70) {
+    if (p < 0.72) {
       hasUserRotatedInFinale = false;
       activeCameraPreset = null;
     }
 
     const s = document.documentElement.style;
 
-    // Launch horizon caption fades out smoothly as soon as scroll starts
-    const launchCaptionOp = Math.max(0, 1 - p / 0.035);
+    // ─── ACT 0 -> ACT 1: SEAMLESS MATCH-CUT WRIST DISSOLVE & 3D WATCH LIFT-OFF ───
+    // 1. Editorial text dissolves cleanly upward (0.000 -> 0.022)
+    const uiFade = 1 - smoothstep(0.000, 0.022, p);
+    const uiShiftY = (1 - uiFade) * -28;
+
+    // 2. Feathered radial white-silver hand-dissolve washes over fingers & ivory cuff (0.020 -> 0.056)
+    const handVeil = smoothstep(0.020, 0.056, p);
+
+    // 3. 4K video wrist recedes slightly and dissolves into pure white-silver light (0.032 -> 0.064)
+    const vidFadeOut = smoothstep(0.032, 0.064, p);
+    const vidOpacity = 1 - vidFadeOut;
+    const vidBlur = smoothstep(0.024, 0.064, p) * 14;
+    const vidScale = 1.0 - smoothstep(0.024, 0.064, p) * 0.065;
+    const vidTx = -smoothstep(0.024, 0.064, p) * 2.2;
+    const vidTy = smoothstep(0.024, 0.064, p) * 2.4;
+
+    // 4. Live 3D Watch cross-fades IN directly over the wrist watch (0.022 -> 0.050) & stays opaque
+    const watch3dOp = smoothstep(0.022, 0.050, p);
+
+    // 5. HALO Architectural "A3016" Backdrop & 3-Column Lower Bar fade IN once watch lifts off (0.052 -> 0.074),
+    //    hold cleanly at 1.00 across 0.074 -> 0.106, then dissolve cleanly as curtain enters (0.106 -> 0.128)
+    const haloIn = smoothstep(0.052, 0.074, p);
+    const haloOut = 1 - smoothstep(0.106, 0.128, p);
+    const launchCaptionOp = haloIn * haloOut;
+
+    s.setProperty('--fch-ui-opacity', uiFade.toFixed(3));
+    s.setProperty('--fch-ui-y', `${uiShiftY.toFixed(1)}px`);
+    s.setProperty('--fch-hand-veil', handVeil.toFixed(3));
+    s.setProperty('--fch-video-opacity', vidOpacity.toFixed(3));
+    s.setProperty('--fch-video-blur', `${vidBlur.toFixed(1)}px`);
+    s.setProperty('--fch-video-scale', vidScale.toFixed(4));
+    s.setProperty('--fch-video-tx', `${vidTx.toFixed(2)}%`);
+    s.setProperty('--fch-video-ty', `${vidTy.toFixed(2)}%`);
+    s.setProperty('--watch-3d-opacity', watch3dOp.toFixed(3));
     s.setProperty('--launch-caption-opacity', launchCaptionOp.toFixed(3));
 
     // Living chapter studio softbox highlight & horizontal drift (follows watch smoothly!)
     let auraColor = isNightMode ? 'rgba(37, 99, 235, 0.34)' : 'rgba(148, 163, 184, 0.24)';
     let auraX = '50%';
-    if (p >= 0.08 && p < 0.24) {
+    if (p >= 0.19 && p < 0.34) {
       auraColor = isNightMode ? 'rgba(41, 151, 255, 0.28)' : 'rgba(59, 130, 246, 0.14)';
       auraX = '64%';
-    } else if (p >= 0.24 && p < 0.34) {
-      auraColor = isNightMode ? 'rgba(197, 166, 105, 0.26)' : 'rgba(197, 166, 105, 0.18)'; // Warm 22K gold reflection for exhibition back
+    } else if (p >= 0.34 && p < 0.42) {
+      auraColor = isNightMode ? 'rgba(197, 166, 105, 0.26)' : 'rgba(197, 166, 105, 0.18)';
       auraX = '64%';
-    } else if (p >= 0.34 && p < 0.56) {
-      auraColor = isNightMode ? 'rgba(79, 70, 229, 0.30)' : 'rgba(99, 102, 241, 0.13)';   // Cool studio silver-indigo for exploded & heart
+    } else if (p >= 0.42 && p < 0.60) {
+      auraColor = isNightMode ? 'rgba(79, 70, 229, 0.30)' : 'rgba(99, 102, 241, 0.13)';
       auraX = '50%';
-    } else if (p >= 0.56 && p < 0.74) {
+    } else if (p >= 0.60 && p < 0.76) {
       auraColor = isNightMode ? 'rgba(96, 165, 250, 0.26)' : 'rgba(148, 163, 184, 0.22)';
       auraX = '65%';
-    } else if (p >= 0.74) {
+    } else if (p >= 0.76) {
       auraColor = isNightMode ? 'rgba(37, 99, 235, 0.32)' : 'rgba(59, 130, 246, 0.14)';
       auraX = '50%';
     }
@@ -524,21 +570,19 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     let curtainX = 100;
     let isCurtainActive = false;
 
-    if (p < 0.035) {
+    if (p < 0.112) {
       curtainX = 100;
-    } else if (p >= 0.035 && p < 0.072) {
-      const t = (p - 0.035) / 0.037;
-      const ease = t * t * (3 - 2 * t);
+    } else if (p >= 0.112 && p < 0.145) {
+      const ease = smoothstep(0.112, 0.145, p);
       curtainX = (1 - ease) * 100;
       isCurtainActive = ease > 0.12;
-    } else if (p >= 0.072 && p < 0.122) {
+    } else if (p >= 0.145 && p < 0.182) {
       curtainX = 0;
       isCurtainActive = true;
-    } else if (p >= 0.122 && p < 0.158) {
-      const t = (p - 0.122) / 0.036;
-      const ease = t * t * (3 - 2 * t);
+    } else if (p >= 0.182 && p < 0.212) {
+      const ease = smoothstep(0.182, 0.212, p);
       curtainX = -ease * 100;
-      isCurtainActive = t < 0.88;
+      isCurtainActive = ease < 0.88;
     } else {
       curtainX = -100;
     }
@@ -551,28 +595,26 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       if (progress < enterStart) {
         return { y: 12, opacity: 0, blur: 8 };
       } else if (progress >= enterStart && progress < enterEnd) {
-        const t = (progress - enterStart) / (enterEnd - enterStart);
-        const ease = t * t * (3 - 2 * t);
+        const ease = smoothstep(enterStart, enterEnd, progress);
         return { y: (1 - ease) * 12, opacity: ease, blur: (1 - ease) * 8 };
       } else if (progress >= enterEnd && progress < exitStart) {
         return { y: 0, opacity: 1, blur: 0 };
       } else if (progress >= exitStart && progress < exitEnd) {
-        const t = (progress - exitStart) / (exitEnd - exitStart);
-        const ease = t * t * (3 - 2 * t);
+        const ease = smoothstep(exitStart, exitEnd, progress);
         return { y: -ease * 12, opacity: Math.max(1 - ease, 0), blur: ease * 8 };
       } else {
         return { y: -12, opacity: 0, blur: 8 };
       }
     }
 
-    const feat1        = calcFeatureMotion(p, 0.135, 0.165, 0.205, 0.232);
-    const feat2        = calcFeatureMotion(p, 0.220, 0.248, 0.285, 0.312);
-    const feat3        = calcFeatureMotion(p, 0.300, 0.326, 0.358, 0.382);
-    const feat4        = calcFeatureMotion(p, 0.372, 0.392, 0.422, 0.442);
-    const featHeart    = calcFeatureMotion(p, 0.436, 0.460, 0.495, 0.518);
-    const featKinetic  = calcFeatureMotion(p, 0.512, 0.538, 0.578, 0.602);
-    const featContours = calcFeatureMotion(p, 0.596, 0.622, 0.660, 0.684);
-    const featSlim     = calcFeatureMotion(p, 0.678, 0.702, 0.734, 0.755);
+    const feat1        = calcFeatureMotion(p, 0.198, 0.222, 0.256, 0.278);
+    const feat2        = calcFeatureMotion(p, 0.270, 0.294, 0.326, 0.348);
+    const feat3        = calcFeatureMotion(p, 0.340, 0.362, 0.394, 0.415);
+    const feat4        = calcFeatureMotion(p, 0.408, 0.428, 0.458, 0.478);
+    const featHeart    = calcFeatureMotion(p, 0.472, 0.494, 0.522, 0.542);
+    const featKinetic  = calcFeatureMotion(p, 0.536, 0.560, 0.594, 0.614);
+    const featContours = calcFeatureMotion(p, 0.608, 0.630, 0.664, 0.684);
+    const featSlim     = calcFeatureMotion(p, 0.678, 0.698, 0.728, 0.748);
 
     const setFeat = (prefix, m) => {
       s.setProperty(`--${prefix}-y`, `${m.y.toFixed(2)}vh`);
@@ -609,22 +651,27 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   scrollProgress = rawScrollProgress;
   applyScrollChoreography(scrollProgress);
 
-  // Continuous C1 Hermite Smoothstep Camera Keyframe Spline (Zero Jumps, Zero Corner Kinks!)
+  // Continuous C1 Hermite Smoothstep Camera Keyframe Spline (Wrist Match-Cut -> Floating A3016 -> All 3D Chapters!)
   function sampleCinemaCamera(p) {
     const isWide = window.innerWidth > 900;
     const shift = isWide ? 1.48 : 0;
     const keys = [
-      { at: 0.00, rotX: 0.24, rotY: -0.34,               zoom: 8.3,  posX: 0 },
-      { at: 0.07, rotX: 0.24, rotY: -0.34,               zoom: 8.3,  posX: 0 },
-      { at: 0.17, rotX: 0.20, rotY: -0.74,               zoom: 8.7,  posX: shift },
-      { at: 0.25, rotX: 0.03, rotY:  0.04,               zoom: 6.8,  posX: shift },
-      { at: 0.33, rotX: 0.04, rotY:  Math.PI,            zoom: 7.4,  posX: shift },
-      { at: 0.41, rotX: 0.27, rotY:  Math.PI * 2 - 0.54, zoom: 13.5, posX: 0 },
-      { at: 0.49, rotX: 0.20, rotY:  Math.PI * 2 + 0.44, zoom: 7.0,  posX: isWide ? 0.35 : 0 },
-      { at: 0.58, rotX: 0.08, rotY:  Math.PI * 2,        zoom: 8.5,  posX: 0 },
-      { at: 0.65, rotX: 0.14, rotY:  Math.PI * 2 + 0.26, zoom: 7.2,  posX: shift },
-      { at: 0.72, rotX: 0.00, rotY:  Math.PI * 2 - Math.PI / 2, zoom: 7.6, posX: shift * 0.92 },
-      { at: 0.80, rotX: 0.16, rotY:  Math.PI * 2 - 0.28, zoom: 8.5,  posX: 0 }
+      // Match-cut pose aligned to the 4K wrist video's centered macro watch frame (~00:05.5s)
+      { at: 0.000, rotX: 0.14, rotY: -0.18,               rotZ: -0.21, zoom: 9.15, posX: -0.04, posY: 0.08 },
+      { at: 0.028, rotX: 0.14, rotY: -0.18,               rotZ: -0.21, zoom: 9.10, posX: -0.03, posY: 0.07 },
+      // Lift-off off the dissolving wrist & level upright into the iconic A3016 floating pose!
+      { at: 0.068, rotX: 0.24, rotY: -0.34,               rotZ:  0.00, zoom: 8.30, posX:  0.00, posY: 0.00 },
+      { at: 0.112, rotX: 0.24, rotY: -0.34,               rotZ:  0.00, zoom: 8.30, posX:  0.00, posY: 0.00 },
+      // 3D Engineering Chapters
+      { at: 0.238, rotX: 0.20, rotY: -0.74,               rotZ:  0.00, zoom: 8.70, posX: shift, posY: 0.00 },
+      { at: 0.308, rotX: 0.03, rotY:  0.04,               rotZ:  0.00, zoom: 6.80, posX: shift, posY: 0.00 },
+      { at: 0.376, rotX: 0.04, rotY:  Math.PI,            rotZ:  0.00, zoom: 7.40, posX: shift, posY: 0.00 },
+      { at: 0.442, rotX: 0.27, rotY:  Math.PI * 2 - 0.54, rotZ:  0.00, zoom: 13.5, posX:  0.00, posY: 0.00 },
+      { at: 0.506, rotX: 0.20, rotY:  Math.PI * 2 + 0.44, rotZ:  0.00, zoom: 7.00, posX: isWide ? 0.35 : 0, posY: 0.00 },
+      { at: 0.575, rotX: 0.08, rotY:  Math.PI * 2,        rotZ:  0.00, zoom: 8.50, posX:  0.00, posY: 0.00 },
+      { at: 0.646, rotX: 0.14, rotY:  Math.PI * 2 + 0.26, rotZ:  0.00, zoom: 7.20, posX: shift, posY: 0.00 },
+      { at: 0.714, rotX: 0.00, rotY:  Math.PI * 2 - Math.PI / 2, rotZ: 0.00, zoom: 7.60, posX: shift * 0.92, posY: 0.00 },
+      { at: 0.800, rotX: 0.16, rotY:  Math.PI * 2 - 0.28, rotZ:  0.00, zoom: 8.50, posX:  0.00, posY: 0.00 }
     ];
 
     if (p <= keys[0].at) return keys[0];
@@ -640,8 +687,10 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         return {
           rotX: k0.rotX + (k1.rotX - k0.rotX) * s,
           rotY: k0.rotY + (k1.rotY - k0.rotY) * s,
+          rotZ: k0.rotZ + (k1.rotZ - k0.rotZ) * s,
           zoom: k0.zoom + (k1.zoom - k0.zoom) * s,
-          posX: k0.posX + (k1.posX - k0.posX) * s
+          posX: k0.posX + (k1.posX - k0.posX) * s,
+          posY: k0.posY + (k1.posY - k0.posY) * s
         };
       }
     }
@@ -904,7 +953,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     watchInstance.rotor.rotation.z = rotorAngle;
 
     // 4. Scroll-Driven 3D Choreography (Full 12-stage post-exploded progression)
-    const isHeartScene = scrollProgress >= 0.42 && scrollProgress < 0.48;
+    const isHeartScene = scrollProgress >= 0.472 && scrollProgress < 0.542;
     const isDarkVoid = scrollProgress >= 0.40 && scrollProgress < 0.58;
 
     // Toggle dark void theme classes on document.body
@@ -923,19 +972,21 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
 
     if (!isDragging) {
-      if (scrollProgress < 0.74 || !hasUserRotatedInFinale) {
+      if (scrollProgress < 0.76 || !hasUserRotatedInFinale) {
         const camPose = sampleCinemaCamera(scrollProgress);
         targetRotX = camPose.rotX;
-        targetRotY = camPose.rotY + (scrollProgress >= 0.78 ? Math.sin(realNow * 0.0007) * 0.06 : 0);
+        targetRotY = camPose.rotY + (scrollProgress >= 0.79 ? Math.sin(realNow * 0.0007) * 0.06 : 0);
+        targetRotZ = camPose.rotZ || 0;
         targetZoom = camPose.zoom;
         targetPosX = camPose.posX;
+        targetPosY = camPose.posY || 0;
       }
 
-      if (scrollProgress >= 0.33 && scrollProgress < 0.43) {
-        const expT = Math.min(Math.max((scrollProgress - 0.33) / 0.08, 0), 1);
+      if (scrollProgress >= 0.395 && scrollProgress < 0.485) {
+        const expT = Math.min(Math.max((scrollProgress - 0.395) / 0.07, 0), 1);
         const expSmooth = expT * expT * (3 - 2 * expT);
         explodedController.targetProgress = Math.max(expSmooth, manualExplode ? 1 : 0);
-      } else if (scrollProgress >= 0.74) {
+      } else if (scrollProgress >= 0.76) {
         explodedController.targetProgress = manualExplode ? 1 : 0;
       } else {
         if (!manualExplode) explodedController.setExploded(false);
@@ -945,13 +996,18 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       // Smooth atmospheric stardust fade during Mechanical Heart chapter
       if (particleMat) {
         let pOp = 0;
-        if (scrollProgress >= 0.40 && scrollProgress < 0.48) {
-          pOp = ((scrollProgress - 0.40) / 0.08) * 0.85;
-        } else if (scrollProgress >= 0.48 && scrollProgress < 0.60) {
-          pOp = 0.85 * (1 - (scrollProgress - 0.48) / 0.12);
+        if (scrollProgress >= 0.46 && scrollProgress < 0.52) {
+          pOp = ((scrollProgress - 0.46) / 0.06) * 0.85;
+        } else if (scrollProgress >= 0.52 && scrollProgress < 0.62) {
+          pOp = 0.85 * (1 - (scrollProgress - 0.52) / 0.10);
         }
         particleMat.opacity = pOp;
       }
+    }
+
+    // Notify hero video match-frame sync hook smoothly on every frame
+    if (typeof window.__fluidicHeroVideoSync === 'function') {
+      window.__fluidicHeroVideoSync(scrollProgress, delta);
     }
 
     // Animate Celestial Stardust Particles
@@ -985,33 +1041,41 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       coastVelX *= coastDecay;
     }
 
-    // Responsive 3D tilt parallax when moving mouse across the watch (makes depth & shadows immediately tangible!)
-    const hoverTiltX = isDragging ? 0 : -pointerNormY * 0.13;
-    const hoverTiltY = isDragging ? 0 : pointerNormX * 0.18;
-    const floatBreathY = Math.sin(realNow * 0.0014) * 0.045; // Subtle weightless micro-suspension
+    // Responsive 3D tilt parallax (damped down while still locked onto wrist at p < 0.05 so match-cut aligns pixel-perfect!)
+    const freeHoverFactor = Math.min(Math.max((scrollProgress - 0.032) / 0.035, 0), 1);
+    const hoverTiltX = isDragging ? 0 : -pointerNormY * 0.13 * freeHoverFactor;
+    const hoverTiltY = isDragging ? 0 : pointerNormX * 0.18 * freeHoverFactor;
+    const floatBreathY = Math.sin(realNow * 0.0014) * 0.045 * freeHoverFactor; // Subtle weightless micro-suspension once off wrist
 
     const stiffness = isDragging ? 140.0 : 28.0;
     const damping   = isDragging ? 19.5  : 9.2;
 
     const accRotX = stiffness * ((targetRotX + hoverTiltX) - rotX) - damping * velRotX;
     const accRotY = stiffness * ((targetRotY + hoverTiltY) - rotY) - damping * velRotY;
+    const accRotZ = 28.0 * (targetRotZ - rotZ) - 9.4 * velRotZ;
     const accPosX = 26.0 * (targetPosX - posX) - 9.0 * velPosX;
+    const accPosY = 26.0 * (targetPosY - posY) - 9.0 * velPosY;
     const accZoom = 28.0 * (targetZoom - currentZoom) - 9.4 * velZoom;
 
     velRotX += accRotX * delta;
     velRotY += accRotY * delta;
+    velRotZ += accRotZ * delta;
     velPosX += accPosX * delta;
+    velPosY += accPosY * delta;
     velZoom += accZoom * delta;
 
     rotX += velRotX * delta;
     rotY += velRotY * delta;
+    rotZ += velRotZ * delta;
     posX += velPosX * delta;
+    posY += velPosY * delta;
     currentZoom += velZoom * delta;
 
     watchAnchor.rotation.x = rotX;
     watchAnchor.rotation.y = rotY;
+    watchAnchor.rotation.z = rotZ;
     watchAnchor.position.x = posX;
-    watchAnchor.position.y = floatBreathY;
+    watchAnchor.position.y = posY + floatBreathY;
     camera.position.z = currentZoom;
 
     // Raking light responds gently to pointer so diagonal 3D dial shadows & blue carved bezel facets shift dynamically!
@@ -1045,15 +1109,15 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   function updateScrollTimeline(progress) {
     const chapters = document.querySelectorAll('.vertical-timeline-tracker .timeline-step');
     let activeIdx = 0;
-    if (progress < 0.13) activeIdx = 0;
-    else if (progress < 0.22) activeIdx = 1;
-    else if (progress < 0.30) activeIdx = 2;
-    else if (progress < 0.37) activeIdx = 3;
-    else if (progress < 0.44) activeIdx = 4;
-    else if (progress < 0.51) activeIdx = 5;
-    else if (progress < 0.60) activeIdx = 6;
-    else if (progress < 0.68) activeIdx = 7;
-    else if (progress < 0.74) activeIdx = 8;
+    if (progress < 0.195) activeIdx = 0;
+    else if (progress < 0.272) activeIdx = 1;
+    else if (progress < 0.342) activeIdx = 2;
+    else if (progress < 0.410) activeIdx = 3;
+    else if (progress < 0.474) activeIdx = 4;
+    else if (progress < 0.538) activeIdx = 5;
+    else if (progress < 0.610) activeIdx = 6;
+    else if (progress < 0.680) activeIdx = 7;
+    else if (progress < 0.760) activeIdx = 8;
     else activeIdx = 9;
 
     chapters.forEach((ch, idx) => {
@@ -1156,9 +1220,10 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       return true;
     },
     scrollToProgress(fraction) {
+      const narrativeOffsetTop = narrativeContainer ? narrativeContainer.offsetTop : 0;
       const containerHeight = narrativeContainer ? narrativeContainer.offsetHeight : document.documentElement.scrollHeight;
       const maxScroll = Math.max(containerHeight - window.innerHeight, 1);
-      window.scrollTo({ top: Math.round(maxScroll * fraction), behavior: 'smooth' });
+      window.scrollTo({ top: Math.round(narrativeOffsetTop + maxScroll * fraction), behavior: 'smooth' });
     },
     getTelemetry() {
       return {
