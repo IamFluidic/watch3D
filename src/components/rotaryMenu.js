@@ -33,6 +33,7 @@ function buildBezelTicksSvg() {
   return `
     <svg class="rm-dial-svg" id="rm-dial-svg" viewBox="0 0 480 480" aria-hidden="true">
       <circle cx="240" cy="240" r="236" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+      <circle cx="240" cy="240" r="238" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="6" stroke-dasharray="2.5 5.5"/>
       <circle cx="240" cy="240" r="196" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1" stroke-dasharray="3 5"/>
       <circle cx="240" cy="240" r="172" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.2"/>
       ${ticks}
@@ -82,28 +83,67 @@ export function initRotaryMenu(activeKey = 'home') {
 
     <div class="rm-wheel-stage" id="rm-wheel-stage">
       <div class="rm-dial-disc"></div>
+      <div class="rm-dial-knurl" aria-hidden="true"></div>
       <div class="rm-active-arc"></div>
       ${buildBezelTicksSvg()}
       <div class="rm-fixed-pointer" aria-hidden="true">
         <span class="rm-pointer-tri"></span>
         <span class="rm-pointer-bar"></span>
       </div>
+      <div class="rm-dial-step-btns" aria-hidden="false">
+        <button type="button" class="rm-step-btn rm-step-up" id="rm-step-up" aria-label="Previous menu item">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+        </button>
+        <button type="button" class="rm-step-btn rm-step-down" id="rm-step-down" aria-label="Next menu item">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
       <nav class="rm-items-ring" id="rm-items-ring" aria-label="Site Navigation"></nav>
     </div>
 
-    <div class="rm-hint">SCROLL OR HOVER DIAL · CLICK TO ENTER · ESC TO CLOSE</div>
+    <div class="rm-mobile-dial-bar" id="rm-mobile-dial-bar" aria-label="Rotate menu dial">
+      <button type="button" class="rm-mob-arrow" id="rm-mob-prev" aria-label="Previous page">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="rm-mob-track" id="rm-mob-track">
+        <span class="rm-mob-knob" id="rm-mob-knob"></span>
+        <span class="rm-mob-label" id="rm-mob-label">SPIN DIAL</span>
+      </div>
+      <button type="button" class="rm-mob-arrow" id="rm-mob-next" aria-label="Next page">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button type="button" class="rm-mob-go" id="rm-mob-go">Open</button>
+    </div>
+
+    <div class="rm-hint">DRAG OR SCROLL DIAL · CLICK TO ENTER · ESC TO CLOSE</div>
   `;
   document.body.appendChild(overlay);
 
+  const wheelStage = overlay.querySelector('#rm-wheel-stage');
   const itemsRing = overlay.querySelector('#rm-items-ring');
   const dialSvg = overlay.querySelector('#rm-dial-svg');
   const innerSvg = overlay.querySelector('#rm-inner-svg');
+  const mobLabel = overlay.querySelector('#rm-mob-label');
+  const mobKnob = overlay.querySelector('#rm-mob-knob');
+  const mobTrack = overlay.querySelector('#rm-mob-track');
 
   const STEP_DEG = 17.5; // Angular spacing between items around the left arc of the dial
   let isOpen = false;
   let focusedIdx = currentIdx;
   let displayIdx = currentIdx; // Smoothly interpolated float index for silky rotation!
+  let dragVelocity = 0;
+  let isDraggingDial = false;
+  let dragMovedDist = 0;
+  let lastDragAngle = 0;
+  let lastDragY = 0;
   let rafId = 0;
+
+  function stepBy(dir) {
+    focusedIdx = (focusedIdx + dir + items.length) % items.length;
+    dragVelocity = 0;
+    updateFocusedClass();
+    startLoop();
+  }
 
   // Build radial menu links
   const linkEls = items.map((item, idx) => {
@@ -118,6 +158,7 @@ export function initRotaryMenu(activeKey = 'home') {
     `;
 
     a.addEventListener('mouseenter', () => {
+      if (isDraggingDial) return;
       focusedIdx = idx;
       updateFocusedClass();
     });
@@ -128,12 +169,15 @@ export function initRotaryMenu(activeKey = 'home') {
     });
 
     a.addEventListener('click', (e) => {
+      if (dragMovedDist > 10) {
+        e.preventDefault();
+        return;
+      }
       if (item.key === activeKey) {
         e.preventDefault();
         closeMenu();
         return;
       }
-      // Smooth quick spin feedback before navigating
       focusedIdx = idx;
       updateFocusedClass();
     });
@@ -146,6 +190,13 @@ export function initRotaryMenu(activeKey = 'home') {
     linkEls.forEach((el, idx) => {
       el.classList.toggle('is--focused', idx === focusedIdx);
     });
+    if (mobLabel && items[focusedIdx]) {
+      mobLabel.textContent = items[focusedIdx].label;
+    }
+    if (mobKnob && items.length > 1) {
+      const pct = (focusedIdx / (items.length - 1)) * 100;
+      mobKnob.style.setProperty('--knob-pct', `${pct.toFixed(1)}%`);
+    }
   }
 
   function layoutRadialItems() {
@@ -180,11 +231,26 @@ export function initRotaryMenu(activeKey = 'home') {
   }
 
   function animate() {
-    const diff = focusedIdx - displayIdx;
-    displayIdx += diff * 0.14;
+    if (!isDraggingDial) {
+      if (Math.abs(dragVelocity) > 0.002) {
+        displayIdx += dragVelocity;
+        dragVelocity *= 0.88;
+        // Clamp softly within menu bounds while coasting
+        if (displayIdx < -0.35) { displayIdx = -0.35; dragVelocity = 0; }
+        if (displayIdx > items.length - 0.65) { displayIdx = items.length - 0.65; dragVelocity = 0; }
+        const snapped = Math.max(0, Math.min(items.length - 1, Math.round(displayIdx)));
+        if (snapped !== focusedIdx) {
+          focusedIdx = snapped;
+          updateFocusedClass();
+        }
+      } else {
+        const diff = focusedIdx - displayIdx;
+        displayIdx += diff * 0.16;
+      }
+    }
     layoutRadialItems();
 
-    if (isOpen || Math.abs(diff) > 0.002) {
+    if (isOpen || isDraggingDial || Math.abs(focusedIdx - displayIdx) > 0.002 || Math.abs(dragVelocity) > 0.002) {
       rafId = requestAnimationFrame(animate);
     } else {
       rafId = 0;
@@ -223,10 +289,106 @@ export function initRotaryMenu(activeKey = 'home') {
 
   triggerBtn.addEventListener('click', toggleMenu);
 
-  // Clicking empty frosted backdrop closes menu
+  // Clicking empty frosted backdrop closes menu (only if not dragging to spin!)
   overlay.addEventListener('click', (e) => {
+    if (dragMovedDist > 10) return;
     if (e.target === overlay) closeMenu();
   });
+
+  // Step buttons directly on the dial & mobile rotary bar
+  overlay.querySelector('#rm-step-up')?.addEventListener('click', (e) => { e.stopPropagation(); stepBy(-1); });
+  overlay.querySelector('#rm-step-down')?.addEventListener('click', (e) => { e.stopPropagation(); stepBy(1); });
+  overlay.querySelector('#rm-mob-prev')?.addEventListener('click', (e) => { e.stopPropagation(); stepBy(-1); });
+  overlay.querySelector('#rm-mob-next')?.addEventListener('click', (e) => { e.stopPropagation(); stepBy(1); });
+  overlay.querySelector('#rm-mob-go')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const target = linkEls[focusedIdx];
+    if (target) target.click();
+  });
+
+  // Direct Grab-and-Spin Mouse & Touch Drag on the Rotary Watch Dial!
+  function getWheelAngle(clientX, clientY) {
+    const r = wheelStage.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    return Math.atan2(clientY - cy, clientX - cx);
+  }
+
+  function beginDialDrag(clientX, clientY) {
+    isDraggingDial = true;
+    dragMovedDist = 0;
+    dragVelocity = 0;
+    lastDragAngle = getWheelAngle(clientX, clientY);
+    lastDragY = clientY;
+    wheelStage.classList.add('is--dragging');
+    startLoop();
+  }
+
+  function moveDialDrag(clientX, clientY) {
+    if (!isDraggingDial) return;
+    const angle = getWheelAngle(clientX, clientY);
+    let dAngle = angle - lastDragAngle;
+    if (dAngle > Math.PI) dAngle -= Math.PI * 2;
+    if (dAngle < -Math.PI) dAngle += Math.PI * 2;
+    const dY = clientY - lastDragY;
+    dragMovedDist += Math.abs(dY) + Math.abs(dAngle * 140);
+
+    // Combine angular wheel spin + vertical drag smoothly so turning clockwise/counter-clockwise always feels natural!
+    const deltaIdx = (-dY / 68) * 0.65 + (-(dAngle * (180 / Math.PI)) / (STEP_DEG * 1.45)) * 0.35;
+    displayIdx = Math.max(-0.4, Math.min(items.length - 0.6, displayIdx + deltaIdx));
+    dragVelocity = deltaIdx * 0.72;
+
+    const nearest = Math.max(0, Math.min(items.length - 1, Math.round(displayIdx)));
+    if (nearest !== focusedIdx) {
+      focusedIdx = nearest;
+      updateFocusedClass();
+    }
+
+    lastDragAngle = angle;
+    lastDragY = clientY;
+  }
+
+  function endDialDrag() {
+    if (!isDraggingDial) return;
+    isDraggingDial = false;
+    wheelStage.classList.remove('is--dragging');
+    setTimeout(() => { dragMovedDist = 0; }, 40);
+  }
+
+  overlay.addEventListener('pointerdown', (e) => {
+    if (!isOpen) return;
+    if (e.target.closest('button, .rm-overlay-brand')) return;
+    beginDialDrag(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', (e) => moveDialDrag(e.clientX, e.clientY));
+  window.addEventListener('pointerup', endDialDrag);
+  window.addEventListener('pointercancel', endDialDrag);
+
+  // Scrubbable bottom horizontal dial track on mobile
+  let scrubbingTrack = false;
+  const scrubToClientX = (clientX) => {
+    if (!mobTrack) return;
+    const r = mobTrack.getBoundingClientRect();
+    const t = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(r.width, 1)));
+    displayIdx = t * (items.length - 1);
+    const nearest = Math.round(displayIdx);
+    if (nearest !== focusedIdx) {
+      focusedIdx = nearest;
+      updateFocusedClass();
+    }
+    startLoop();
+  };
+  mobTrack?.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    scrubbingTrack = true;
+    mobTrack.setPointerCapture?.(e.pointerId);
+    scrubToClientX(e.clientX);
+  });
+  mobTrack?.addEventListener('pointermove', (e) => {
+    if (scrubbingTrack) scrubToClientX(e.clientX);
+  });
+  mobTrack?.addEventListener('pointerup', () => { scrubbingTrack = false; });
+  mobTrack?.addEventListener('pointercancel', () => { scrubbingTrack = false; });
 
   // Wheel rotation while menu is open steps through items like turning a watch bezel!
   let wheelLock = 0;
@@ -234,13 +396,10 @@ export function initRotaryMenu(activeKey = 'home') {
     if (!isOpen) return;
     e.preventDefault();
     const now = performance.now();
-    if (now - wheelLock < 110) return;
+    if (now - wheelLock < 95) return;
     if (Math.abs(e.deltaY) < 6) return;
     wheelLock = now;
-    const dir = e.deltaY > 0 ? 1 : -1;
-    focusedIdx = (focusedIdx + dir + items.length) % items.length;
-    updateFocusedClass();
-    startLoop();
+    stepBy(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
 
   // Keyboard navigation while menu is open
