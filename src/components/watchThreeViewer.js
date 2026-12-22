@@ -326,9 +326,15 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
   let scrollProgress = 0;
   let rotorAngle = 0;
   let rotorVelocity = 0;
+  let hasUserRotatedInHero = false;
   let hasUserRotatedInFinale = false;
   let activeCameraPreset = null;
   let activeWatermarkChapter = null;
+
+  // Allow free 360° drag-orbit in BOTH the 00 WATCH ("A3016") hero showcase (0.050..0.115)
+  // AND the 09 Interactive Studio (>= 0.76), while keeping narrative scroll chapters drag-locked!
+  const isHeroFreeOrbit = (p) => p >= 0.050 && p < 0.115;
+  const isFreeOrbitZone = (p) => isHeroFreeOrbit(p) || p >= 0.76;
 
   // Live Horological Time-Warp & Subtle Mouse Specular Parallax
   let timeSpeed = 1; // 1 = Live Real Time, 60 = 60x Mechanical Demo, 3600 = Astronomical Cycle
@@ -338,7 +344,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
 
   container.style.cursor = 'default';
 
-  // Double-click in free-orbit studio smoothly resets camera framing
+  // Double-click in free-orbit zones smoothly resets camera framing
   container.addEventListener('dblclick', () => {
     if (scrollProgress >= 0.76) {
       hasUserRotatedInFinale = true;
@@ -348,12 +354,21 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       targetZoom = 8.8;
       targetPosX = 0;
       soundEngine.playClick(680, 0.03);
+    } else if (isHeroFreeOrbit(scrollProgress)) {
+      hasUserRotatedInHero = false;
+      coastVelX = 0;
+      coastVelY = 0;
+      const cam = sampleCinemaCamera(scrollProgress);
+      targetRotX = cam.rotX;
+      targetRotY = getShortestAngle(rotY, cam.rotY);
+      targetRotZ = cam.rotZ || 0;
+      soundEngine.playClick(680, 0.03);
     }
   });
 
   container.addEventListener('mousedown', (e) => {
-    // Lock drag-rotation during narrative chapters; allow free 360° orbit only in Interactive Studio (>= 0.76)
-    if (scrollProgress < 0.76) return;
+    // Allow free 360° orbit in 00 WATCH showcase (0.050..0.115) & Interactive Studio (>= 0.76)
+    if (!isFreeOrbitZone(scrollProgress)) return;
     isDragging = true;
     prevX = e.clientX;
     prevY = e.clientY;
@@ -371,7 +386,7 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       coastVelX = Math.max(-2.5, Math.min(2.5, dragVelX * 0.45));
     }
     isDragging = false;
-    container.style.cursor = scrollProgress >= 0.76 ? 'grab' : 'default';
+    container.style.cursor = isFreeOrbitZone(scrollProgress) ? 'grab' : 'default';
   });
 
   window.addEventListener('mousemove', (e) => {
@@ -395,6 +410,8 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
         hasUserRotatedInFinale = true;
         activeCameraPreset = null;
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
+      } else if (isHeroFreeOrbit(scrollProgress)) {
+        hasUserRotatedInHero = true;
       }
 
       prevX = e.clientX;
@@ -410,9 +427,9 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
   }, { passive: true });
 
-  // Touch Support (free 360° orbit only in Interactive Studio >= 0.76)
+  // Touch Support (free 360° orbit in 00 WATCH showcase & Interactive Studio)
   container.addEventListener('touchstart', (e) => {
-    if (scrollProgress < 0.76) return;
+    if (!isFreeOrbitZone(scrollProgress)) return;
     if (e.touches.length === 1) {
       isDragging = true;
       prevX = e.touches[0].clientX;
@@ -426,12 +443,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
       const dy = e.touches[0].clientY - prevY;
 
       targetRotY += dx * 0.008;
-      targetRotX += dy * 0.008;
+      targetRotX = Math.max(-1.4, Math.min(1.4, targetRotX + dy * 0.008));
 
       if (scrollProgress >= 0.76) {
         hasUserRotatedInFinale = true;
         activeCameraPreset = null;
         window.dispatchEvent(new CustomEvent('watchUserRotated'));
+      } else if (isHeroFreeOrbit(scrollProgress)) {
+        hasUserRotatedInHero = true;
       }
 
       prevX = e.touches[0].clientX;
@@ -500,6 +519,14 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     document.body.classList.toggle('step-engine-active', isEngine);
     document.body.classList.toggle('step-bracelet-active', isBracelet);
     document.body.classList.toggle('story-completed', isCompleted);
+
+    if (!isHeroFreeOrbit(p) && hasUserRotatedInHero) {
+      // Shortest-path angle normalization so scrolling out of 00 WATCH never unwinds multiple turns
+      const cam = sampleCinemaCamera(p);
+      const diff = ((((rotY - cam.rotY) + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      rotY = cam.rotY + diff;
+      hasUserRotatedInHero = false;
+    }
 
     if (p < 0.72) {
       hasUserRotatedInFinale = false;
@@ -632,9 +659,10 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     setFeat('feat-slim', featSlim);
 
     hotspotsManager.setVisible(isCompleted && !isDossierInView);
-    document.body.classList.toggle('is--free-rotate', isCompleted);
+    const canOrbitNow = isFreeOrbitZone(p);
+    document.body.classList.toggle('is--free-rotate', canOrbitNow);
 
-    if (!isCompleted) {
+    if (!canOrbitNow) {
       isDragging = false;
       coastVelX = 0;
       coastVelY = 0;
@@ -978,10 +1006,19 @@ export function initWatchViewer(containerId, hotspotsContainerId = 'watch-hotspo
     }
 
     if (!isDragging) {
-      if (scrollProgress < 0.76 || !hasUserRotatedInFinale) {
+      const inUserHeroOrbit = isHeroFreeOrbit(scrollProgress) && hasUserRotatedInHero;
+      const inUserStudioOrbit = scrollProgress >= 0.76 && hasUserRotatedInFinale;
+      if (!inUserHeroOrbit && !inUserStudioOrbit) {
         const camPose = sampleCinemaCamera(scrollProgress);
         targetRotX = camPose.rotX;
         targetRotY = camPose.rotY + (scrollProgress >= 0.79 ? Math.sin(realNow * 0.0007) * 0.06 : 0);
+        targetRotZ = camPose.rotZ || 0;
+        targetZoom = camPose.zoom;
+        targetPosX = camPose.posX;
+        targetPosY = camPose.posY || 0;
+      } else if (inUserHeroOrbit) {
+        // Keep watch centered & upright in 00 WATCH while preserving the user's custom 360° orbit angle
+        const camPose = sampleCinemaCamera(scrollProgress);
         targetRotZ = camPose.rotZ || 0;
         targetZoom = camPose.zoom;
         targetPosX = camPose.posX;
